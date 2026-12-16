@@ -1,8 +1,8 @@
 ---
 title: "Post 02: Lens Distortion, Why Straight Lines Bend"
-date: 2026-12-14T12:00:00+03:00
-weight: 4
-draft: true
+date: 2026-12-14T13:00:00+03:00
+weight: 5
+draft: false
 toc: false
 images:
 math: true
@@ -261,7 +261,7 @@ cv2.undistortPoints (100 it, eps)    -> (-135.812, -92.060)
   ours (30 iterations) minus that    -> 8.68e-13 px
 ```
 
-![Error and residual in pixels versus iteration on a log scale for undistorting the top-left raw pixel: both fall in a straight line from about 100 px to below 1e-11 px in 16 iterations; a dashed line marks iteration 5](/images/slam/post02/undistort_iterations.png)
+![Error and residual in pixels versus iteration on a log scale for undistorting the top-left raw pixel: both fall in a straight line from about 100 px to below 1e-11 px in 15 iterations; a dashed line marks iteration 5](/images/slam/post02/undistort_iterations.png)
 
 Four things to see:
 
@@ -373,7 +373,7 @@ Distortion code is short, so its bugs hide well: the image looks "almost right",
 
 **2. Applying the model to pixels.** The model works on normalized coordinates (section 2). With pixels, \(r^2\) explodes and the output is garbage. A quieter version: subtracting the image center instead of the principal point. For EuRoC `cam0`, they are 8.3 px and 8.9 px apart, so the result is *almost* right, which is worse.
 
-**3. The wrong model family.** Kalibr supports two distortion models for pinhole cameras, `radtan` and `equidistant` (see the [Kalibr YAML formats](https://github.com/ethz-asl/kalibr/wiki/yaml-formats)). Both have four coefficients, so the files look alike. But the equidistant (fisheye) model applies its polynomial to the angle of the ray, not to \(r\). Feed its coefficients to the radtan formulas and the image is wrong everywhere except near the center. Always read `distortion_model` from the file. For EuRoC, it is `radial-tangential`.
+**3. The wrong model family.** Kalibr supports two common models for pinhole cameras, `radtan` and `equidistant` (see the [Kalibr YAML formats](https://github.com/ethz-asl/kalibr/wiki/yaml-formats)). Both have four coefficients, so the files look alike. But the equidistant (fisheye) model applies its polynomial to the angle of the ray, not to \(r\). Feed its coefficients to the radtan formulas and the image is wrong everywhere except near the center. Always read `distortion_model` from the file. For EuRoC, it is `radial-tangential`.
 
 **4. Forgetting that maps depend on the image size.** Maps are built for one \(K\) and one size. If you scale the images, say to half resolution, scale \(f_x, f_y, c_x, c_y\) too and rebuild the maps. The distortion coefficients stay the same: they live in normalized coordinates. Old maps on new-size images read from the wrong places, without any error. That is why our rectifier checks the size on every frame.
 
@@ -424,5 +424,6 @@ Distortion code is short, so its bugs hide well: the image looks "almost right",
   explain: 'Our 5-iteration result matched OpenCV''s default to \(10^{-13}\) px. With `(COUNT + EPS, 100, 1e-12)` as criteria, OpenCV agreed with our converged answer to \(10^{-12}\) px.'
 {{< /quiz >}}
 
-**Previous:** [Post 01: The Pinhole Camera](../post01-the-pinhole-camera/)
+**Previous:** [Post 01b: Rotations, SO(3) and SE(3), the Pose Math We Need](../post01b-rotations-so3-and-se3/)
+
 **Next:** [Post 03a: Stereo Rectification, Making Matches Lie on One Row](../post03a-stereo-rectification/)

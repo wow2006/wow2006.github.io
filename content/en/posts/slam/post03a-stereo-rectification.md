@@ -1,8 +1,8 @@
 ---
 title: "Post 03a: Stereo Rectification, Making Matches Lie on One Row"
 date: 2026-12-15T09:00:00+03:00
-weight: 5
-draft: true
+weight: 6
+draft: false
 toc: false
 images:
 math: true
@@ -52,7 +52,7 @@ Take one pixel \(x_L\) in the left image. A pixel gives only a direction: the 3D
 
 *Every candidate point on the left ray lands on the same orange line in the right image.*
 
-Now look at the ray from the right camera. Every candidate point on it projects to a different pixel, but all those pixels lie on **one line**, the **epipolar line**. The two camera centers and the ray span one plane, and that plane cuts the right image in a line.{{< sidenote >}}The *epipole* is where one camera's center appears in the other image, and every epipolar line passes through it. Two parallel cameras see each other's center at infinity, so their epipolar lines never meet.{{< /sidenote >}}
+Now look at that ray from the right camera. Every candidate point on it projects to a different pixel, but all those pixels lie on **one line**, the **epipolar line**. The two camera centers and the ray span one plane, and that plane cuts the right image in a line.{{< sidenote >}}The *epipole* is where one camera's center appears in the other image, and every epipolar line passes through it. Two parallel cameras see each other's center at infinity, so their epipolar lines never meet.{{< /sidenote >}}
 
 This is the **epipolar constraint**. Without it, the match for \(x_L\) could be anywhere in the 752 × 480 image. With it, we search along one line.
 
@@ -250,7 +250,7 @@ Our rectification first:
 * **The baseline lies on the new \(x\) axis**: \(R_2 t = (-0.110078, 0, 0)\) m.
 * **\(P_1\) and \(P_2\) share \(K_{\text{new}}\)**, with \(f = 436.2443\) px. \(P_2\) adds \(-f b = -48.0208\), and dividing by \(f\) gives back \(b = 0.110078\) m.
 * **\(Q\)** has \(1/b = 9.08448\) in its last row. That is how it turns a disparity into a depth.
-* **Without `CALIB_ZERO_DISPARITY`**, the rectified principal points differ (354.96 and 373.93 px), and a point at infinity would have a disparity of about 19 px instead of 0.
+* **Without `CALIB_ZERO_DISPARITY`**, the rectified principal points differ (354.96 and 373.93 px), and a point at infinity would have a disparity of \(c_{x,L} - c_{x,R}\), about \(-19\) px, instead of 0.
 
 Now the comparison with ORB-SLAM2's `EuRoC.yaml`:
 
@@ -362,4 +362,5 @@ What we learn:
 {{< /quiz >}}
 
 **Previous:** [Post 02: Lens Distortion, Why Straight Lines Bend](../post02-lens-distortion/)
+
 **Next:** [Post 03b: Depth from Disparity](../post03b-depth-from-disparity/)

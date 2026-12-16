@@ -1,11 +1,11 @@
 ---
 title: "Post 00b: ORB-SLAM2 Tour, EuRoC, and How We Measure Error"
-date: 2026-12-15T09:00:00+03:00
+date: 2026-12-14T10:00:00+03:00
 weight: 2
 toc: false
 images:
 math: true
-draft: true
+draft: false
 series: ["slam"]
 tags:
   - slam
@@ -21,7 +21,7 @@ No SLAM run appears in this post. Every number comes from the small Python scrip
 
 ## 1. A Tour of ORB-SLAM2
 
-[ORB-SLAM2](https://arxiv.org/abs/1610.06475) (Mur-Artal et al., 2017) works with monocular, stereo and RGB-D cameras. We follow its stereo path. Each block below gets its own post later in the series.
+[ORB-SLAM2](https://arxiv.org/abs/1610.06475) (Mur-Artal and Tardós, 2017) works with monocular, stereo and RGB-D cameras. We follow its stereo path. Each block below gets its own post later in the series.
 
 1. **Rectify.** Both images are warped so the two cameras look exactly parallel. A point then sits on the same image row in both pictures.{{< sidenote >}}Post 02 covers the lens distortion that bends the raw image before this step, and post 03 covers rectification and depth.{{< /sidenote >}}
 2. **ORB features.** Find corners in each image and describe each one with a 256-bit code.
@@ -85,7 +85,7 @@ ground truth: 16702 poses, median period 4.999936 ms, starts 0.995 s after the f
 
 Three things to notice. The images are 752 × 480 pixels, one 8-bit grey channel. Timestamps are integers in **nanoseconds**: `1403715523912143104` is one moment, not a date. And the ground truth comes about 200 times a second, against 20 images a second, so we will need to match each image to a ground-truth pose in time.
 
-The ground-truth script draws the path of `V1_02_medium` and prints the speed of every sequence:
+The ground-truth script draws the path of `V1_02_medium` and also prints a per-sequence speed table, which we do not reproduce here:
 
 {{< code file="slam/post00b/plot_groundtruth.py" title="Plot the ground truth and compare the speeds" >}}
 
@@ -151,7 +151,7 @@ $$
 T_{WB} = T_{WC}\, T_{BS}^{-1}.
 $$
 
-Do not drop the inverse. The translation of \(T_{BS}^{-1}\) is \(-R^\top t\), not \(t\). Here \(t\) is 6.9 cm long, so the mistake is up to about 14 cm in the wrong direction. Section 5 shows what that does to the error.
+Do not drop the inverse. The translation of \(T_{BS}^{-1}\) is \(-R^\top t\), not \(t\). Here \(t\) is 6.9 cm long, so the mistake is up to about 14 cm in the wrong direction. Section 5 measures a different mistake, forgetting T_BS entirely.
 
 The conversion is in `ate_demo.py`, and the same script checks it numerically. A perfect estimate, converted correctly, must differ from the ground truth by one fixed transform, the offset between the two world frames. We test four candidate formulas and measure how much that offset changes from frame to frame:
 
@@ -182,7 +182,7 @@ The alignment has a choice of freedom:
 * **SE(3)** rotates and moves the path. Six numbers. Stereo has **metric scale**: the baseline is known in metres, so the scale is not free. We use SE(3) for stereo.
 * **Sim(3)** adds one more number, a scale \(s\). A monocular camera needs it, because it cannot know the scale of the world.{{< sidenote >}}SE(3) and Sim(3) are the groups of rigid motions and of rigid motions with scale. Sophus, the library our C++ code uses, implements both.{{< /sidenote >}}
 
-Sim(3) on a stereo system would hide a real scale error. The next block shows this with the same estimate, halved in size.
+Sim(3) on a stereo system would hide a real scale error. Section 5 shows this with the same estimate, halved in size.
 
 **RPE (relative pose error)** asks a different question. Over a fixed window, here 20 frames (1 s), how wrong is the motion between two poses? We take the motion the estimate made, the motion the ground truth made, and compare them. RPE tells us the drift per second, and it needs no alignment: moving the whole estimate by any rigid transform leaves every window motion unchanged.
 
@@ -221,7 +221,7 @@ drifting estimate (seed 7), 1671 poses:
 Read the three ways side by side:
 
 * **(a) No alignment** gives 3.8 m. The two worlds differ by a large offset, so this number says nothing about the SLAM itself.
-* **(b) Aligned, but T_BS forgotten** gives 6 cm even for the **perfect** estimate. Nothing in the estimate is wrong. We simply compared the camera's path with the body's path, and that gap is the lever arm of \(T_{BS}\). The drifting run looks only slightly worse, 6.8 cm. The mistake is quiet: the ATE barely moves, but the T_BS spread check gives 8.8 m for the wrong composition (against 1.5e-12 when correct), and the RPE is about 1 m (1.03 m). It looks small in one number and large in two others.
+* **(b) Aligned, but T_BS forgotten** gives 6 cm even for the **perfect** estimate. Nothing in the estimate is wrong. We simply compared the camera's path with the body's path, and that gap is the lever arm of \(T_{BS}\). The drifting run looks only slightly worse, 6.8 cm. The mistake is quiet: the ATE barely moves, but the T_BS spread check gives 5.3 m when T_BS is forgotten (against 1.5e-12 when correct), and the RPE is about 1 m (1.03 m). It looks small in one number and large in two others.
 * **(c) Done right** gives 0 for the perfect estimate, and 5.1 cm for the drifting one. That 5.1 cm is the real drift of the fake estimate.
 
 ![Four panels. Top left, no alignment: the estimate sits far from the ground truth. Top right, aligned but T_BS forgotten: the estimate follows the ground truth with a visible offset. Bottom left, done right: the blue estimate lies on the grey ground truth. Bottom right: the error over time, 4 to 14 cm for the forgotten case and 1 to 8 cm for the right one](/images/slam/post00b/ate_three_ways.png)
@@ -248,15 +248,13 @@ RPE change after moving the whole estimate by a rigid transform: 1.3e-15 m
 
 Forgetting T_BS costs about one metre of RPE in a one-second window, because the motions are compared in two different frames. The drift itself is 1.6 cm per second.
 
-**Cross-check with evo.** [evo](https://github.com/MichaelGrupp/evo) is a Python package for evaluating odometry and SLAM. We installed it with `pip install evo` (version 1.38.3) and wrote the TUM files with `ate_demo.py` (section 6). Then we ran:
+**Cross-check with evo.** [evo](https://github.com/MichaelGrupp/evo) is a Python package for evaluating odometry and SLAM. Readers can cross-check the numbers above with it. The TUM files come from `ate_demo.py` (section 6), and these commands run `evo_ape` on them:
 
 ```bash
 evo_ape tum groundtruth.tum estimate_body.tum -a
 evo_ape tum groundtruth.tum estimate_cam0.tum -a
 evo_ape tum groundtruth.tum estimate_cam0.tum
 ```
-
-An independent tool check with evo was attempted; this post reports only the script numbers above.
 
 ## 6. Timestamps and File Formats
 
@@ -311,7 +309,7 @@ Five runs of the same data gave ATE values from 4.6 cm to 6.7 cm. A single run c
 
 * ORB-SLAM2's stereo path is rectify, ORB features, stereo matching, tracking, keyframes, local mapping and loop closing. Bag of words finds places. Tracking runs on every frame; mapping and loop closing run on keyframes.
 * EuRoC gives us stereo images at 20 Hz, an IMU at 200 Hz and a Vicon ground truth. Timestamps are integer nanoseconds.
-* The ground truth is in the IMU body frame B, and the estimate is in cam0. Convert with \(T_{WB} = T_{WC}\,T_{BS}^{-1}\). Forgetting the inverse costs about 6 cm of ATE even for a perfect estimate, while the spread check (8.8 m for the wrong composition, 1.5e-12 when correct) and the RPE (about 1 m, 1.03 m) show it clearly.
+* The ground truth is in the IMU body frame B, and the estimate is in cam0. Convert with \(T_{WB} = T_{WC}\,T_{BS}^{-1}\). Forgetting T_BS costs about 6 cm of ATE even for a perfect estimate, while the spread check (5.3 m when T_BS is forgotten, 1.5e-12 when correct) and the RPE (about 1 m, 1.03 m) show it clearly.
 * ATE compares aligned positions. Use SE(3) for stereo, where scale is known, and Sim(3) only for monocular.
 * RPE compares motion over a window and needs no alignment. It shows drift per second.
 * This post shows no SLAM result. Real numbers come later, as the median of 5 runs.

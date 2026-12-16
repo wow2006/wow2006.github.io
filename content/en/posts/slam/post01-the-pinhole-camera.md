@@ -2,7 +2,7 @@
 title: "Post 01: The Pinhole Camera, From a 3D Point to a Pixel"
 date: 2026-12-14T11:00:00+03:00
 weight: 3
-draft: true
+draft: false
 toc: false
 images:
 math: true
@@ -60,7 +60,7 @@ $$
 
 This one division by \(Z\) is the heart of perspective. Things twice as far away look half as big. Parallel rails meet at the horizon, because their distance apart stays fixed while \(Z\) grows without limit.
 
-Two details. The image on the back wall is **upside down** and mirrored. So we use a **virtual image plane** at the same distance \(f\) *in front* of the hole. The picture is upright, and the signs in the formula stay simple. Every SLAM code uses this virtual plane, and so do we.
+One detail. The image on the back wall is **upside down** and mirrored. So we use a **virtual image plane** at the same distance \(f\) *in front* of the hole. The picture is upright, and the signs in the formula stay simple. Every SLAM code uses this virtual plane, and so do we.
 
 ## 2. The Camera Frame
 
@@ -135,7 +135,7 @@ camera_model: pinhole
 intrinsics: [458.654, 457.296, 367.215, 248.375] #fu, fv, cu, cv
 ```
 
-EuRoC writes \(f_u, f_v, c_u, c_v\); that is our \(f_x, f_y, c_x, c_y\). In degrees: the left edge is at \(x = (0 - c_x)/f_x\), the right edge at \(x = (W - c_x)/f_x\). The principal point is off-center, so we take the two halves separately:
+EuRoC writes \(f_u, f_v, c_u, c_v\); that is our \(f_x, f_y, c_x, c_y\). In normalized coordinates: the left edge is at \(x = (0 - c_x)/f_x\), the right edge at \(x = (W - c_x)/f_x\). The principal point is off-center, so we take the two halves separately:
 
 {{< code file="slam/post01/euroc_intrinsics.py" region="fov" title="Field of view from K" >}}
 
@@ -171,7 +171,7 @@ What the numbers say:
 * **One pixel near the center covers 7.50 arcminutes**, about an eighth of a degree.
 * The edges in normalized coordinates, \(x\) from \(-0.80\) to \(+0.84\), bound this image. Post 02 bends a grid over about this same field of view.
 
-These are the angles of the *pinhole model*. Post 02 shows that the real lens squeezes them even more.
+These are the angles of the *pinhole model*. Post 02 shows that the real lens fits an even wider view into the image.
 
 ## 5. Going Back: A Pixel Is a Ray
 
@@ -423,4 +423,5 @@ A real camera uses a lens, because a hole small enough for a sharp image lets in
 {{< /quiz >}}
 
 **Previous:** [Post 00b: ORB-SLAM2 Tour, EuRoC, and How We Measure Error](../post00b-orb-slam2-tour-euroc-and-error/)
-**Next:** [Post 02: Lens Distortion, Why Straight Lines Bend](../post02-lens-distortion/)
+
+**Next:** [Post 01b: Rotations, SO(3) and SE(3), the Pose Math We Need](../post01b-rotations-so3-and-se3/)

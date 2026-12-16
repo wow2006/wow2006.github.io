@@ -2,7 +2,7 @@
 title: "Post 00a: What Is SLAM? The Chicken-and-Egg Problem"
 date: 2026-12-14T09:00:00+03:00
 weight: 1
-draft: true
+draft: false
 toc: false
 images:
 math: true

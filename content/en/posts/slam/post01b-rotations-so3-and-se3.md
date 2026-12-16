@@ -1,11 +1,11 @@
 ---
 title: "Post 01b: Rotations, SO(3) and SE(3), the Pose Math We Need"
-date: 2026-12-15T09:00:00+03:00
-weight: 3.5
+date: 2026-12-14T12:00:00+03:00
+weight: 4
 toc: false
 images:
 math: true
-draft: true
+draft: false
 series: ["slam"]
 tags:
   - slam
@@ -142,7 +142,7 @@ $$
 q = \left(\cos\tfrac{\theta}{2},\ \sin\tfrac{\theta}{2}\,\mathbf{k}\right)
 $$
 
-Two things follow. First, \(q\) and \(-q\) give the same rotation, because \(-q\) adds a full turn of \(2\pi\) to the half-angle. So a quaternion is not a unique label for a rotation, and we pick \(w \ge 0\) when we need one. Second, quaternions avoid the ambiguity of Euler angles and blend smoothly, which is why most systems store orientation this way.
+Two things follow. First, \(q\) and \(-q\) give the same rotation, because \(-q\) adds \(\pi\) to the half-angle, which is a full turn of \(2\pi\) in the angle \(\theta\). So a quaternion is not a unique label for a rotation, and we pick \(w \ge 0\) when we need one. Second, quaternions avoid the ambiguity of Euler angles and blend smoothly, which is why most systems store orientation this way.
 
 {{< code file="slam/post01b/lie.py" region="quaternion" title="Quaternion to matrix, matrix to quaternion, and axis-angle" >}}
 
@@ -172,13 +172,13 @@ On 10000 random poses, \(T^{-1}T\) differs from \(I\) by at most \(1.1 \times 10
 
 ## 7. Why SLAM Needs a Small Update in Six Numbers
 
-An optimizer moves a pose by a small amount at each iteration. The numerical-optimization series covers the same idea for a 2D pose graph, where each pose has three numbers (x, y, theta). See [its post 05](../../numerical-optimization/post05-pose-graph-benchmark-gd-gn-lm/). A pose has six degrees of freedom, so the update should be six numbers. Let \(\boldsymbol{\xi} = (\boldsymbol{\rho}, \boldsymbol{\omega})\) be that 6-vector. It lives in the **tangent space** at the current pose. Then we update with a **right perturbation**:
+An optimizer moves a pose by a small amount at each iteration. The numerical-optimization series covers the same idea for a 2D pose graph, where each pose has three numbers (x, y, theta). See [its post 05](../../numerical-optimization/post05-pose-graph-benchmark-gd-gn-lm/). A pose has six degrees of freedom, so the update should be six numbers. Let \(\boldsymbol{\xi} = (\boldsymbol{\rho}, \boldsymbol{\omega})\) be that 6-vector. It lives in the **tangent space** at the current pose. Then we update with a **left perturbation**:
 
 $$
-T \leftarrow T\, \exp(\hat{\boldsymbol{\xi}})
+T \leftarrow \exp(\hat{\boldsymbol{\xi}})\, T
 $$
 
-Here \(\exp\) is the 4 by 4 exponential of the previous section. The update is small when \(\boldsymbol{\xi}\) is small, and it is always a valid pose, because \(\exp\) returns one. Here \(T\) is the stored \(T_{cw}\). The right form \(T_{cw}\exp(\hat{\boldsymbol{\xi}})\) has the inverse \(\exp(-\hat{\boldsymbol{\xi}})\,T_{wc}\), a left perturbation of the camera pose, so it moves the camera in the world frame. The left form \(\exp(\hat{\boldsymbol{\xi}})\,T_{cw}\) moves the camera in its own frame. Both forms are used in practice. What matters is that the Jacobian of the residual matches the side you chose.{{< sidenote >}}*Sophus* is the C++ library of Lie groups we use, built on Eigen. `Sophus::SE3d` is a double-precision pose with `exp`, `log` and `inverse`. The original ORB-SLAM2 runs its pose and bundle adjustment with g2o, which uses the same kind of small six-number updates.{{< /sidenote >}}
+Here \(\exp\) is the 4 by 4 exponential of the previous section. The update is small when \(\boldsymbol{\xi}\) is small, and it is always a valid pose, because \(\exp\) returns one. Here \(T\) is the stored \(T_{cw}\). The left form \(\exp(\hat{\boldsymbol{\xi}})\,T_{cw}\) moves the camera in its own frame, because its inverse is \(T_{wc}\exp(-\hat{\boldsymbol{\xi}})\). This series uses the left form, as our C++ code does in section 9. The right form \(T_{cw}\exp(\hat{\boldsymbol{\xi}})\) is the alternative convention, and it moves the camera in the world frame. What matters is that the Jacobian of the residual matches the side you chose.{{< sidenote >}}*Sophus* is the C++ library of Lie groups we use, built on Eigen. `Sophus::SE3d` is a double-precision pose with `exp`, `log` and `inverse`. The original ORB-SLAM2 runs its pose and bundle adjustment with g2o, which uses the same kind of small six-number updates.{{< /sidenote >}}
 
 We do not derive the Jacobians here. That comes when we write the optimizer. The idea to keep is simple: the optimizer works with six numbers, and the pose stays on \(SE(3)\) at every step.
 
@@ -236,7 +236,7 @@ Our code stores poses as `Sophus::SE3d` and updates them with six numbers, as in
     if (delta.norm() < kStepConvergence) break;
 ```
 
-Our code uses the left form, \(\exp(\boldsymbol{\delta})\, T_{cw}\), while section 7 wrote the right form. Both are valid updates. For the stored \(T_{cw}\), the left form moves the camera in its own frame, because its inverse is \(T_{wc}\exp(-\boldsymbol{\delta})\). The right form moves it in the world frame. The choice has to match the Jacobian that the solver uses.
+Our code uses the left form, \(\exp(\boldsymbol{\delta})\, T_{cw}\), as section 7 does. The right form, \(T_{cw}\exp(\boldsymbol{\delta})\), is the other valid convention. Both are valid updates. For the stored \(T_{cw}\), the left form moves the camera in its own frame, because its inverse is \(T_{wc}\exp(-\boldsymbol{\delta})\). The right form moves it in the world frame. The choice has to match the Jacobian that the solver uses.
 
 <!-- TODO(author): add the repo link once the repository is public. The excerpt is from src/optim/pose_optimizer.cpp, lines 51 to 56. -->
 
@@ -245,8 +245,8 @@ Our code uses the left form, \(\exp(\boldsymbol{\delta})\, T_{cw}\), while secti
 * **Transposing \(R\).** \(R\) and \(R^\top\) are both rotations, so the code runs and gives plausible numbers. The fix is a point you know is in front of the camera: after the transform it must have \(Z > 0\).
 * **Euler angle order.** A triple like (yaw, pitch, roll) means different rotations for different orders. Always write the order down, or avoid Euler angles in storage.
 * **Quaternion order.** This post uses \((w, x, y, z)\), and EuRoC uses it too. Some libraries store \((x, y, z, w)\) in memory. Eigen takes \(w\) first in its constructor, but its coefficient array is stored as \((x, y, z, w)\). Check the order at every boundary.
-* **The wrong side of the update.** \(T \exp(\hat{\boldsymbol{\xi}})\) and \(\exp(\hat{\boldsymbol{\xi}})\, T\) are different updates. A Jacobian computed for one side, applied to the other, will still run and converge slowly or to the wrong answer.
-* **Adding to \(R\).** Never write \(R \leftarrow R + \Delta\). Always go through the exponential map or a re-projection.
+* **The wrong side of the update.** \(T \exp(\hat{\boldsymbol{\xi}})\) and \(\exp(\hat{\boldsymbol{\xi}})\, T\) are different updates. A Jacobian computed for one side, applied to the other, will still run, but converge slowly or to the wrong answer.
+* **Adding to \(R\).** Never write \(R \leftarrow R + \Delta\). Always go through the exponential map, or project the matrix back onto SO(3).
 
 ## Key Takeaways
 
@@ -254,7 +254,7 @@ Our code uses the left form, \(\exp(\boldsymbol{\delta})\, T_{cw}\), while secti
 * SO(3) has 3 degrees of freedom, so we store rotations as axis-angle vectors or quaternions and update them through \(\exp\).
 * Quaternions are \((w, x, y, z)\), and \(q\) and \(-q\) are the same rotation.
 * SE(3) poses compose by matrix product, and the order matters.
-* The optimizer updates a pose with six numbers, \(T \leftarrow T\exp(\hat{\boldsymbol{\xi}})\).
+* The optimizer updates a pose with six numbers, \(T \leftarrow \exp(\hat{\boldsymbol{\xi}})\,T\).
 
 {{< quiz >}}
 - q: 'A 3 by 3 matrix \(R\) has \(R^\top R = I\), but \(\det R = -1\). What is it?'
@@ -274,7 +274,7 @@ Our code uses the left form, \(\exp(\boldsymbol{\delta})\, T_{cw}\), while secti
 - q: 'Two quaternions \(q\) and \(-q\) are given. What do they represent?'
   options:
     - 'Two different rotations, by the angle and by the opposite angle.'
-    - 'The same rotation, because \(-q\) adds a full turn of \(2\pi\) to the half-angle.'
+    - 'The same rotation, because \(-q\) adds \(\pi\) to the half-angle, which is a full turn of \(2\pi\) in \(\theta\).'
     - 'The same rotation only if \(w = 0\).'
   answer: 1
   explain: 'The rotation depends on \(\cos(\theta/2)\) and \(\sin(\theta/2)\) times the axis. Flipping both signs changes \(\theta/2\) by \(\pi\), which gives the same matrix. Our script checks it: the difference is 0.'
@@ -295,4 +295,5 @@ Our code uses the left form, \(\exp(\boldsymbol{\delta})\, T_{cw}\), while secti
 {{< /quiz >}}
 
 **Previous:** [Post 01: The Pinhole Camera, From a 3D Point to a Pixel](../post01-the-pinhole-camera/)
+
 **Next:** [Post 02: Lens Distortion, Why Straight Lines Bend](../post02-lens-distortion/)

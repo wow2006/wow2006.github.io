@@ -1,8 +1,8 @@
 ---
 title: "Post 03b: Depth from Disparity, bf / d and the Close Points Rule"
 date: 2026-12-15T10:00:00+03:00
-weight: 6
-draft: true
+weight: 7
+draft: false
 toc: false
 images:
 math: true
@@ -17,13 +17,13 @@ tags:
   - cpp
 ---
 
-In [post 03a](../post03a-stereo-rectification/) we rectified the pair. After that, the match of every left pixel lies on the same row of the right image, so the search becomes a walk along one row, and what remains to measure is the horizontal shift between the two matches. That shift, the disparity, is the only thing we need from the pair to get a depth. Here we turn it into depth in metres, check how fast the error grows with distance, and look at the close/far border that ORB-SLAM2 uses. Every number still comes from running the Python scripts.
+In [post 03a](../post03a-stereo-rectification/) we rectified the pair. After that, the match of every left pixel lies on the same row of the right image, so the search becomes a walk along one row, and what remains to measure is the horizontal shift between the two matches. That shift, the disparity, is the only thing we need from the pair to get a depth. Here we turn it into depth in metres, check how fast the error grows with distance, and look at the close/far border that ORB-SLAM2 uses. Every number comes from running the Python scripts, or from the EuRoC.yaml file where we say so.
 
 ## What We Will Learn
 
 * Why depth is \(bf / d\), and the value of `bf` for EuRoC: 48.0208 px·m with our rectification, 47.9064 with the settings file.
 * Why the depth error grows with \(Z^2\), and what one pixel of disparity costs at 1 m, 10 m and 20 m.
-* Where ORB-SLAM2 draws the line between close and far points: 3.853 m for EuRoC, with `ThDepth = 35` in the code and 40 in the paper text.
+* Where ORB-SLAM2 draws the line between close and far points: 3.853 m for EuRoC, with `ThDepth = 35` in the settings file and 40 in the paper text.
 * Our own C++ depth code, and the bugs that most often break stereo depth.
 
 ---
@@ -102,7 +102,7 @@ The table says it plainly:
 * **At 10 m, the same pixel costs 2.08 m**, and the slope rule is even too kind: the exact error for \(d - 1\) is 2.63 m. At 20 m (disparity 2.4 px), a pixel is 8.33 m.
 * **Subpixel accuracy helps a lot but does not change the shape**: 0.25 px divides every error by 4, and it still grows with \(Z^2\).
 
-**Close and far points.** ORB-SLAM2 turns this into a rule. The paper (section III-A) calls a stereo keypoint **close** if its depth is less than 40 times the baseline, and **far** otherwise. Close points have a reliable depth and can be made into map points from a single frame; they give scale and translation. Far points give accurate rotation, but are made into map points only when several views support them. The code uses **`ThDepth = 35`**, not 40: [`Tracking.cc`](https://github.com/raulmur/ORB_SLAM2/blob/master/src/Tracking.cc) computes `mThDepth = mbf*(float)fSettings["ThDepth"]/fx;`, that is \(35\, b\). Two places use it:
+**Close and far points.** ORB-SLAM2 turns this into a rule. The paper (section III-A) calls a stereo keypoint **close** if its depth is less than 40 times the baseline, and **far** otherwise. Close points have a reliable depth and can be made into map points from a single frame; they give scale and translation. Far points give accurate rotation, but are made into map points only when several views support them. The settings file (`EuRoC.yaml`) sets **`ThDepth = 35`**, not 40, and [`Tracking.cc`](https://github.com/raulmur/ORB_SLAM2/blob/master/src/Tracking.cc) reads it and computes `mThDepth = mbf*(float)fSettings["ThDepth"]/fx;`, that is \(35\, b\). Two places use it:
 
 * **New keyframes and map points.** Stereo points are sorted by depth, and points closer than `mThDepth` become map points; beyond it, only until there are 100.
 * **The keyframe decision.** `NeedNewKeyFrame` counts the close points (`mvDepth[i]>0 && mvDepth[i]<mThDepth`) that are tracked and not tracked. When too few close points are tracked, a new keyframe brings fresh ones.
@@ -181,7 +181,7 @@ bug, size given as (height, width): f = 420.0806, cx = 422.1916, cy = 196.3472
 
 The same rule as in post 02 holds: the maps are built for one size. Scale the images and you must scale \(K\), rectify again and rebuild the maps.
 
-**5. The sign of the disparity.** With `CALIB_ZERO_DISPARITY`, \(d = u_L - u_R\) is positive for every point in front of the cameras, and \(u_R = u_L - bf / Z\). So the search for a match in the right image goes to the **left** of \(u_L\), from \(u_L - d_{\max}\) to \(u_L\). Search to the right, or compute \(u_R - u_L\), and nothing matches, or worse, wrong things match. Without the flag, the two principal points differ (354.96 and 373.93 px in our run), and \(bf / d\) is off by a constant shift.
+**5. The sign of the disparity.** With `CALIB_ZERO_DISPARITY`, \(d = u_L - u_R\) is positive for every point in front of the cameras, and \(u_R = u_L - bf / Z\). So the search for a match in the right image goes to the **left** of \(u_L\), from \(u_L - d_{\max}\) to \(u_L\). Search to the right, or compute \(u_R - u_L\), and nothing matches, or worse, wrong things match. Without the flag, the two principal points differ (354.96 and 373.93 px in our run). The disparity is then off by a constant, about 19 px, so \(bf / d\) is wrong in a way that is not constant: the error is worst for far points, where \(d\) is small.
 
 The bug lines in this section come from the `rectify_calib.py` run in post 03a (section 4).
 
@@ -201,7 +201,7 @@ The bug lines in this section come from the `rectify_calib.py` run in post 03a (
   explain: '\(\delta Z \approx Z^2 \delta d / bf = 100 / 48 \approx 2.08\) m. The exact value for \(d - 1\) is even larger, 2.63 m. That is why far points are not trusted for depth.'
 - q: 'Where does ORB-SLAM2 put the border between close and far stereo points?'
   options:
-    - 'At 35 times the baseline in the code (40 in the paper text): 3.853 m for EuRoC.'
+    - 'At 35 times the baseline in the settings file (40 in the paper text): 3.853 m for EuRoC.'
     - 'At 40 times the baseline in the code: 4.403 m for EuRoC.'
     - 'At a fixed 5 m for every camera.'
   answer: 0
@@ -209,4 +209,5 @@ The bug lines in this section come from the `rectify_calib.py` run in post 03a (
 {{< /quiz >}}
 
 **Previous:** [Post 03a: Stereo Rectification, Making Matches Lie on One Row](../post03a-stereo-rectification/)
+
 **Next:** [Post 04: ORB Features](../post04-orb-features/)
