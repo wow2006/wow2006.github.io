@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D pinhole and camera frame</title>
+<!--
+  Interactive 3D view for post 01 (The Pinhole Camera, From a 3D Point to a Pixel).
+
+  NOTE: this page loads Three.js r160.0 as ES modules from unpkg.com, so it needs
+  internet access to run (the browser caches the files after the first load).
+  There is no build step and no npm.
+
+  EuRoC cam0 intrinsics, copied from mav0/cam0/sensor.yaml of the V1_02_medium dataset:
+    resolution  = [752, 480]
+    intrinsics  = [fu, fv, cu, cv] = [458.654, 457.296, 367.215, 248.375]
+  These are the same values the post prints (K = [[458.654, 0, 367.215], [0, 457.296, 248.375], [0, 0, 1]]).
+
+  Frames: the camera frame is x right, y down, z forward (OpenCV / ORB-SLAM2).
+  The scene is Y-up, so camera y is drawn as scene -y. The readout uses the camera formulas directly.
+-->
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #222;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+  #view {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 220px;
+    background: #f7f7f5;
+    overflow: hidden;
+  }
+  #view canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+  #legend {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 6px 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    pointer-events: none;
+  }
+  #legend div { white-space: nowrap; }
+  .sw {
+    display: inline-block;
+    width: 12px;
+    height: 4px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .hint {
+    position: absolute;
+    right: 8px;
+    bottom: 6px;
+    font-size: 11px;
+    color: #666;
+    background: rgba(255, 255, 255, 0.8);
+    padding: 2px 6px;
+    border-radius: 3px;
+    pointer-events: none;
+  }
+  #panel {
+    flex: 0 0 auto;
+    max-height: 48%;
+    overflow-y: auto;
+    padding: 8px 10px 10px;
+    border-top: 1px solid #ddd;
+  }
+  #panel h2 {
+    font-size: 14px;
+    margin: 6px 0 4px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 22px 1fr 64px;
+    align-items: center;
+    gap: 6px;
+    margin: 2px 0;
+  }
+  .row label { font-weight: 600; }
+  .row output { text-align: right; font-variant-numeric: tabular-nums; }
+  .row input[type="range"] { width: 100%; margin: 0; }
+  .toggles { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0; }
+  .toggles label { white-space: nowrap; }
+  button {
+    font: inherit;
+    padding: 4px 8px;
+    border: 1px solid #888;
+    border-radius: 4px;
+    background: #f2f2f2;
+    cursor: pointer;
+  }
+  button:hover { background: #e6e6e6; }
+  #readout {
+    margin-top: 6px;
+    padding: 6px 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fafafa;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  #readout p { margin: 2px 0; }
+  #readout .formula { color: #555; font-size: 12px; }
+  .warn { color: #8a4b00; font-weight: 600; }
+  noscript { display: block; padding: 12px; }
+
+  @media (min-width: 720px) {
+    body { flex-direction: row; }
+    #view { flex: 1 1 auto; min-height: 0; }
+    #panel {
+      flex: 0 0 320px;
+      max-height: none;
+      border-top: 0;
+      border-left: 1px solid #ddd;
+    }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<div id="view">
+  <noscript>This 3D view needs JavaScript and WebGL.</noscript>
+  <div id="legend">
+    <div><span class="sw" style="background:#e11d1d"></span>World x</div>
+    <div><span class="sw" style="background:#1a9c3a"></span>World y (up)</div>
+    <div><span class="sw" style="background:#1f5fd6"></span>World z</div>
+    <div><span class="sw" style="background:#D55E00"></span>Camera x (right)</div>
+    <div><span class="sw" style="background:#1a9c3a"></span>Camera y (down)</div>
+    <div><span class="sw" style="background:#1f5fd6"></span>Camera z (forward)</div>
+    <div><span class="sw" style="background:#4a90d9;height:8px"></span>Image plane, z = 1 (EuRoC cam0)</div>
+    <div><span class="sw" style="background:#d81b60"></span>Your point (readout)</div>
+    <div><span class="sw" style="background:#9a9a9a"></span>Behind the camera (Z &le; 0)</div>
+  </div>
+  <div class="hint">Drag to rotate, wheel to zoom, right-drag to pan</div>
+</div>
+
+<div id="panel">
+  <h2>Point in camera coordinates (m)</h2>
+  <div class="row">
+    <label for="sx">X</label>
+    <input id="sx" type="range" min="-3" max="3" step="0.001" value="1.015">
+    <output id="vx" for="sx"></output>
+  </div>
+  <div class="row">
+    <label for="sy">Y</label>
+    <input id="sy" type="range" min="-3" max="3" step="0.001" value="-0.649">
+    <output id="vy" for="sy"></output>
+  </div>
+  <div class="row">
+    <label for="sz">Z</label>
+    <input id="sz" type="range" min="-1" max="6" step="0.001" value="2">
+    <output id="vz" for="sz"></output>
+  </div>
+
+  <div class="toggles">
+    <label><input id="tFrame" type="checkbox" checked> Camera frame</label>
+    <label><input id="tRays" type="checkbox" checked> Rays</label>
+    <label><input id="tSamples" type="checkbox" checked> Sample points</label>
+  </div>
+  <button id="reset" type="button">Reset to post 01 example</button>
+
+  <div id="readout" aria-live="polite"></div>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+// EuRoC cam0 intrinsics (mav0/cam0/sensor.yaml, V1_02_medium).
+const IMG_W = 752;
+const IMG_H = 480;
+const FX = 458.654;
+const FY = 457.296;
+const CX = 367.215;
+const CY = 248.375;
+
+// Image edges in normalized coordinates (the plane at Z = 1).
+const XL = (0 - CX) / FX;      // about -0.8006
+const XR = (IMG_W - CX) / FX;  // about  0.8389
+const YT = (0 - CY) / FY;      // about -0.5431
+const YB = (IMG_H - CY) / FY;  // about  0.5065
+
+// Camera coordinates (x right, y down, z forward) -> scene (Y-up): flip y.
+const toScene = (X, Y, Z) => new THREE.Vector3(X, -Y, Z);
+
+// Pinhole model: normalized coordinates and pixels.
+function project(X, Y, Z) {
+  const x = X / Z;
+  const y = Y / Z;
+  return { x, y, u: FX * x + CX, v: FY * y + CY };
+}
+
+// Thin or thick arrow from the origin along dir (scene coordinates).
+function makeArrow(dir, len, color, radius) {
+  const head = len * 0.2;
+  const mat = new THREE.MeshBasicMaterial({ color });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len - head, 12), mat);
+  shaft.position.y = (len - head) / 2;
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(radius * 2.5, head, 16), mat);
+  cone.position.y = len - head / 2;
+  const g = new THREE.Group();
+  g.add(shaft, cone);
+  g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+  return g;
+}
+
+function makeLine(points, color, opacity = 1) {
+  const geo = new THREE.BufferGeometry().setFromPoints(points);
+  const mat = new THREE.LineBasicMaterial({ color, transparent: opacity < 1, opacity });
+  return new THREE.Line(geo, mat);
+}
+
+// Scene and renderer.
+const viewEl = document.getElementById("view");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+viewEl.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf7f7f5);
+
+const viewCam = new THREE.PerspectiveCamera(45, 1, 0.05, 100);
+viewCam.position.set(-3.4, 2.6, -4.6);
+
+const controls = new OrbitControls(viewCam, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0.4, -0.2, 2.0);
+controls.update();
+
+// Static parts: ground grid, world frame, camera frame, pinhole pyramid.
+const staticGroup = new THREE.Group();
+scene.add(staticGroup);
+
+staticGroup.add(new THREE.GridHelper(8, 16, 0xaaaaaa, 0xdddddd));
+
+// World frame at the origin, drawn long and thin.
+const worldFrame = new THREE.Group();
+worldFrame.add(makeArrow(new THREE.Vector3(1, 0, 0), 2.4, 0xe11d1d, 0.012));
+worldFrame.add(makeArrow(new THREE.Vector3(0, 1, 0), 2.4, 0x1a9c3a, 0.012));
+worldFrame.add(makeArrow(new THREE.Vector3(0, 0, 1), 2.4, 0x1f5fd6, 0.012));
+staticGroup.add(worldFrame);
+
+// Camera frame at the origin: x right, y down (scene -y), z forward.
+const cameraFrame = new THREE.Group();
+cameraFrame.add(makeArrow(new THREE.Vector3(1, 0, 0), 1.0, 0xD55E00, 0.03));
+cameraFrame.add(makeArrow(new THREE.Vector3(0, -1, 0), 1.0, 0x1a9c3a, 0.03));
+cameraFrame.add(makeArrow(new THREE.Vector3(0, 0, 1), 1.0, 0x1f5fd6, 0.03));
+staticGroup.add(cameraFrame);
+
+// Pinhole (camera centre) and the image plane at z = 1 (normalized units).
+const pinhole = new THREE.Mesh(
+  new THREE.SphereGeometry(0.05, 16, 12),
+  new THREE.MeshBasicMaterial({ color: 0x222222 })
+);
+staticGroup.add(pinhole);
+
+const corners = [
+  toScene(XL, YT, 1),
+  toScene(XR, YT, 1),
+  toScene(XR, YB, 1),
+  toScene(XL, YB, 1),
+];
+const origin = new THREE.Vector3(0, 0, 0);
+
+// Pyramid sides (translucent) and image plane (translucent blue).
+const sidesGeo = new THREE.BufferGeometry().setFromPoints([origin, ...corners]);
+sidesGeo.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1]);
+staticGroup.add(new THREE.Mesh(
+  sidesGeo,
+  new THREE.MeshBasicMaterial({ color: 0x888888, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false })
+));
+
+const planeGeo = new THREE.BufferGeometry().setFromPoints(corners);
+planeGeo.setIndex([0, 1, 2, 0, 2, 3]);
+staticGroup.add(new THREE.Mesh(
+  planeGeo,
+  new THREE.MeshBasicMaterial({ color: 0x4a90d9, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false })
+));
+
+// Pyramid edges: from the pinhole to each corner, then the rectangle.
+for (const c of corners) {
+  staticGroup.add(makeLine([origin, c], 0x666666));
+}
+staticGroup.add(makeLine([...corners, corners[0]], 0x2f6fb3));
+
+// Principal point: where the optical axis meets the image plane.
+const principal = new THREE.Mesh(
+  new THREE.SphereGeometry(0.025, 12, 8),
+  new THREE.MeshBasicMaterial({ color: 0x111111 })
+);
+principal.position.copy(toScene(0, 0, 1));
+staticGroup.add(principal);
+
+// Dynamic parts: sample points, the user's point, their rays and projections.
+const dynamicGroup = new THREE.Group();
+scene.add(dynamicGroup);
+
+// Fixed sample points in camera coordinates. The last one is behind the camera.
+const SAMPLES = [
+  [-1.2, 0.8, 2.5],
+  [1.5, -0.6, 4.0],
+  [0.2, 1.0, 1.5],
+  [-0.5, -1.0, 6.0],
+  [2.0, 1.2, -1.5],
+];
+const PALETTE = [0xe69f00, 0x009e73, 0xcc79a7, 0x56b4e9, 0x0072b2];
+const GREY = 0x9a9a9a;
+const USER_COLOR = 0xd81b60;
+
+const state = {
+  X: 1.015,
+  Y: -0.649,
+  Z: 2.0,
+  showFrame: true,
+  showRays: true,
+  showSamples: true,
+};
+
+function disposeTree(obj) {
+  obj.traverse((o) => {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) o.material.dispose();
+  });
+}
+
+function clearDynamic() {
+  while (dynamicGroup.children.length > 0) {
+    const child = dynamicGroup.children.pop();
+    disposeTree(child);
+  }
+}
+
+// One point: its marker, its ray from the pinhole, and its projection on the image plane.
+function addPoint(X, Y, Z, color, radius) {
+  const behind = Z <= 0;
+  const col = behind ? GREY : color;
+
+  const marker = new THREE.Mesh(
+    new THREE.SphereGeometry(radius, 16, 12),
+    new THREE.MeshBasicMaterial({ color: col })
+  );
+  marker.position.copy(toScene(X, Y, Z));
+  dynamicGroup.add(marker);
+
+  // Behind the camera: no ray and no projection.
+  if (behind) return;
+
+  if (state.showRays) {
+    dynamicGroup.add(makeLine([origin, toScene(X, Y, Z)], col, 0.8));
+  }
+
+  // Projection: the ray meets the image plane at (X/Z, Y/Z, 1).
+  const n = project(X, Y, Z);
+  const dot = new THREE.Mesh(
+    new THREE.SphereGeometry(radius * 0.7, 12, 8),
+    new THREE.MeshBasicMaterial({ color: col })
+  );
+  dot.position.copy(toScene(n.x, n.y, 1));
+  dynamicGroup.add(dot);
+}
+
+function rebuildDynamic() {
+  clearDynamic();
+
+  if (state.showSamples) {
+    SAMPLES.forEach(([X, Y, Z], i) => {
+      addPoint(X, Y, Z, PALETTE[i % PALETTE.length], 0.06);
+    });
+  }
+  addPoint(state.X, state.Y, state.Z, USER_COLOR, 0.1);
+}
+
+function fmt(v, d = 4) {
+  return v.toFixed(d);
+}
+
+function updateReadout() {
+  const { X, Y, Z } = state;
+  const el = document.getElementById("readout");
+
+  if (Z <= 0) {
+    el.innerHTML =
+      `<p><b>Point (camera):</b> X = ${fmt(X, 3)}, Y = ${fmt(Y, 3)}, Z = ${fmt(Z, 3)} m</p>` +
+      `<p class="warn">Behind the camera (Z &le; 0): no projection.</p>` +
+      `<p class="formula">Only points with Z &gt; 0 reach the image.</p>`;
+    return;
+  }
+
+  const n = project(X, Y, Z);
+  const inside = n.u >= 0 && n.u < IMG_W && n.v >= 0 && n.v < IMG_H;
+  el.innerHTML =
+    `<p><b>Point (camera):</b> X = ${fmt(X, 3)}, Y = ${fmt(Y, 3)}, Z = ${fmt(Z, 3)} m</p>` +
+    `<p><b>Normalized:</b> x = X/Z = ${fmt(n.x)}, y = Y/Z = ${fmt(n.y)}</p>` +
+    `<p><b>Pixel:</b> u = fx&middot;x + cx = ${fmt(n.u, 2)}, v = fy&middot;y + cy = ${fmt(n.v, 2)}</p>` +
+    `<p class="formula">fx = ${FX}, fy = ${FY}, cx = ${CX}, cy = ${CY} (EuRoC cam0)</p>` +
+    (inside
+      ? `<p>Inside the ${IMG_W} x ${IMG_H} image.</p>`
+      : `<p class="warn">Outside the ${IMG_W} x ${IMG_H} image.</p>`);
+}
+
+function updateLabels() {
+  document.getElementById("vx").textContent = fmt(state.X, 3);
+  document.getElementById("vy").textContent = fmt(state.Y, 3);
+  document.getElementById("vz").textContent = fmt(state.Z, 3);
+}
+
+function refresh() {
+  rebuildDynamic();
+  updateLabels();
+  updateReadout();
+}
+
+// Wire the controls.
+for (const [id, key] of [["sx", "X"], ["sy", "Y"], ["sz", "Z"]]) {
+  const input = document.getElementById(id);
+  input.addEventListener("input", () => {
+    state[key] = parseFloat(input.value);
+    refresh();
+  });
+}
+
+document.getElementById("tFrame").addEventListener("change", (e) => {
+  state.showFrame = e.target.checked;
+  cameraFrame.visible = state.showFrame;
+});
+
+document.getElementById("tRays").addEventListener("change", (e) => {
+  state.showRays = e.target.checked;
+  refresh();
+});
+
+document.getElementById("tSamples").addEventListener("change", (e) => {
+  state.showSamples = e.target.checked;
+  refresh();
+});
+
+// Post 01 example: pixel (600, 100) at depth 2 m gives X = 1.015, Y = -0.649, Z = 2.
+document.getElementById("reset").addEventListener("click", () => {
+  state.X = 1.015;
+  state.Y = -0.649;
+  state.Z = 2.0;
+  document.getElementById("sx").value = state.X;
+  document.getElementById("sy").value = state.Y;
+  document.getElementById("sz").value = state.Z;
+  refresh();
+});
+
+// Size the renderer to its container.
+function resize() {
+  const w = viewEl.clientWidth;
+  const h = viewEl.clientHeight;
+  if (w === 0 || h === 0) return;
+  renderer.setSize(w, h, false);
+  viewCam.aspect = w / h;
+  viewCam.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(viewEl);
+resize();
+
+cameraFrame.visible = state.showFrame;
+refresh();
+
+function animate() {
+  controls.update();
+  renderer.render(scene, viewCam);
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>

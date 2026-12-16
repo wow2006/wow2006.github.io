@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" width="720" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse"><path d="M0,0 L9,4.5 L0,9 z" fill="#333"/></marker>
+  </defs>
+  <rect x="0" y="0" width="720" height="380" fill="#ffffff"/>
+  <text x="360" y="24" text-anchor="middle" fill="#555">Seen from above. The image planes are drawn in front of the cameras.</text>
+
+  <!-- optical axes -->
+  <line x1="200" y1="330" x2="200" y2="50" stroke="#bbb" stroke-dasharray="4 4"/>
+  <line x1="420" y1="330" x2="420" y2="50" stroke="#bbb" stroke-dasharray="4 4"/>
+
+  <!-- image planes at distance f -->
+  <line x1="130" y1="270" x2="270" y2="270" stroke="#555" stroke-width="3"/>
+  <line x1="350" y1="270" x2="490" y2="270" stroke="#555" stroke-width="3"/>
+  <text x="125" y="275" text-anchor="end" fill="#555">left image</text>
+  <text x="495" y="275" fill="#555">right image</text>
+
+  <!-- rays -->
+  <line x1="260" y1="60" x2="200" y2="330" stroke="#0072B2" stroke-width="2"/>
+  <line x1="260" y1="60" x2="420" y2="330" stroke="#D55E00" stroke-width="2"/>
+  <circle cx="260" cy="60" r="6" fill="#333"/>
+  <text x="270" y="56">X</text>
+
+  <!-- hits and offsets from the principal points -->
+  <circle cx="213.3" cy="270" r="4.5" fill="#0072B2"/>
+  <circle cx="384.4" cy="270" r="4.5" fill="#D55E00"/>
+  <line x1="200" y1="256" x2="213.3" y2="256" stroke="#0072B2" stroke-width="1.5" marker-end="url(#ar)"/>
+  <text x="206" y="248" text-anchor="middle" fill="#0072B2">u_L</text>
+  <line x1="420" y1="256" x2="384.4" y2="256" stroke="#D55E00" stroke-width="1.5" marker-end="url(#ar)"/>
+  <text x="402" y="248" text-anchor="middle" fill="#D55E00">u_R</text>
+
+  <!-- cameras and baseline -->
+  <circle cx="200" cy="330" r="6" fill="#333"/>
+  <circle cx="420" cy="330" r="6" fill="#333"/>
+  <text x="200" y="356" text-anchor="middle">left camera</text>
+  <text x="420" y="356" text-anchor="middle">right camera</text>
+  <line x1="206" y1="330" x2="414" y2="330" stroke="#333" stroke-width="1.5" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <text x="310" y="322" text-anchor="middle">b</text>
+
+  <!-- f and Z -->
+  <line x1="615" y1="330" x2="615" y2="270" stroke="#333" stroke-width="1.5" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <text x="625" y="305">f</text>
+  <line x1="670" y1="330" x2="670" y2="60" stroke="#333" stroke-width="1.5" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <text x="680" y="200">Z</text>
+  <line x1="590" y1="270" x2="630" y2="270" stroke="#bbb" stroke-dasharray="3 3"/>
+  <line x1="275" y1="60" x2="685" y2="60" stroke="#bbb" stroke-dasharray="3 3"/>
+  <line x1="430" y1="330" x2="685" y2="330" stroke="#bbb" stroke-dasharray="3 3"/>
+</svg>

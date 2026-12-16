@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 450" width="760" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="ar" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L12,6 L0,12 z" fill="#333333"/></marker>
+    <marker id="arb" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L12,6 L0,12 z" fill="#0072B2"/></marker>
+    <marker id="aro" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L12,6 L0,12 z" fill="#D55E00"/></marker>
+    <marker id="arg" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L12,6 L0,12 z" fill="#009E73"/></marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="450" fill="#ffffff"/>
+  <text x="380.0" y="28.0" text-anchor="middle" fill="#888888" >top view, not to scale</text>
+  <line x1="285.0" y1="310.0" x2="375.0" y2="310.0" stroke="#333333" stroke-width="3"/>
+  <circle cx="330" cy="370" r="5" fill="#333333"/>
+  <text x="330.0" y="394.0" text-anchor="middle" fill="#333333" >left camera</text>
+  <line x1="415.0" y1="310.0" x2="505.0" y2="310.0" stroke="#333333" stroke-width="3"/>
+  <circle cx="460" cy="370" r="5" fill="#333333"/>
+  <text x="460.0" y="394.0" text-anchor="middle" fill="#333333" >right camera</text>
+  <line x1="330.0" y1="410.0" x2="460.0" y2="410.0" stroke="#333333" stroke-width="1" marker-end="url(#ar)" marker-start="url(#ar)"/>
+  <text x="395.0" y="428.0" text-anchor="middle" fill="#333333" font-style="italic">baseline b</text>
+  <line x1="330.0" y1="370.0" x2="468.6" y2="40.0" stroke="#333333" stroke-width="1.5"/>
+  <line x1="376.2" y1="260.0" x2="460.0" y2="370.0" stroke="#D55E00" stroke-width="1.3" stroke-dasharray="5,4"/>
+  <circle cx="376.2" cy="260.0" r="6" fill="#D55E00"/>
+  <circle cx="414.3" cy="310.0" r="4" fill="#D55E00"/>
+  <text x="364.2" y="265.0" text-anchor="end" fill="#D55E00" font-style="italic">Z1</text>
+  <line x1="409.8" y1="180.0" x2="460.0" y2="370.0" stroke="#009E73" stroke-width="1.3" stroke-dasharray="5,4"/>
+  <circle cx="409.8" cy="180.0" r="6" fill="#009E73"/>
+  <circle cx="444.1" cy="310.0" r="4" fill="#009E73"/>
+  <text x="397.8" y="185.0" text-anchor="end" fill="#009E73" font-style="italic">Z2</text>
+  <line x1="456.0" y1="70.0" x2="460.0" y2="370.0" stroke="#0072B2" stroke-width="1.3" stroke-dasharray="5,4"/>
+  <circle cx="456.0" cy="70.0" r="6" fill="#0072B2"/>
+  <circle cx="459.2" cy="310.0" r="4" fill="#0072B2"/>
+  <text x="444.0" y="75.0" text-anchor="end" fill="#0072B2" font-style="italic">Z3</text>
+  <circle cx="355.2" cy="310.0" r="5" fill="#333333"/>
+  <text x="270.0" y="280.0" text-anchor="end" fill="#333333" >same pixel for every depth</text>
+  <text x="270.0" y="298.0" text-anchor="end" fill="#333333" >in the left image</text>
+  <line x1="272.0" y1="294.0" x2="349.2" y2="308.0" stroke="#888888" stroke-width="1"/>
+  <text x="520.0" y="322.0" text-anchor="start" fill="#333333" >a different pixel for each depth</text>
+  <text x="520.0" y="340.0" text-anchor="start" fill="#333333" >in the right image</text>
+  <line x1="516.0" y1="316.0" x2="466.0" y2="310.0" stroke="#888888" stroke-width="1"/>
+</svg>
