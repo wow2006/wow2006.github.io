@@ -28,7 +28,8 @@
   {{- errorf "code shortcode: no such file %q (looked for assets/%s) at %s" $file $path .Position -}}
 {{- else -}}
 
-  {{- $content := $res.Content -}}
+  {{- /* Normalize CRLF (Windows checkouts) so the region regexes see plain \n. */ -}}
+  {{- $content := replaceRE `\r` "" $res.Content -}}
 
   {{- $region := .Get "region" -}}
   {{- if $region -}}

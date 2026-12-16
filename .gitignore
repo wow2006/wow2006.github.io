@@ -20,3 +20,7 @@ hugo.linux
 /assets/code/**/target/
 /assets/code/**/*.o
 /assets/code/**/test.mkv
+
+# Python bytecode from the scripts under assets/code/
+__pycache__/
+*.pyc

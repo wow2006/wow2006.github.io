@@ -150,6 +150,12 @@ defaultContentLanguage = 'en'
   url        = "/ar/nvidia-architectures"
   parent     = "tools"
 
+# Hugo 0.169 blocks text/html content files by default. The video-compression
+# tool is a hand-written HTML page in content/en/tools, so allow that type.
+# Negative-only list: everything is allowed except org files.
+[security]
+  allowContent = ['! ^text/org$']
+
 [markup]
   [markup.goldmark]
     [markup.goldmark.renderer]
