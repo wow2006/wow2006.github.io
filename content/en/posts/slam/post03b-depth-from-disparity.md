@@ -210,4 +210,4 @@ The bug lines in this section come from the `rectify_calib.py` run in post 03a (
 
 **Previous:** [Post 03a: Stereo Rectification, Making Matches Lie on One Row](../post03a-stereo-rectification/)
 
-**Next:** [Post 04: ORB Features](../post04-orb-features/)
+**Next:** [Post 04a: ORB Keypoints](../post04a-orb-keypoints/)

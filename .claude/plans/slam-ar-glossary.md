@@ -23,6 +23,7 @@ Compiled from the translator reports for posts 00a, 00b, 01 and 01b. It has not 
 | المعايرة | gauge (00a sidenote, from the existing "تثبيت المعايرة (gauge fixing)" in the numerical-optimization series) and calibration (00a quiz, 00b "المعايرة الخارجية") | 00a, 00b | English added in parentheses at both sites | Keep "المعايرة" for calibration only. Pick a different word for gauge site-wide (for example "المعيار" or "حرية المرجع"), then update the numerical-optimization posts and 00a in one pass. Until then, always write the English next to either use. |
 | الرباعي | quaternion | 00b, 01b | Used consistently | OK. Plural "الرباعيات". |
 | إعادة الإسقاط | reprojection (error) | 01 | Used for "خطأ إعادة الإسقاط" only | Do not use it for "projecting a matrix back onto SO(3)". That one is "إسقاط المصفوفة مجددًا على SO(3)". |
+| زاوية / ركن | corner (FAST feature), geometric corner, turn in a path, and angle | 00a, 00b, 01, 02, 03a, 04a, 04b | **Resolved.** Rule: "ركن / أركان" (masculine) only for a *feature corner*, a point a detector such as FAST finds (or a corner seen as a visual landmark). "زاوية / زوايا" (feminine) for the geometric corner of an image, box, pixel grid or room, for a turn in a path, and for angle. Changed: 00a:116 "وأربعة أركان" → "وأربع زوايا" (turn in the path); 00b:27 "جِد الزوايا" → "جِد الأركان"; 02:211 "نشاهد زاوية ... ستراها" → "نشاهد ركنًا ... ستراه" (an observed feature point); 02:330 "زوايا زائفة" → "أركانًا زائفة"; 03a:91 "زوايا زائفة" → "أركانًا زائفة". 00a:48, 62, 147, 207 keep "ركن" (landmarks/features). All other "زاوية" in 01 and 02 are image, pixel or box corners or angles and stay. 04a/04b use "ركن / أركان" for FAST corners and "زاوية" for orientation. | Follow the rule in new posts. Watch agreement: "أركانًا زائفة" (أفعال takes tanween), "زوايا" is diptote. |
 
 ## SLAM concepts
 
@@ -215,3 +216,64 @@ Compiled from the translator reports for posts 00a, 00b, 01 and 01b. It has not 
 | histogram | مدرّج تكراري | 03a |
 | derivative | المشتقة | 03b (from numerical-optimization) |
 | parabola / hyperbola | قطع مكافئ / قطع زائد | 03b |
+
+## ORB features (posts 04a, 04b)
+
+| English | Arabic | First used |
+|---|---|---|
+| corner (feature) | ركن / أركان (feature corners only; geometric corners and angles are "زاوية", see Open conflicts) | 04a |
+| corner detector | كاشف الأركان | 04a |
+| FAST, BRIEF, rBRIEF, ORB, XOR | stay English, in `en` | 04a, 04b |
+| fingerprint (of a patch) | بصمة | 04a |
+| extractor (ORB extractor) | المستخرِج | 04a |
+| intensity | الشدّة | 04a |
+| brightness / bright / dark | السطوع / أسطع / أعتم | 04a, 04b |
+| threshold | العتبة (from 00a) | 04a |
+| global threshold | عتبة عامة | 04a |
+| fallback threshold | العتبة الاحتياطية | 04a |
+| non-maximum suppression | كبت القيم غير العظمى | 04a |
+| response (corner score) | الاستجابة؛ corner score = درجة الركن | 04a |
+| edge (image structure) | حافة | 04a |
+| image border | حدود الصورة (not "حافة", which is edge) | 04a |
+| margin (the 19 px border) | الهامش | 04a |
+| flat / smooth / textured region | منطقة مسطّحة / ملساء / غنية بالنسيج | 04a |
+| image pyramid | هرم الصور | 04a |
+| (pyramid) level / coarse level | مستوى / مستوى خشن | 04a |
+| scale (of a keypoint, pyramid scale) | المقياس | 04a |
+| `octave` | stays code | 04a |
+| geometric series | متسلسلة هندسية | 04a |
+| budget (keypoints per level) | الميزانية | 04a |
+| share (of the budget) | حصة | 04a |
+| cell / grid | خلية / الشبكة | 04a |
+| valid area | المنطقة الصالحة | 04a |
+| quadtree | الشجرة الرباعية | 04a |
+| box (quadtree node) | صندوق | 04a |
+| split (a box) | يقسم / قسمة | 04a |
+| (full) round | جولة (كاملة) | 04a |
+| spread (of keypoints) | التشتّت (as in 00b); verb: يوزّع | 04a |
+| spacing / nearest-neighbour distance | التباعد / المسافة إلى أقرب نقطة | 04a |
+| cluster (verb) | تتكتّل | 04a |
+| tracker | المتتبّع | 04a |
+| rotation invariance / rotation invariant | الثبات تحت الدوران / ثابت تحت الدوران | 04a, 04b |
+| determinism | الحتمية | 04a |
+| synthetic images | صور اصطناعية | 04a |
+| roll (camera) | الدوران حول المحور البصري (English "roll" in `en` at first use) | 04b |
+| orientation | التوجّه | 04b |
+| intensity centroid | مركز ثقل الشدّة | 04b |
+| centroid | مركز الثقل | 04b |
+| moments (image) | العزوم | 04b |
+| circular patch | الرقعة الدائرية | 04b |
+| half-width | نصف العرض | 04b |
+| counter-clockwise | عكس اتجاه عقارب الساعة | 04b |
+| sampling pattern / fixed / rotated pattern | النمط / النمط الثابت / النمط المُدار | 04b |
+| learned (pairs, tests) | مُتعلَّمة | 04b |
+| sample (noun) | عيّنة | 04b |
+| bit / byte | بت / بايت | 00a; 04b |
+| blur / blurred / smooth (verb) | التمويه / مموّه / ينعّم | 04b |
+| sharp (level, not blurred) | الحادّ | 04b |
+| Gaussian (kernel) / Gaussian noise | نواة غاوسية / ضجيج غاوسي | 04b |
+| noise | الضجيج | 04b |
+| grey levels | مستويات رمادية | 04b |
+| Hamming distance | مسافة هامنغ | 04b |
+| popcount / bit count | `popcount` in `en` / عدّ البتات | 04b |
+| binary descriptor | واصف ثنائي | 04b |

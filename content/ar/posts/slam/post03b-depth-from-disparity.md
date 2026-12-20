@@ -210,4 +210,4 @@ bug, size given as (height, width): f = 420.0806, cx = 422.1916, cy = 196.3472
 
 **السابق:** [المقال 03أ: التقويم المجسّم، كيف نجعل المطابقات تقع على صف واحد](../post03a-stereo-rectification/)
 
-**التالي:** [المقال 04: سمات {{< en >}}ORB{{< /en >}}](/posts/slam/post04-orb-features/) (بالإنجليزية)
+**التالي:** [المقال 04أ: النقاط المفتاحية في {{< en >}}ORB{{< /en >}}](../post04a-orb-keypoints/)
