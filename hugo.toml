@@ -1,5 +1,5 @@
 baseURL = 'https://wow2006.github.io/'
-languageCode = 'en-us'
+locale = 'en-us'
 title = 'Salt and Pepper'
 theme = 'hello-friend-ng'
 defaultContentLanguage = 'en'
@@ -27,7 +27,7 @@ defaultContentLanguage = 'en'
 [languages]
   [languages.en]
     weight = 1
-    languageName = "English"
+    label = "English"
     title = "Salt and Pepper"
     contentDir = "content/en"
     [languages.en.params]
@@ -39,10 +39,10 @@ defaultContentLanguage = 'en'
 
   [languages.ar]
     weight = 2
-    languageName = "العربية"
+    label = "العربية"
     title = "الملح والفلفل"
     contentDir = "content/ar"
-    languageDirection = "rtl"
+    direction = "rtl"
     [languages.ar.params]
       homeSubtitle = "مدونة أخرى عن الرسومات الحاسوبية والرؤية"
       textAlign = "right"
