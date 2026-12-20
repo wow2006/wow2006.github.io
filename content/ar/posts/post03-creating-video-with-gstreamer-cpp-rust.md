@@ -17,7 +17,7 @@ tags:
 
 إذا كنت قد اتبعت المقالات السابقة فمن المفترض أن معظم الحزم المطلوبة مثبتة بالفعل.
 
-### لغة {{< en >}}C++{{< /en >}}
+### لغة {{< en >}}C++{{< /en >}} {#c}
 
 {{< tabs >}}
 {{< tab "Ubuntu" >}}
@@ -37,7 +37,7 @@ sudo pacman -S --needed gcc pkgconf curl
 {{< /tab >}}
 {{< /tabs >}}
 
-### لغة {{< en >}}Rust{{< /en >}}
+### لغة {{< en >}}Rust{{< /en >}} {#rust}
 
 ```bash
 sudo apt-get install rustc cargo
