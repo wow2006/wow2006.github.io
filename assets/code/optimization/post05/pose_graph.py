@@ -144,8 +144,10 @@ class PoseGraph:
         vals = np.concatenate([A.reshape(-1, 9), B.reshape(-1, 9)], 1).ravel()
         return sp.csr_matrix((vals, (self.rows, self.cols)), shape=self.shape)
 
+    # #region gauge
     def jac(self, v):
         return self.jac_full(v)[:, 3:]          # drop pose 0's columns: hard constraint delta_0 = 0
+    # #endregion gauge
 
 
 def boxplus(v, delta):
@@ -300,10 +302,12 @@ def run_case(label, sigma_theta_deg):
     times["GD, 10000 iter"] = hist_gd_long[-1, 0]
 
     # Self-check 2 (sanity): scipy's trust-region solver with finite-difference sparse Jacobian.
+    # #region scipy_check
     pattern = (pg.jac(v0) != 0).astype(int)
     t0 = time.perf_counter()
     ref = least_squares(pg.r, v0, jac_sparsity=pattern, method="trf",
                         xtol=1e-12, ftol=1e-12, gtol=1e-12, tr_options={"atol": 1e-12, "btol": 1e-12})
+    # #endregion scipy_check
     t_ref = time.perf_counter() - t0
 
     def row(name, v, hist):

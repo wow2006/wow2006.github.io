@@ -1,8 +1,7 @@
 ---
-title: "Post 02: Gradient Descent"
+title: "Post 02a: Gradient Descent and the Line Search"
 date: 2026-11-10T11:00:00+03:00
-weight: 5
-draft: true
+weight: 6
 toc: false
 images:
 math: true
@@ -14,15 +13,14 @@ tags:
   - slam
 ---
 
-At the end of [post 01b](../post01b-nonlinear-least-squares/), we saw that nonlinear least squares has no formula for the answer. We have to search: start somewhere, and improve step by step. The simplest search there is: look at which way is downhill, and take a step that way. That is **gradient descent** (GD). In this post, we derive it for least squares, add a line search so it never makes things worse, and watch it zig-zag down the curved valley of our range-only problem. Then we see exactly why it is slow.
+At the end of [post 01b](../post01b-nonlinear-least-squares/), we saw that nonlinear least squares has no formula for the answer. We have to search: start somewhere, and improve step by step. The simplest search there is: look at which way is downhill, and take a step that way. That is **gradient descent** (GD). In this post, we derive it for least squares, add a line search so it never makes things worse, and watch it zig-zag down the curved valley of our range-only problem. [Post 02b](../post02b-why-gradient-descent-zig-zags/) then shows exactly why it is slow.
 
 ## What We Will Learn
 
 * How to derive the gradient of the least-squares cost: \(g = J^\top \Omega r\).{{< sidenote >}}\(g\) is the gradient: for each unknown, how fast the cost rises if we nudge it. It points uphill, so \(-g\) points downhill.{{< /sidenote >}}{{< sidenote >}}\(J\) is the Jacobian, a table of slopes of the residuals. \(J^\top\) ("J transpose") is that table turned on its side: rows become columns.{{< /sidenote >}}{{< sidenote >}}\(r\) is the list of residuals (predicted minus measured), and \(\Omega\) (omega) weights each one by how much we trust its sensor.{{< /sidenote >}}
 * Why \(-g\) is the steepest way down.
 * How to pick the step size with a backtracking (Armijo) line search.
-* Why GD zig-zags, and what *linear convergence* means.
-* How the condition number decides the speed, measured on two problems.
+* GD on the range-only problem, and what its zig-zag path looks like.
 
 ## Table of Contents
 
@@ -30,8 +28,6 @@ At the end of [post 01b](../post01b-nonlinear-least-squares/), we saw that nonli
 2. The Steepest Way Down.
 3. How Big a Step? Backtracking Line Search.
 4. GD on the Range-Only Problem.
-5. Why It Zig-Zags: Linear Convergence and the Condition Number.
-6. The Full Program.
 
 ---
 
@@ -83,7 +79,7 @@ where \(\alpha > 0\) is the **step size** (in machine learning, it is called the
 
 <img src="/images/numerical-optimization/post02/gradient_descent_commons.svg" alt="Contour lines of a bowl-shaped cost with gradient-descent steps x0, x1, x2, x3, x4 heading toward the centre" width="360" class="center">
 
-*Gradient descent on a round bowl. The blue lines are contour lines (points of equal cost), and each red arrow is one step, \(x_0 \to x_1 \to x_2 \to \dots\), straight downhill. The steepest direction always crosses the contour line at a right angle. On a round bowl like this, that points almost straight at the minimum; section 5 shows what happens in a narrow one.*
+*Gradient descent on a round bowl. The blue lines are contour lines (points of equal cost), and each red arrow is one step, \(x_0 \to x_1 \to x_2 \to \dots\), straight downhill. The steepest direction always crosses the contour line at a right angle. On a round bowl like this, that points almost straight at the minimum; [section 5](../post02b-why-gradient-descent-zig-zags/#5-why-it-zig-zags-linear-convergence-and-the-condition-number) (post 02b) shows what happens in a narrow one.*
 
 <small>Image: Zerodamage, based on a figure by Oleg Alexandrov, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gradient_descent.svg), public domain. Modified: no.</small>
 
@@ -140,62 +136,41 @@ GD never walks *along* the valley. At each point, the steepest direction points 
 
 On a log scale, the cost gap is a straight line. A straight line on a log plot means the error is multiplied by the same factor at every step. This is called **linear convergence**. (The wiggle at the very end is rounding noise: we are at the limit of double precision.)
 
-## 5. Why It Zig-Zags: Linear Convergence and the Condition Number
-
-Close to the minimum, any smooth cost looks like a quadratic bowl, with curvatures given by the eigenvalues of the Hessian, \(\lambda_{\min}\) and \(\lambda_{\max}\).{{< sidenote >}}The Hessian is the table of second derivatives: how curved the cost is. Each eigenvalue \(\lambda\) (lambda) is its curvature along one main direction of the bowl. (In post 04, the same letter gets a different job.){{< /sidenote >}} Imagine a long, thin bowl:
-
-* Across the bowl (the \(\lambda_{\max}\) direction), the walls are steep. A step longer than \(2/\lambda_{\max}\) in that direction would bounce up the other wall higher than we started. So the step size must stay below about \(2/\lambda_{\max}\).
-* Along the bowl (the \(\lambda_{\min}\) direction), the floor is almost flat. With a step of about \(1/\lambda_{\max}\), we only remove a fraction \(\lambda_{\min}/\lambda_{\max} = 1/\kappa\) of the remaining error per step.
-
-One step size must serve both directions, and the steep one wins. The classic result for GD on a quadratic (with the best possible step size) is that the error shrinks per iteration by at most
-
-$$
-\frac{\kappa - 1}{\kappa + 1}, \qquad \kappa = \frac{\lambda_{\max}}{\lambda_{\min}},
-$$
-
-and the cost gap, which is quadratic in the error, by the square of that. If \(\kappa = 1\) (a round bowl), one step is enough. If \(\kappa = 1000\), each step removes only about 0.2% of the error.
-
-Let us check this on our problem. Near the minimum, the Hessian is close to \(J^\top J\) (post 03 explains why), so the script computes its eigenvalues there:
-
-{{< code file="optimization/post02/gradient_descent.py" region="rate" title="Predict the convergence rate" >}}
-
-```text
-eig(J^T J) at x* = [0.134 3.866], kappa = 28.9
-predicted rate ((k-1)/(k+1))^2 = 0.871, measured (iter 100->200) = 0.865
-```
-
-The prediction and the measurement agree well. The valley is 29 times steeper across than along, and so each GD step only keeps about 87% of the cost gap, that is, it removes 13%. To remove 12 orders of magnitude, we need about \(\ln(10^{-12}) / \ln(0.87) \approx 200\) steps, which is what we saw.{{< sidenote >}}\(\ln\) is the natural logarithm. Here it simply counts how many times we must multiply by 0.87 to shrink the gap by a factor \(10^{12}\).{{< /sidenote >}}
-
-The beacon geometry causes this. All four beacons are on one side, so the ranges pin down the *distance* to them well, but the *direction* poorly. Bad geometry means a high condition number, and a high condition number means slow GD.
-
-**A second test: the line fit.** The condition number of the line fit was 223 in post 01a. A well-known trick reduces it: center the input, \(t \to t - \bar{t}\).{{< sidenote >}}\(\bar t\) ("t bar") is the average of all the \(t_i\). Subtracting it slides the data so that it is centered on zero.{{< /sidenote >}} This does not change the problem (the fitted line is the same, only the intercept is measured at \(\bar t\) instead of at 0), but it makes the two columns of \(A\) uncorrelated:
-
-{{< code file="optimization/post02/gradient_descent.py" region="kappa" title="Raw vs centered line fit" >}}
-
-```text
-GD on the line fit (tolerance |g| < 1e-8):
-  raw t       kappa(A^T A) =   223.2   iterations = 1601
-  centered t  kappa(A^T A) =     7.7   iterations = 67
-```
-
-Same data, same answer, same algorithm. The condition number dropped 29 times, and the number of iterations dropped 24 times. This is the main lesson of GD: its speed is not set by how hard the problem is, but by how badly *scaled* it is. Rescaling the variables (called *preconditioning*) helps a lot, but finding a good scaling by hand for a problem with thousands of variables is not realistic.
-
-In a pose graph, angles and positions have different units and different information weights, and the graph is long and thin. Its condition number is huge. In post 05, we will see what that does to GD. The fix is to use the curvature itself to choose the step, and that is Gauss-Newton, next.
-
-## 6. The Full Program
-
-{{< code file="optimization/post02/gradient_descent.py" title="Full gradient descent program" >}}
-
-```bash
-python3 gradient_descent.py .
-```
+Why GD zig-zags, and what sets that factor, is the topic of [post 02b](../post02b-why-gradient-descent-zig-zags/).
 
 ## Key Takeaways
 
 * The gradient of a least-squares cost is \(g = J^\top \Omega r\): only residuals and the Jacobian are needed.
 * Gradient descent steps along \(-g\). A backtracking line search with the Armijo condition picks a step that is guaranteed to lower the cost enough.
-* GD converges *linearly*: the cost gap shrinks by about the same factor each step, roughly \(((\kappa-1)/(\kappa+1))^2\). We predicted 0.871 and measured 0.865.
-* In a narrow valley (high condition number), GD zig-zags across instead of walking along. Our 2-variable problem needed 258 iterations; centering the line-fit data cut GD's iterations from 1601 to 67.
+* On the range-only problem, GD reaches the same minimum as SciPy, but needs 258 iterations for two unknowns: it zig-zags across the valley, and its cost gap falls on a straight line on a log plot (linear convergence).
+
+{{< quiz >}}
+- q: 'What is the gradient of the least-squares cost \(F(x) = \frac{1}{2} \sum_i r_i(x)^2\)?'
+  options: ['\(J r\)', '\(J^\top J\)', '\(J^\top r\)']
+  answer: 2
+  explain: 'By the chain rule, \(\partial F / \partial x_j = \sum_i J_{ij} r_i\), which is entry \(j\) of \(J^\top r\). With an information matrix, it becomes \(J^\top \Omega r\).'
+- q: 'Why does gradient descent step along \(-g\)?'
+  options:
+    - 'It is the direction of steepest descent: \(g^\top d\) is most negative when \(d\) points opposite to \(g\).'
+    - 'It always points straight at the minimum.'
+    - 'It is the only direction in which the cost goes down.'
+  answer: 0
+  explain: 'It points almost straight at the minimum only on a round bowl. In a narrow valley, it points mostly across the valley.'
+- q: 'What does the Armijo condition ask of a step size \(\alpha\)?'
+  options:
+    - 'Only that the cost goes down, by any amount.'
+    - 'That the cost drops by at least a small fraction \(c\) of the drop \(\alpha \lVert g \rVert^2\) that the linear model predicts.'
+    - 'That the gradient at the new point is zero.'
+  answer: 1
+  explain: 'With \(c = 10^{-4}\), we ask for at least 0.01% of the predicted drop. Backtracking halves \(\alpha\) until the condition holds.'
+- q: 'Why does GD zig-zag down the curved valley of the range-only problem?'
+  options:
+    - 'Because the line search halves the step too often.'
+    - 'Because the step size is fixed at 1.'
+    - 'Because at each point the steepest direction points mostly across the valley, toward the nearest wall, not along it.'
+  answer: 2
+  explain: 'It steps across, overshoots a bit, and the next gradient points back across. Each step makes only a little progress along the valley floor.'
+{{< /quiz >}}
 
 **Previous:** [Post 01b: Nonlinear Least Squares and Linearization](../post01b-nonlinear-least-squares/)
-**Next:** [Post 03: Gauss-Newton](../post03-gauss-newton/)
+**Next:** [Post 02b: Why Gradient Descent Zig-Zags](../post02b-why-gradient-descent-zig-zags/)

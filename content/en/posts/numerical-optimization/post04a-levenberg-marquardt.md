@@ -1,8 +1,7 @@
 ---
-title: "Post 04: Levenberg-Marquardt"
+title: "Post 04a: Levenberg-Marquardt, Damping and the Gain Ratio"
 date: 2026-11-10T13:00:00+03:00
-weight: 7
-draft: true
+weight: 10
 toc: false
 images:
 math: true
@@ -14,7 +13,7 @@ tags:
   - slam
 ---
 
-We now have two methods with opposite strengths. Gradient descent ([post 02](../post02-gradient-descent/)) is safe: with a line search, every step lowers the cost. But it is slow. Gauss-Newton ([post 03](../post03-gauss-newton/)) is fast near the answer, but it trusts its linear model blindly: it can raise the cost, and with one bad range it ran off to infinity. **Levenberg-Marquardt** (LM) blends the two with a single knob, \(\lambda\), and turns that knob automatically, based on how well the linear model predicted the last step. It is the default nonlinear least-squares method in most libraries, and in this post we build it from scratch.
+We now have two methods with opposite strengths. Gradient descent ([post 02](../post02a-gradient-descent/)) is safe: with a line search, every step lowers the cost. But it is slow. Gauss-Newton ([post 03](../post03a-gauss-newton-derived/)) is fast near the answer, but it trusts its linear model blindly: it can raise the cost, and with one bad range it ran off to infinity. **Levenberg-Marquardt** (LM) blends the two with a single knob, \(\lambda\), and turns that knob automatically, based on how well the linear model predicted the last step. It is the default nonlinear least-squares method in most libraries, and in this post we build it from scratch; [post 04b](../post04b-levenberg-marquardt-in-practice/) then runs it next to GD and GN.
 
 ## What We Will Learn
 
@@ -23,7 +22,6 @@ We now have two methods with opposite strengths. Gradient descent ([post 02](../
 * Marquardt's scaling with \(\operatorname{diag}(J^\top J)\).{{< sidenote >}}\(\operatorname{diag}(J^\top J)\) keeps only the diagonal entries of \(J^\top J\) (top-left to bottom-right) and sets the rest to zero.{{< /sidenote >}}
 * The gain ratio \(\rho\), and Nielsen's rule for updating \(\lambda\).{{< sidenote >}}\(\rho\) (rho) is the actual drop in cost divided by the drop the model promised. Section 4 defines it.{{< /sidenote >}}
 * The trust-region view of LM.
-* GD, GN and LM side by side on the same problem, from the same start.
 
 ## Table of Contents
 
@@ -34,9 +32,6 @@ We now have two methods with opposite strengths. Gradient descent ([post 02](../
 5. Turning the Knob: Nielsen's Rule.
 6. The Algorithm.
 7. The Trust-Region View.
-8. Three Methods, One Problem.
-9. The Bad-Range Case Again.
-10. The Full Program.
 
 ---
 
@@ -86,7 +81,7 @@ So \(\lambda\) slides LM between the two methods. Small \(\lambda\): fast, trust
 
 ![The lambda dial: where the LM step ends for every lambda, from the same start, bending from the GN step to a short step along -g](/images/numerical-optimization/post04/lambda_dial.png)
 
-*The \(\lambda\) dial, at the start point of section 8. The green curve shows where the LM step ends for every \(\lambda\) from \(10^{-4}\) to \(10^{4}\). With a tiny \(\lambda\), it is the long GN step (blue square). As \(\lambda\) grows, the step gets shorter and turns, and for a very large \(\lambda\) it is a short step along \(-g\), straight downhill (orange arrow, zoomed in on the right).*
+*The \(\lambda\) dial, at the start point of [section 8](../post04b-levenberg-marquardt-in-practice/#8-three-methods-one-problem) (post 04b). The green curve shows where the LM step ends for every \(\lambda\) from \(10^{-4}\) to \(10^{4}\). With a tiny \(\lambda\), it is the long GN step (blue square). As \(\lambda\) grows, the step gets shorter and turns, and for a very large \(\lambda\) it is a short step along \(-g\), straight downhill (orange arrow, zoomed in on the right).*
 
 ## 3. Marquardt's Scaling
 
@@ -164,71 +159,56 @@ In words: LM minimizes the linear model, but only inside a ball of radius \(\Del
 
 ![One LM step drawn as a trust-region step: a dashed circle around the current point, the long GN step leaving it, and the shorter LM step ending on the circle](/images/numerical-optimization/post04/trust_region.png)
 
-*One LM step, seen as a trust-region step. The current point is the start of section 8, and \(\lambda = 0.20\) is the first value LM accepts there. The dashed circle is the region where we trust the linear model; its radius is the length of that step, 3.4 m. The green dotted lines are contours of the linear model \(L\). Without a limit, its minimum is the GN step (blue). Inside the circle, the best we can do is the green step: it ends where a model contour just touches the circle.*
+*One LM step, seen as a trust-region step. The current point is the start of [section 8](../post04b-levenberg-marquardt-in-practice/#8-three-methods-one-problem) (post 04b), and \(\lambda = 0.20\) is the first value LM accepts there. The dashed circle is the region where we trust the linear model; its radius is the length of that step, 3.4 m. The green dotted lines are contours of the linear model \(L\). Without a limit, its minimum is the GN step (blue). Inside the circle, the best we can do is the green step: it ends where a model contour just touches the circle.*
 
-## 8. Three Methods, One Problem
-
-Same beacons, same ranges, same start \((-2, 8)\), same stopping rules (\(\lVert g\rVert_\infty < 10^{-8}\) or step \(< 10^{-10}\)):
-
-```text {title="Output: GD vs GN vs LM"}
-start [-2.  8.], F = 7.5966;  scipy (MINPACK lm) F* = 0.0180216191
-  GD:  258 iterations (258 accepted steps), x = [6.661476 5.342091], F - F* = 4.2e-17
-  GN:   10 iterations (10 accepted steps), x = [6.661477 5.342091], F - F* = -4.2e-17
-  LM:   13 iterations (10 accepted steps), x = [6.661477 5.342091], F - F* = 1.0e-16
-```
-
-All three reach the minimum that SciPy's MINPACK LM finds (the script asserts it). The tiny negative \(F - F^*\) only means GN is \(10^{-17}\) below SciPy, at the level of rounding noise.
-
-![GD, GN and LM paths from the same start on the range-only cost](/images/numerical-optimization/post04/all_paths.png)
-
-![Cost gap vs iteration for GD, GN and LM](/images/numerical-optimization/post04/all_costs.png)
-
-The paths tell the story:
-
-* **GD** zig-zags along the valley, 258 iterations.
-* **GN** jumps far past the valley on its first step (the cost goes from 7.60 to 33.46), then comes back down fast, 10 iterations.
-* **LM** never goes uphill. Look at its first iterations:
-
-```text
-  LM lambda per iteration: [3.159e-03 6.319e-03 2.527e-02 2.022e-01 1.395e-01 1.155e-01 5.058e-02 2.286e-02 ...]
-  LM cost per iteration:   [7.5966 7.5966 7.5966 7.5966 3.9146 1.6155 0.33   0.0495 0.0182 0.018 ...]
-```
-
-The first step, with a tiny \(\lambda\), is almost the GN step that overshoots. LM computes it, sees that the cost went up (\(\rho < 0\)), and rejects it: \(\lambda\) doubles. Rejected again: \(\times 4\). Then \(\times 8\), to \(\lambda = 0.20\). Now the step is shorter and bent toward the gradient, and it is accepted. From then on, \(\rho\) is good at every step, \(\lambda\) shrinks by up to 3 per step, and LM turns into GN for the final fast approach.
-
-So on this clean problem, LM needs 3 more iterations than GN: the 3 rejected steps are the price of never going uphill. The cost curve shows that after the start, LM and GN converge at the same fast rate. That is the general pattern: LM is "GN with a seat belt". When GN would have been fine, the seat belt costs a little. When GN would have crashed, it saves the run. That is the next section.
-
-## 9. The Bad-Range Case Again
-
-In post 03, one range was 4 m too long, and GN ran away to \(2.6 \times 10^8\) m. Same data, same start, LM:
-
-```text
-case B (bad range): LM 28 iterations (25 accepted), x = [7.4584 5.9917], F = 6.212942, scipy F* = 6.212942
-```
-
-LM converges to the same minimum as SciPy. Near that minimum, GN's local rate was 1.039 (post 03): pure GN steps make the error slightly *bigger* each time. LM's gain ratio sees the cost go up, raises \(\lambda\), and the damped steps converge. The extra 15 iterations compared with the clean case are the cost of fighting a large-residual problem; but the answer is correct, and the cost never increased on the way.
-
-One thing LM does *not* fix: wrong basins. Like GN and GD, it finds the minimum of the valley it starts in. With two beacons (post 01b), starting below them still leads to the mirror solution. Damping makes the search safe, not global.
-
-## 10. The Full Program
-
-{{< code file="optimization/post04/levenberg_marquardt.py" title="Full Levenberg-Marquardt program" >}}
-
-```bash
-python3 levenberg_marquardt.py .
-```
+In [post 04b](../post04b-levenberg-marquardt-in-practice/), we run LM next to GD and GN on the range-only problem.
 
 ## Key Takeaways
 
 * LM solves \((J^\top \Omega J + \lambda I)\delta = -J^\top \Omega r\): the GN model plus a penalty \(\frac{1}{2}\lambda\lVert\delta\rVert^2\) on long steps. The matrix is always invertible.
 * \(\lambda \to 0\) gives the GN step; \(\lambda \to \infty\) gives a short GD step \(-g/\lambda\). Marquardt's \(\operatorname{diag}(J^\top J)\) version makes the damping independent of units.
 * The gain ratio \(\rho\) (actual over predicted reduction, with predicted \(= \frac{1}{2}\delta^\top(\lambda\delta - g)\)) decides whether to accept a step and how to change \(\lambda\). Nielsen's rule does this smoothly.
-* On our problem: GD 258 iterations, GN 10, LM 13 (3 of them rejected steps). With one bad range, GN diverged and LM converged in 28 iterations to the same minimum as SciPy.
 * LM is a trust-region method in disguise. It makes the search safe, but it still finds only a local minimum.
 
 ## References
 
 [1] K. Madsen, H. B. Nielsen, O. Tingleff, *Methods for Non-Linear Least Squares Problems*, 2nd ed., IMM, Technical University of Denmark, 2004. Section 3.2 and Algorithm 3.16.
 
-**Previous:** [Post 03: Gauss-Newton](../post03-gauss-newton/)
-**Next:** [Post 05: A 2D Pose-Graph Benchmark](../post05-pose-graph-benchmark-gd-gn-lm/)
+{{< quiz >}}
+- q: 'GN fails when \(J^\top J\) is singular. Why can the LM system \((J^\top J + \lambda I)\delta = -g\) never fail this way?'
+  options:
+    - 'Because LM uses a line search.'
+    - 'Because \(J\) is always square in LM.'
+    - 'Because \(v^\top(J^\top J + \lambda I)v = \lVert Jv \rVert^2 + \lambda\lVert v \rVert^2 > 0\) for every \(v \neq 0\), so the system always has exactly one solution.'
+  answer: 2
+  explain: 'Adding \(\lambda > 0\) to the diagonal is enough: the matrix can never be singular. And, as in post 03, the solution always points downhill (\(g^\top\delta < 0\)).'
+- q: 'What does the LM step become as \(\lambda \to \infty\)?'
+  options:
+    - 'A gradient-descent step \(\delta \approx -g/\lambda\): straight downhill, and very short.'
+    - 'The Gauss-Newton step.'
+    - 'A long step along the Gauss-Newton direction.'
+  answer: 0
+  explain: '\(\lambda I\) dominates \(J^\top J\), so \(\lambda\delta \approx -g\). It is the other limit, \(\lambda \to 0\), that gives the GN step.'
+- q: 'What does Marquardt''s version \(\left(J^\top J + \lambda \operatorname{diag}(J^\top J)\right)\delta = -g\) change?'
+  options:
+    - 'It makes the matrix invertible, which \(\lambda I\) cannot do.'
+    - 'It damps each variable relative to its own curvature, so the step no longer depends on the units we choose.'
+    - 'It removes the need for the gain ratio.'
+  answer: 1
+  explain: 'With \(\lambda I\), the large-\(\lambda\) step \(-g/\lambda\) is the badly scaled GD of post 02. With the diagonal, \(\delta_j \approx -g_j / (\lambda (J^\top J)_{jj})\).'
+- q: 'After a step, the gain ratio is \(\rho = -0.4\). What does LM do?'
+  options:
+    - 'Accept the step and lower \(\lambda\).'
+    - 'Accept the step and keep \(\lambda\).'
+    - 'Stop: the method has diverged.'
+    - 'Reject the step, raise \(\lambda\), and try again from the same \(x\).'
+  answer: 3
+  explain: 'A negative \(\rho\) means the cost went up: the model was wrong. Nielsen''s rule sets \(\lambda \leftarrow \lambda\nu\) and \(\nu \leftarrow 2\nu\), so repeated failures grow \(\lambda\) faster and faster.'
+- q: 'An accepted step multiplies \(\lambda\) by \(\max\left(\tfrac{1}{3},\; 1 - (2\rho - 1)^3\right)\). What happens to \(\lambda\) when \(\rho = 0.5\)?'
+  options: ['It stays the same (factor 1).', 'It is divided by 3.', 'It doubles.', 'It is divided by 10.']
+  answer: 0
+  explain: '\(1 - 0^3 = 1\). A great prediction, \(\rho = 1\), gives \(\tfrac{1}{3}\) (damp less); \(\rho\) close to 0 gives almost 2 (damp more). The classic rule jumps by 10 instead.'
+{{< /quiz >}}
+
+**Previous:** [Post 03b: Gauss-Newton in Practice](../post03b-gauss-newton-in-practice/)
+**Next:** [Post 04b: Levenberg-Marquardt in Practice](../post04b-levenberg-marquardt-in-practice/)

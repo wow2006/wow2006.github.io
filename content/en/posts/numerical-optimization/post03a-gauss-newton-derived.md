@@ -1,8 +1,7 @@
 ---
-title: "Post 03: Gauss-Newton"
+title: "Post 03a: Gauss-Newton, Derived"
 date: 2026-11-10T12:00:00+03:00
-weight: 6
-draft: true
+weight: 8
 toc: false
 images:
 math: true
@@ -14,14 +13,13 @@ tags:
   - slam
 ---
 
-Gradient descent in [post 02](../post02-gradient-descent/) only knew the *slope* of the cost, so it could not tell a steep wall from a long valley floor, and it zig-zagged for 258 iterations. If we also knew the *curvature*, we could jump straight to the bottom of the local bowl. That is Newton's method. For least squares, there is a cheap and clever version of it that needs nothing more than the Jacobian we already have: **Gauss-Newton** (GN). We will derive it in two different ways and get the same equation, run it on the range-only problem, and then break it on purpose.
+Gradient descent in [post 02](../post02a-gradient-descent/) only knew the *slope* of the cost, so it could not tell a steep wall from a long valley floor, and it zig-zagged for 258 iterations. If we also knew the *curvature*, we could jump straight to the bottom of the local bowl. That is Newton's method. For least squares, there is a cheap and clever version of it that needs nothing more than the Jacobian we already have: **Gauss-Newton** (GN). We will derive it in two different ways and get the same equation; [post 03b](../post03b-gauss-newton-in-practice/) then runs it on the range-only problem, and breaks it on purpose.
 
 ## What We Will Learn
 
 * Newton's method, and the exact Hessian of a least-squares cost.
 * Gauss-Newton, derived twice: by dropping a term from Newton, and by solving the linearized problem.
-* Why GN is fast when residuals are small, measured.
-* When GN fails: singular \(J^\top J\), overshooting, and large residuals, with a run that goes off to infinity.{{< sidenote >}}\(J\) is the Jacobian, a table of slopes of the residuals. \(J^\top\) ("J transpose") is that table turned on its side, and \(J^\top J\) is the small square table we get by multiplying the two.{{< /sidenote >}}
+* The pure GN algorithm: one linear solve per iteration, with no step size and no line search.
 
 ## Table of Contents
 
@@ -30,10 +28,6 @@ Gradient descent in [post 02](../post02-gradient-descent/) only knew the *slope*
 3. Derivation 1: Drop the Second-Order Term.
 4. Derivation 2: Linearize, Then Solve.
 5. The Algorithm.
-6. GN on the Range-Only Problem.
-7. When Is GN Fast? The Dropped Term Decides.
-8. When GN Fails.
-9. The Full Program.
 
 ---
 
@@ -143,101 +137,59 @@ The same equation. This second view is the more useful one in practice:
 
 * GN does not approximate \(F\) directly. It approximates the **residuals** linearly, and then solves the resulting least-squares problem *exactly*.
 * So each GN iteration is just a linear least-squares solve. We can use Cholesky on \(J^\top J\), or QR on \(J\) when the conditioning is bad, exactly like in post 01a.
-* The approximation is good when the residual functions are close to linear over the length of the step. It does not care whether the residuals are *small*. But derivation 1 shows that it *does* care, through \(S\), and section 7 will make this precise.
+* The approximation is good when the residual functions are close to linear over the length of the step. It does not care whether the residuals are *small*. But derivation 1 shows that it *does* care, through \(S\), and [section 7](../post03b-gauss-newton-in-practice/#7-when-is-gn-fast-the-dropped-term-decides) (post 03b) will make this precise.
 
 ## 5. The Algorithm
 
 {{< code file="optimization/post03/gauss_newton.py" region="gn" title="Gauss-Newton loop" >}}
 
-Compared with GD, the only change is how the step is computed: instead of \(-\alpha g\), we solve the \(n \times n\) system \(H\delta = -g\). There is no step size and no line search. This is the *pure* Gauss-Newton method, the textbook version. It trusts its model completely and takes the full step, even if the cost goes up. Keep that in mind for section 8. The stopping rules are the same as for GD.
+Compared with GD, the only change is how the step is computed: instead of \(-\alpha g\), we solve the \(n \times n\) system \(H\delta = -g\). There is no step size and no line search. This is the *pure* Gauss-Newton method, the textbook version. It trusts its model completely and takes the full step, even if the cost goes up. Keep that in mind for [section 8](../post03b-gauss-newton-in-practice/#8-when-gn-fails) (post 03b). The stopping rules are the same as for GD.
 
-## 6. GN on the Range-Only Problem
-
-Same beacons, same ranges, same start \((-2, 8)\) as in post 02 (case A):
-
-```text {title="Output: case A (clean)"}
-case A (clean)
-  GN: 10 iterations, final x = [6.6615 5.3421], F = 0.0180216
-  scipy least_squares: x = [6.6615 5.3421], F* = 0.0180216
-  cost per iteration: [7.5966e+00 3.3456e+01 4.7852e+00 8.4401e-02 1.8381e-02 1.8022e-02 1.8022e-02 ...]
-```
-
-10 iterations instead of 258, and the same minimum as SciPy (the script asserts it). But look at the first step: the cost went **up**, from 7.60 to 33.46. GN made a big jump to \((6.1, 10.9)\), past the valley. From there, the linear model was good, and the next steps came straight down.
-
-![Gauss-Newton paths: (A) clean ranges, converges in 10 iterations; (B) one range 4 m too long, the iterates run away from the minimum](/images/numerical-optimization/post03/gn_path.png)
-
-![Cost gap vs iteration for Gauss-Newton on the clean problem, dropping about two orders of magnitude per iteration](/images/numerical-optimization/post03/gn_cost.png)
-
-After the first wild step, the cost gap drops by about two orders of magnitude per iteration. Compare that with GD, which needed about 17 iterations for the same drop.
-
-## 7. When Is GN Fast? The Dropped Term Decides
-
-Can we predict that speed? Yes. Near the minimum \(x^*\), one GN step does this to the error \(e = x - x^*\) (a short Taylor argument, using \(\nabla^2 F = J^\top J + S\)):{{< sidenote >}}\(x^*\) ("x star") is the minimum we are looking for, so \(e\) is how far we still are from it. \(e_k\) is that error after \(k\) steps.{{< /sidenote >}}
-
-$$
-e_{k+1} \approx -(J^\top J)^{-1} S \; e_k .
-$$
-
-So the error is multiplied by the matrix \(-(J^\top J)^{-1} S\) at every step:
-
-* If \(S = 0\), which happens when the residuals at the solution are zero (a perfect fit), GN behaves like Newton and converges **quadratically**.
-* If \(S\) is small compared with \(J^\top J\), GN converges **linearly, but with a tiny factor**: very fast in practice.
-* If \(S\) is as large as \(J^\top J\) in some direction, the factor is close to or above 1. Then GN is slow, or it **does not converge at all**, not even when started next to the answer.
-
-The size of that factor is the largest eigenvalue (in absolute value) of \((J^\top J)^{-1} S\). The script computes it at the minimum. It gets the true Hessian by finite differences of the gradient, and subtracts \(J^\top J\) to get \(S\):
-
-{{< code file="optimization/post03/gauss_newton.py" region="hessian_terms" title="Split the Hessian" >}}
-
-For case A:
-
-```text
-  at x*: eig(J^T J) = [0.134 3.866], |S| = 0.011, GN local rate = 0.084  (< 1 needed, near 0 is fast)
-```
-
-The error is multiplied by 0.084 per step, so the cost gap (which is quadratic in the error) by about \(0.084^2 \approx 0.007\): two orders of magnitude, exactly what the plot shows. Note how the condition number, which made GD slow, does not appear here at all: GN undoes the stretch of the valley by solving with \(J^\top J\).
-
-## 8. When GN Fails
-
-Pure GN has no safety net. Here are the ways it breaks.
-
-**1. \(J^\top J\) is singular or nearly singular.** Then \(H\delta = -g\) has no unique solution, or a huge one. This happens when the measurements do not pin down all the variables. Examples: too few beacons; a robot sitting exactly on a beacon (the unit vector is undefined); and, in every pose graph, the freedom to move the whole map (post 05). A nearly singular \(J^\top J\) is worse than an exactly singular one, because the solver does not complain. It just returns an enormous step.
-
-**2. Overshoot from a far start.** The linear model is only good for small steps (post 01b showed its error grows like \(\lVert\delta\rVert^2\)). Far from the minimum, GN may take a step that the linear model loves and the real cost hates. We saw it in case A: the cost went from 7.60 to 33.46 in the first step. Here GN was lucky and recovered. Nothing guarantees that.
-
-**3. Large residuals.** This is the subtle one. Suppose one beacon's signal bounces off a wall, so its range is 4 m too long (case B). Nothing else changes: same beacons, same start. Now the best fit cannot explain all four ranges, so the residuals at the minimum are large, and \(S\) is not small any more:
-
-```text {title="Output: case B (bad range)"}
-case B (one bad range)
-  GN: 50 iterations, final x = [ 2.57386613e+08 -1.48854377e+07], F = 1.32939e+17
-  scipy least_squares: x = [7.4584 5.9917], F* = 6.21294
-  at x*: eig(J^T J) = [0.101 3.899], |S| = 0.105, GN local rate = 1.039  (< 1 needed, near 0 is fast)
-  cost per iteration: [1.7023e+01 1.7465e+02 3.3513e+01 1.2933e+02 1.4270e+02 3.9746e+02 6.3499e+02 1.7282e+03 ...]
-```
-
-A minimum exists, at \((7.46, 5.99)\), and SciPy finds it. But GN bounces from side to side across it, further each time, and after 50 iterations it is \(2.6 \times 10^8\) m away. The right panel of the figure above shows the first steps, numbered.
-
-Why? \(\lVert S \rVert = 0.105\) looks small next to the large eigenvalue of \(J^\top J\) (3.9). But what matters is the *weak* direction, where \(J^\top J\) has eigenvalue 0.101, as small as \(S\) itself. In that direction, dropping \(S\) is a big mistake, and the local rate becomes 1.039. A rate above 1 means GN is not even locally convergent: started a millimeter from the minimum, it would still drift away, while flipping sides at each step (the negative sign in \(e_{k+1} \approx -(J^\top J)^{-1} S\, e_k\)).
-
-This is not a strange corner case. Bad geometry (a weak direction) plus one bad measurement (a large residual) is everyday robotics.
-
-**4. Wrong basin.** Even when GN converges, it converges to the minimum of the basin it lands in. With the two-beacon problem of post 01b, starting below the beacons leads to the mirror solution. This is true for every local method, not just GN.
-
-All four failures come from the same root: GN trusts its linear model fully, everywhere, no matter how far the step goes. The fix is to trust it *only within a region where it has proved itself*, and to fall back toward gradient descent where it has not. That is Levenberg-Marquardt, next.
-
-## 9. The Full Program
-
-{{< code file="optimization/post03/gauss_newton.py" title="Full Gauss-Newton program" >}}
-
-```bash
-python3 gauss_newton.py .
-```
+In [post 03b](../post03b-gauss-newton-in-practice/), we run it on the range-only problem.
 
 ## Key Takeaways
 
 * The Hessian of a least-squares cost is \(J^\top J + S\), with \(S = \sum_i r_i \nabla^2 r_i\). Gauss-Newton drops \(S\) and solves \(J^\top \Omega J\, \delta = -J^\top \Omega r\).
 * The same equation comes from linearizing the residuals and solving the linear least-squares problem exactly. Each GN iteration is a linear solve.
-* Near the minimum, the error is multiplied by \(-(J^\top J)^{-1} S\) per step. Small residuals mean GN is very fast: 10 iterations instead of 258 on our problem, with a local rate of 0.084.
-* Pure GN has no step control. It can increase the cost (7.60 to 33.46 in our first step), fail on a singular \(J^\top J\), and with one bad range (local rate 1.039) it ran \(2.6 \times 10^8\) m away from a perfectly good minimum.
+* Pure GN takes the full step \(H\delta = -g\) every time: no step size, no line search. When \(J^\top J\) is invertible, that step always points downhill.
 
-**Previous:** [Post 02: Gradient Descent](../post02-gradient-descent/)
-**Next:** [Post 04: Levenberg-Marquardt](../post04-levenberg-marquardt/)
+{{< quiz >}}
+- q: 'On a true quadratic cost, how many steps does Newton''s method need?'
+  options:
+    - 'One, whatever the condition number.'
+    - 'About \(\kappa\) steps, like gradient descent.'
+    - 'Two: one per curvature direction.'
+  answer: 0
+  explain: 'The quadratic model is then exact, so its minimum is the minimum. Near a minimum of any smooth function, Newton converges quadratically: the number of correct digits roughly doubles each iteration.'
+- q: 'Who published the method of least squares first?'
+  options:
+    - 'Isaac Newton, around 1669.'
+    - 'Carl Friedrich Gauss, in 1801.'
+    - 'Adrien-Marie Legendre, in 1805.'
+  answer: 2
+  explain: 'Gauss used least squares in 1801 to predict where Ceres would reappear, but he published the method in 1809, after Legendre.'
+- q: 'The Hessian of a least-squares cost is \(J^\top J + S\). Which part does Gauss-Newton keep?'
+  options:
+    - 'Only \(S = \sum_i r_i \nabla^2 r_i\), because it holds the curvature.'
+    - 'Only \(J^\top J\): it needs nothing but the Jacobian, which we already have.'
+    - 'Both: Gauss-Newton is exactly Newton''s method.'
+  answer: 1
+  explain: '\(S\) needs a second-derivative matrix for every residual, which is expensive and easy to get wrong. GN throws it away and solves \(J^\top J\, \delta = -J^\top r\).'
+- q: 'Why does the Gauss-Newton step always point downhill when \(J^\top J\) is invertible?'
+  options:
+    - 'Because \(J^\top J\) is positive semi-definite: \(v^\top J^\top J v = \lVert Jv \rVert^2 \ge 0\), so \(g^\top \delta = -g^\top (J^\top J)^{-1} g < 0\).'
+    - 'Because the residuals are always small.'
+    - 'Because GN runs a line search after every step.'
+  answer: 0
+  explain: 'The full Hessian can have negative curvature far from the minimum, and then the Newton step can point uphill.'
+- q: 'In the second derivation (linearize, then solve), what is one Gauss-Newton iteration?'
+  options:
+    - 'A step of size \(\alpha\) along \(-g\).'
+    - 'A computation of the second derivatives of every residual.'
+    - 'A linear least-squares solve, \(\lVert J\delta + r \rVert^2\) with \(A = J\) and \(b = -r\).'
+  answer: 2
+  explain: 'GN approximates the residuals linearly and then solves the resulting least-squares problem exactly, with Cholesky on \(J^\top J\) or QR on \(J\), as in post 01a.'
+{{< /quiz >}}
+
+**Previous:** [Post 02b: Why Gradient Descent Zig-Zags](../post02b-why-gradient-descent-zig-zags/)
+**Next:** [Post 03b: Gauss-Newton in Practice](../post03b-gauss-newton-in-practice/)
