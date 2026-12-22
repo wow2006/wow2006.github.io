@@ -146,4 +146,4 @@ $$
   explain: 'الملاسة وعدم إلغاء الأخطاء بعضها بعضًا يساعدان أيضًا، لكن الصلة بالضجيج الغاوسي هي سبب كونها الخيار الافتراضي.'
 {{< /quiz >}}
 
-**التالي:** [المقال 00ب: الأوزان والقيود ومثال أول](/ar/posts/numerical-optimization/post00b-weights-constraints-and-a-first-fit/)
+**التالي:** [المقال 00ب: الأوزان والقيود](/ar/posts/numerical-optimization/post00b-weights-and-constraints/)

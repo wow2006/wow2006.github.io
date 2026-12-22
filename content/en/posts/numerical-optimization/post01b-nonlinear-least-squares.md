@@ -1,7 +1,7 @@
 ---
 title: "Post 01b: Nonlinear Least Squares and Linearization"
 date: 2026-11-10T10:30:00+03:00
-weight: 4
+weight: 5
 toc: false
 images:
 math: true
@@ -208,4 +208,4 @@ The full program for both parts of post 01 is at the end of [post 01a](../post01
 {{< /quiz >}}
 
 **Previous:** [Post 01a: Linear Least Squares and the Normal Equations](../post01a-linear-least-squares/)
-**Next:** Post 02: Gradient Descent (coming soon)
+**Next:** [Post 02a: Gradient Descent and the Line Search](../post02a-gradient-descent/)

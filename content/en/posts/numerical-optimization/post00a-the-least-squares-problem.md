@@ -146,4 +146,4 @@ The \(\frac{1}{2}\) in front is only there to make the derivative cleaner (the 2
   explain: 'Smoothness and "no cancelling" help too, but the link to Gaussian noise is why it is the default choice.'
 {{< /quiz >}}
 
-**Next:** [Post 00b: Weights, Constraints and a First Fit](../post00b-weights-constraints-and-a-first-fit/)
+**Next:** [Post 00b: Weights and Constraints](../post00b-weights-and-constraints/)

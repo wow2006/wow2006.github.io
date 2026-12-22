@@ -1,7 +1,7 @@
 ---
 title: "Post 01a: Linear Least Squares and the Normal Equations"
 date: 2026-11-10T10:00:00+03:00
-weight: 3
+weight: 4
 toc: false
 images:
 math: true
@@ -13,7 +13,7 @@ tags:
   - slam
 ---
 
-In [post 00a](../post00a-the-least-squares-problem/) and [post 00b](../post00b-weights-constraints-and-a-first-fit/), we defined the cost \(F(x) = \frac{1}{2}\lVert r(x) \rVert^2\) and fitted a line, but we let NumPy find the answer for us.{{< sidenote >}}Reminder from post 00: \(x\) is the list of unknowns we want to find, \(r(x)\) the list of residuals (predicted minus measured), and \(F\) the cost: one number that says how bad a guess is.{{< /sidenote >}}{{< sidenote >}}\(\lVert r \rVert\) is the length of the list \(r\), so \(\lVert r \rVert^2\) means "square every residual and add them up". The \(\frac{1}{2}\) only makes derivatives tidier; it does not move the minimum.{{< /sidenote >}} In this post, we find it ourselves. When the residuals are *linear* in \(x\), there is a formula that gives the exact answer in one step. In [post 01b](../post01b-nonlinear-least-squares/), we see what happens when they are *nonlinear*: there is no such formula, and we need a new tool.
+In [post 00a](../post00a-the-least-squares-problem/), [post 00b](../post00b-weights-and-constraints/) and [post 00c](../post00c-a-first-fit-and-notation/), we defined the cost \(F(x) = \frac{1}{2}\lVert r(x) \rVert^2\) and fitted a line, but we let NumPy find the answer for us.{{< sidenote >}}Reminder from post 00: \(x\) is the list of unknowns we want to find, \(r(x)\) the list of residuals (predicted minus measured), and \(F\) the cost: one number that says how bad a guess is.{{< /sidenote >}}{{< sidenote >}}\(\lVert r \rVert\) is the length of the list \(r\), so \(\lVert r \rVert^2\) means "square every residual and add them up". The \(\frac{1}{2}\) only makes derivatives tidier; it does not move the minimum.{{< /sidenote >}} In this post, we find it ourselves. When the residuals are *linear* in \(x\), there is a formula that gives the exact answer in one step. In [post 01b](../post01b-nonlinear-least-squares/), we see what happens when they are *nonlinear*: there is no such formula, and we need a new tool.
 
 ## What We Will Learn
 
@@ -183,5 +183,5 @@ python3 linear_vs_nonlinear.py .
   explain: 'In our line fit, \(\kappa(A) = 14.9\) and all three solvers agree to \(10^{-10}\). Cholesky is fine there, and faster.'
 {{< /quiz >}}
 
-**Previous:** [Post 00b: Weights, Constraints and a First Fit](../post00b-weights-constraints-and-a-first-fit/)
+**Previous:** [Post 00c: A First Fit and the Series Notation](../post00c-a-first-fit-and-notation/)
 **Next:** [Post 01b: Nonlinear Least Squares and Linearization](../post01b-nonlinear-least-squares/)
