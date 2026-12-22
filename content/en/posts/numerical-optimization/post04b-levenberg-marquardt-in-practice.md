@@ -62,7 +62,7 @@ So on this clean problem, LM needs 3 more iterations than GN: the 3 rejected ste
 
 ## 9. The Bad-Range Case Again
 
-In post 03, one range was 4 m too long, and GN ran away to \(2.6 \times 10^8\) m. Same data, same start, LM:
+In post 03, one range was 4 m too long, and GN ran tens of millions of meters away or more. Same data, same start, LM:
 
 ```text
 case B (bad range): LM 28 iterations (25 accepted), x = [7.4584 5.9917], F = 6.212942, scipy F* = 6.212942

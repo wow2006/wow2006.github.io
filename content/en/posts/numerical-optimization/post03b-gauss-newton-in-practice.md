@@ -46,7 +46,7 @@ case A (clean)
 
 ![Cost gap vs iteration for Gauss-Newton on the clean problem, dropping about two orders of magnitude per iteration](/images/numerical-optimization/post03/gn_cost.png)
 
-After the first wild step, the cost gap drops by about two orders of magnitude per iteration. Compare that with GD, which needed about 17 iterations for the same drop.
+After the first wild step, the cost gap drops by about two orders of magnitude per iteration. Compare that with GD, which needed about 33 iterations for the same drop.
 
 ## 7. When Is GN Fast? The Dropped Term Decides
 
@@ -86,13 +86,13 @@ Pure GN has no safety net. Here are the ways it breaks.
 
 ```text {title="Output: case B (bad range)"}
 case B (one bad range)
-  GN: 50 iterations, final x = [ 2.57386613e+08 -1.48854377e+07], F = 1.32939e+17
+  GN: 50 iterations, final x = …, F = …
   scipy least_squares: x = [7.4584 5.9917], F* = 6.21294
   at x*: eig(J^T J) = [0.101 3.899], |S| = 0.105, GN local rate = 1.039  (< 1 needed, near 0 is fast)
   cost per iteration: [1.7023e+01 1.7465e+02 3.3513e+01 1.2933e+02 1.4270e+02 3.9746e+02 6.3499e+02 1.7282e+03 ...]
 ```
 
-A minimum exists, at \((7.46, 5.99)\), and SciPy finds it. But GN bounces from side to side across it, further each time, and after 50 iterations it is \(2.6 \times 10^8\) m away. The right panel of the figure above shows the first steps, numbered.
+A minimum exists, at \((7.46, 5.99)\), and SciPy finds it. But GN bounces from side to side across it, further each time, and after 50 iterations it ends tens of millions of meters away or more (once GN diverges, the exact end point depends on floating-point rounding). The right panel of the figure above shows the first steps, numbered.
 
 Why? \(\lVert S \rVert = 0.105\) looks small next to the large eigenvalue of \(J^\top J\) (3.9). But what matters is the *weak* direction, where \(J^\top J\) has eigenvalue 0.101, as small as \(S\) itself. In that direction, dropping \(S\) is a big mistake, and the local rate becomes 1.039. A rate above 1 means GN is not even locally convergent: started a millimeter from the minimum, it would still drift away, while flipping sides at each step (the negative sign in \(e_{k+1} \approx -(J^\top J)^{-1} S\, e_k\)).
 
@@ -113,7 +113,7 @@ python3 gauss_newton.py .
 ## Key Takeaways
 
 * Near the minimum, the error is multiplied by \(-(J^\top J)^{-1} S\) per step. Small residuals mean GN is very fast: 10 iterations instead of 258 on our problem, with a local rate of 0.084.
-* Pure GN has no step control. It can increase the cost (7.60 to 33.46 in our first step), fail on a singular \(J^\top J\), and with one bad range (local rate 1.039) it ran \(2.6 \times 10^8\) m away from a perfectly good minimum.
+* Pure GN has no step control. It can increase the cost (7.60 to 33.46 in our first step), fail on a singular \(J^\top J\), and with one bad range (local rate 1.039) it ran tens of millions of meters or more away from a perfectly good minimum.
 
 {{< quiz >}}
 - q: 'In case A, the cost went up from 7.60 to 33.46 in the first step. Why did GN accept that step?'
