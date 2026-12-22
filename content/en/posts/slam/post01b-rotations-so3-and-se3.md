@@ -172,7 +172,7 @@ On 10000 random poses, \(T^{-1}T\) differs from \(I\) by at most \(1.1 \times 10
 
 ## 7. Why SLAM Needs a Small Update in Six Numbers
 
-An optimizer moves a pose by a small amount at each iteration. The numerical-optimization series covers the same idea for a 2D pose graph, where each pose has three numbers (x, y, theta). See its post 05 (coming soon). A pose has six degrees of freedom, so the update should be six numbers. Let \(\boldsymbol{\xi} = (\boldsymbol{\rho}, \boldsymbol{\omega})\) be that 6-vector. It lives in the **tangent space** at the current pose. Then we update with a **left perturbation**:
+An optimizer moves a pose by a small amount at each iteration. The numerical-optimization series covers the same idea for a 2D pose graph, where each pose has three numbers (x, y, theta). See [its post 05a](../../numerical-optimization/post05a-pose-graph-residuals-and-jacobians/). A pose has six degrees of freedom, so the update should be six numbers. Let \(\boldsymbol{\xi} = (\boldsymbol{\rho}, \boldsymbol{\omega})\) be that 6-vector. It lives in the **tangent space** at the current pose. Then we update with a **left perturbation**:
 
 $$
 T \leftarrow \exp(\hat{\boldsymbol{\xi}})\, T

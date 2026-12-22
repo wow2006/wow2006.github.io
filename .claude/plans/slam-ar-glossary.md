@@ -277,3 +277,59 @@ Compiled from the translator reports for posts 00a, 00b, 01 and 01b. It has not 
 | Hamming distance | مسافة هامنغ | 04b |
 | popcount / bit count | `popcount` in `en` / عدّ البتات | 04b |
 | binary descriptor | واصف ثنائي | 04b |
+
+## Numerical optimization (num-opt posts 02 to 05)
+
+Terms from the Arabic numerical-optimization posts 02 to 05 that the SLAM posts may reuse. "First used" names the num-opt post. Terms already listed above (Jacobian, residual, pose, odometry, drift, loop closure, ground truth, median, linear convergence, derivative) are not repeated.
+
+| English | Arabic | First used |
+|---|---|---|
+| gradient descent (GD) | النزول التدرّجي | num-opt 02 |
+| steepest descent | النزول الأشد انحدارًا | num-opt 02 |
+| step size | حجم الخطوة | num-opt 02 |
+| line search | البحث الخطي (num-opt 05 writes "بحث الخط التراجعي" for backtracking line search; not yet unified) | num-opt 02 |
+| backtracking | التراجع | num-opt 02 |
+| Armijo condition | شرط أرميخو | num-opt 02 |
+| eigenvalue / eigenvalues | قيمة ذاتية / القيم الذاتية | num-opt 02 |
+| Hessian | المصفوفة الهيسية | num-opt 01a; with `en` in 02 |
+| condition number | عدد الشرط | num-opt 01a |
+| chain rule | قاعدة السلسلة | num-opt 02 |
+| dot product | الضرب النقطي | num-opt 02 |
+| finite differences / central finite differences | الفروق المنتهية / الفروق المنتهية المركزية | num-opt 01b; 05 |
+| double precision | الدقة المضاعفة | num-opt 02 |
+| rounding (error) | أخطاء التقريب | num-opt 02 |
+| whiten / whitening | نبيّض / التبييض | num-opt 02; 05 |
+| block-diagonal (matrix) | مصفوفة قطرية كتلية | num-opt 02 |
+| preconditioning | التكييف المسبق | num-opt 02 (prose); with `en` in 04 |
+| input centering | توسيط المدخل | num-opt 02 |
+| Gauss-Newton (GN) | غاوس-نيوتن / طريقة غاوس-نيوتن | num-opt 02 |
+| Levenberg-Marquardt (LM) | ليفنبرغ-ماركوارت / طريقة ليفنبرغ-ماركوارت | num-opt 02 |
+| Newton's method / Newton-Raphson | طريقة نيوتن / طريقة نيوتن-رافسون | num-opt 03 |
+| quadratic convergence (converge quadratically) | التقارب التربيعي (تتقارب تقاربًا تربيعيًّا) | num-opt 03 |
+| positive semi-definite | موجبة شبه التحديد | num-opt 03 |
+| singular (matrix) | منفردة | num-opt 04 |
+| damping / damping parameter | التخميد / معامل التخميد | num-opt 04 |
+| damped normal equations | المعادلات الناظمية المخمَّدة | num-opt 04 |
+| gain ratio | نسبة الكسب | num-opt 04 |
+| trust region / trust-region methods | منطقة الثقة / طرائق منطقة الثقة | num-opt 04 |
+| wrong basins | الوديان الخاطئة | num-opt 04 |
+| global (convergence) | عامّ | num-opt 04 |
+| overshoot | تجاوز الهدف | num-opt 05 |
+| pose graph | مخطط وضعيات | num-opt 05 (SLAM 00a has "تحسين مخطط الوضعيات") |
+| edge (graph) | حافة (also "edge" of an image in 04a; context tells them apart) | num-opt 05 |
+| gauge freedom / gauge fixing | حرية المعايرة / تثبيت المعايرة (see Open conflicts) | num-opt 05; 00b |
+| local minimum | قيمة صغرى محلية | num-opt 05 |
+| sparse | متناثرة | num-opt 01a; with `en` in 05 |
+| fill-reducing ordering | ترتيب يقلّل الامتلاء | num-opt 05 |
+| angle wrapping | التفاف الزاوية | num-opt 05 |
+| manifold | متعدّد الطيّات | num-opt 05 |
+| special Euclidean group | الزمرة الإقليدية الخاصة | num-opt 05 (as SE(3) in SLAM 01b) |
+| robust cost functions | دوال تكلفة متينة | num-opt 05 |
+| chi-squared (variable) | (متغيّر) كاي تربيع | num-opt 05 |
+| wall time | الزمن الفعلي | num-opt 05 |
+| scan matching | مطابقة المسح | num-opt 05 |
+| wheel encoders | مُرمِّزات العجلات | num-opt 05 |
+| convex relaxations / chordal relaxations | الاسترخاءات المحدّبة / الاسترخاءات الوترية | num-opt 05 |
+| Manhattan world | «عالم مانهاتن» | num-opt 05 |
+
+Note: "contour lines" is "خطوط تساوٍ" in the table above (SLAM 02) and in num-opt AR 03 (an alt text), but num-opt AR 00b, 01b and 02 use "خطوط الكفاف" / "كفاف". Not unified yet.
