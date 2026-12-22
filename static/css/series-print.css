@@ -1,0 +1,244 @@
+/* Series PDF export (layouts/series/term.print.html). Paged.js parses this file
+   (and only this one): @page, margin boxes, string-set, target-counter and the
+   break-* properties come from here. The theme, KaTeX, sidenote and quiz CSS
+   load as plain stylesheets; this file overrides them for paper. */
+
+/* ---- Pages ------------------------------------------------------------ */
+
+@page {
+  size: A4;
+  margin: 22mm 18mm 20mm 18mm;
+
+  @top-left {
+    content: string(series-title);
+    font: 8pt/1.3 Inter, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: #666;
+    text-align: left;
+    vertical-align: bottom;
+    padding-bottom: 4mm;
+  }
+  @top-right {
+    content: string(post-title, first);
+    font: 8pt/1.3 Inter, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: #666;
+    text-align: right;
+    vertical-align: bottom;
+    padding-bottom: 4mm;
+  }
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font: 9pt Inter, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: #444;
+  }
+}
+
+/* The cover: no running header, no page number. */
+@page :first {
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+
+/* ---- Light colours, whatever the theme or the system prefers ---------- */
+
+html, body {
+  background: #fff;
+  color: #111 !important;
+  color-scheme: light;
+}
+body {
+  display: block;
+  min-height: 0;
+  margin: 0;
+  font-size: 10.5pt;
+  line-height: 1.55;
+}
+a { color: #0b57a4; }
+html[dir="rtl"], html[dir="rtl"] body { letter-spacing: normal; } /* keeps Arabic letters joined */
+
+/* ---- Cover ------------------------------------------------------------ */
+
+.pdf-cover {
+  padding-top: 55mm;
+  text-align: center;
+}
+.pdf-cover-site { font-size: 13pt; letter-spacing: .08em; color: #555; margin: 0 0 6mm; }
+.pdf-cover-title {
+  string-set: series-title content(text);
+  font-size: 30pt;
+  line-height: 1.2;
+  margin: 0 0 14mm;
+}
+.pdf-cover-author { font-size: 14pt; margin: 0 0 3mm; }
+.pdf-cover-date { font-size: 11pt; color: #555; margin: 0 0 30mm; }
+.pdf-cover-url { font-size: 10pt; overflow-wrap: anywhere; }
+.pdf-cover-url a { color: #555; }
+
+/* ---- Table of contents ------------------------------------------------ */
+
+.pdf-toc { break-before: page; }
+.pdf-toc-title { font-size: 20pt; margin: 0 0 8mm; display: block; }
+.pdf-toc ol { margin: 0; padding-inline-start: 1.6em; }
+.pdf-toc li { margin: 0 0 .55em; }
+.pdf-toc a {
+  display: flex;
+  gap: 1em;
+  justify-content: space-between;
+  align-items: baseline;
+  color: #111;
+  text-decoration: none;
+}
+.pdf-toc a::after {
+  content: target-counter(attr(href), page);
+  flex: none;
+  color: #444;
+}
+
+/* ---- Posts ------------------------------------------------------------ */
+
+.pdf-post { break-before: page; }
+.pdf-post-head { margin: 0 0 6mm; }
+.pdf-post-title {
+  string-set: post-title content(text);
+  font-size: 21pt;
+  line-height: 1.25;
+  margin: 0 0 2mm;
+}
+.pdf-post-date { margin: 0; font-size: 9pt; color: #555; overflow-wrap: anywhere; }
+.pdf-post-date a { color: #555; }
+
+.post-content { max-width: none; margin: 0; padding: 0; }
+.post-content h2 { font-size: 15pt; margin: 1.4em 0 .5em; }
+.post-content h3 { font-size: 12.5pt; margin: 1.2em 0 .4em; }
+.post-content h4 { font-size: 11pt; }
+h1, h2, h3, h4, h5, h6 { break-after: avoid; break-inside: avoid; }
+p, li { orphans: 2; widows: 2; }
+
+img, svg, video { max-width: 100% !important; height: auto; }
+img { break-inside: avoid; }
+figure:not(.code-file) { break-inside: avoid; max-width: 100%; margin: 1em auto; }
+img[src$=".svg"] { background: #fff; padding: 0; }
+table { break-inside: auto; border-collapse: collapse; max-width: 100%; }
+tr { break-inside: avoid; }
+blockquote { break-inside: avoid; }
+
+/* Formulas and code stay left-to-right on Arabic pages (as in extra-head.html). */
+.katex { direction: ltr; unicode-bidi: isolate; }
+.katex-display { overflow: visible; break-inside: avoid; }
+pre, .code-file { direction: ltr; text-align: left; }
+
+/* ---- Code ------------------------------------------------------------- */
+
+pre {
+  background: #f6f8fa !important;
+  color: #24292f !important;
+  border: 1px solid #d0d7de;
+  border-radius: 4px;
+  padding: 2.5mm 3mm !important;
+  margin: .6em 0;
+  font-size: 8pt;
+  line-height: 1.45;
+  white-space: pre-wrap !important;
+  tab-size: 4;
+  overflow: visible !important;
+  overflow-wrap: anywhere;
+}
+pre code, code[class*="language-"] {
+  color: #24292f !important;
+  background: none !important;
+  text-shadow: none !important;
+  white-space: pre-wrap !important;
+  font-size: inherit;
+  padding: 0;
+  margin: 0;
+}
+pre.pdf-short { break-inside: avoid; }
+/* Chroma's monokai colours, turned into classes by series-print.js. */
+pre .hl-p { color: #24292f; }
+pre .hl-k { color: #cf222e; }   /* keywords, operators */
+pre .hl-t { color: #0550ae; }   /* types, keyword constants */
+pre .hl-s { color: #0a3069; }   /* strings */
+pre .hl-n { color: #0550ae; }   /* numbers */
+pre .hl-f { color: #8250df; }   /* functions, names */
+pre .hl-c { color: #6e7781; }   /* comments */
+pre .hl-err { color: #82071e; }
+pre .hl-b { font-weight: bold; }
+pre .hl-i { font-style: italic; }
+pre .hl-u { text-decoration: underline; }
+
+:not(pre) > code {
+  background: #eef0f2 !important;
+  color: #111 !important;
+  font-size: .9em;
+}
+
+/* A code block's title, left from its "Show code" summary (series-print.js
+   turns every <details> into a <div>). */
+.pdf-code-caption {
+  margin: .8em 0 0;
+  font-size: 8.5pt;
+  font-weight: 600;
+  color: #555;
+  break-after: avoid;
+}
+.code-file { margin: .8em 0; break-inside: auto; }
+.code-file-head { break-after: avoid; }
+.code-file-name { color: #555 !important; }
+
+/* ---- Sidenotes: inline, indented, small (never in the margin) ---------- */
+
+.sidenote {
+  float: none !important;
+  clear: none !important;
+  display: block;
+  width: auto !important;
+  margin: .3em 0 .5em 1.5em !important;
+  padding: .25em .6em !important;
+  font-size: 8.5pt !important;
+  background: #f3f3f3 !important;
+  border-left: 2px solid #bbb !important;
+  opacity: 1 !important;
+  break-inside: avoid;
+}
+html[dir="rtl"] .sidenote {
+  margin: .3em 1.5em .5em 0 !important;
+  border-left: none !important;
+  border-right: 2px solid #bbb !important;
+}
+
+/* ---- Quiz: every question with its options, the answer and the reason -- */
+
+.quiz { margin-top: 2em; }
+.quiz-head h2 { display: block !important; margin: 0 0 .4em; }
+.quiz-q { break-inside: avoid; }
+.quiz-q button {
+  display: block;
+  color: #111 !important;
+  background: none !important;
+  border: 1px solid #ccc !important;
+  padding: .25em .6em;
+  margin: .25em 0;
+}
+.quiz-q button.quiz-right {
+  border: 1.5px solid #2e9e4f !important;
+  background: #e8f5ec !important;
+  font-weight: 600;
+}
+.quiz-score, .quiz-verdict:empty { display: none !important; }
+
+/* ---- Not for paper ---------------------------------------------------- */
+
+.code-file-link,          /* "View on GitHub" */
+.theme-toggle,
+.pagination,
+.pagination-single,
+.buddy,
+iframe,
+audio,
+video,
+input,
+select,
+textarea { display: none !important; }
+
+/* An interactive demo, replaced by a link to it (series-print.js). */
+.pdf-iframe { padding: .5em .8em; border: 1px dashed #bbb; border-radius: 4px; overflow-wrap: anywhere; font-size: 9pt; }

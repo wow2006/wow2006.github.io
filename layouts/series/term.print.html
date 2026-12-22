@@ -1,0 +1,127 @@
+{{- /*
+  Series PDF export: /series/<name>/print/ (the "print" output format, turned
+  on for series terms only by the cascade in hugo.toml).
+
+  One standalone HTML document: a cover, a table of contents and every post of
+  the series in reading order (layouts/partials/series-pages.html, the same
+  order as the series page). static/js/series-print.js fixes links and opens
+  collapsed code, then Paged.js (static/js/vendor/pagedjs) cuts it into A4
+  pages with static/css/series-print.css; the reader saves it with the
+  browser's print dialog. No site header, menu, footer, analytics or quiz.js.
+
+  Stylesheets marked data-pagedjs-ignore are left to the browser; Paged.js
+  only parses series-print.css (the @page rules, string-set, target-counter).
+*/ -}}
+{{- $pages := partial "series-pages.html" . -}}
+{{- $series := . -}}
+<!DOCTYPE html>
+<html lang="{{ site.Language.Lang }}" dir="{{ site.Language.Direction | default "ltr" }}" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ .Title }} :: {{ site.Title }}</title>
+<link rel="canonical" href="{{ .Permalink }}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css" crossorigin="anonymous" data-pagedjs-ignore>
+{{- $opts := dict "transpiler" "dartsass" "targetPath" "main.css" "outputStyle" "compressed" "enableSourceMap" (not hugo.IsProduction) }}
+{{- with resources.Get "scss/main.scss" | toCSS $opts | minify | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous" data-pagedjs-ignore>
+{{- end }}
+<link rel="stylesheet" href="{{ "css/sidenote.css" | relURL }}" data-pagedjs-ignore>
+<link rel="stylesheet" href="{{ "css/quiz.css" | relURL }}" data-pagedjs-ignore>
+<link rel="stylesheet" href="{{ "css/series-print.css" | relURL }}">
+<style data-pagedjs-ignore>
+  /* Screen only: the status line, the toolbar and the page preview.
+     Paged.js does not parse this block, so @media keeps its usual meaning. */
+  .pdf-status, .pdf-toolbar {
+    position: fixed; inset-inline: 0; top: 0; z-index: 10;
+    display: flex; gap: 1em; align-items: center; justify-content: center;
+    padding: .6em 1em; font: 600 15px/1.4 system-ui, sans-serif;
+    background: #fff; color: #222; border-bottom: 1px solid #ccc;
+  }
+  .pdf-status.pdf-error { color: #b00020; }
+  .pdf-toolbar[hidden], .pdf-status[hidden] { display: none; }
+  .pdf-toolbar button {
+    display: inline-flex; margin: 0; padding: .45em 1.1em; font: inherit;
+    color: #fff; background: #e8590c; border: 0; border-radius: 6px; cursor: pointer;
+  }
+  .pdf-toolbar a { color: #222; }
+  .pdf-preparing #pdf-source { visibility: hidden; height: 0; overflow: hidden; }
+  @media screen {
+    html[data-theme], html[data-theme] body { background: #e5e5e5; }
+    .pagedjs_pages { padding: 4em 0 2em; }
+    .pagedjs_page { margin: 0 auto 1.5em; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.25); }
+  }
+  @media print {
+    .pdf-status, .pdf-toolbar { display: none !important; }
+  }
+  /* Paged.js lays pages out with CSS grid and columns and finds overflow by
+     x position, which breaks right-to-left (it put the Arabic series on a
+     handful of overflowing pages). So its page boxes stay left-to-right and
+     only the content and the margin-box text are right-to-left. */
+  [dir="rtl"] .pagedjs_pages { direction: ltr; }
+  [dir="rtl"] .pagedjs_page_content > div,
+  [dir="rtl"] .pagedjs_margin-top .pagedjs_margin-content { direction: rtl; }
+</style>
+{{- if eq site.Language.Direction "rtl" }}
+<style>
+  /* Right-to-left: the series name on the right (where the line starts), the
+     post title on the left. Paged.js parses this block (series-print.css has
+     the rest). The page number "n / N" stays left-to-right. */
+  @page {
+    @top-left { content: string(post-title, first); text-align: left; }
+    @top-right { content: string(series-title); text-align: right; }
+  }
+  @page :first {
+    @top-left { content: none; }
+    @top-right { content: none; }
+  }
+</style>
+{{- end }}
+</head>
+<body class="pdf-preparing">
+<div class="pdf-status" id="pdf-status" role="status" data-failed="{{ i18n "pdfFailed" }}">{{ i18n "preparingPDF" }}</div>
+<div class="pdf-toolbar" id="pdf-toolbar" hidden>
+  <button type="button" id="pdf-print">{{ i18n "savePDF" }}</button>
+  <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+</div>
+
+<div id="pdf-source">
+  <section class="pdf-cover">
+    <p class="pdf-cover-site">{{ site.Title }}</p>
+    <h1 class="pdf-cover-title">{{ .Title }}</h1>
+    {{- with site.Params.authorName }}
+    <p class="pdf-cover-author">{{ . }}</p>
+    {{- end }}
+    <p class="pdf-cover-date">{{ i18n "pdfExported" }}: <span id="pdf-date" data-lang="{{ site.Language.Lang }}">{{ now | time.Format ":date_long" }}</span></p>
+    <p class="pdf-cover-url"><a href="{{ .Permalink }}" dir="ltr">{{ .Permalink }}</a></p>
+  </section>
+
+  <nav class="pdf-toc">
+    <h2 class="pdf-toc-title">{{ i18n "tableOfContents" }}</h2>
+    <ol>
+      {{- range $pages }}
+      <li><a href="#post-{{ path.Base .RelPermalink | anchorize }}"><span>{{ .Title }}</span></a></li>
+      {{- end }}
+    </ol>
+  </nav>
+
+  {{- range $pages }}
+  <article class="pdf-post" id="post-{{ path.Base .RelPermalink | anchorize }}" data-permalink="{{ .Permalink }}">
+    <header class="pdf-post-head">
+      <h1 class="pdf-post-title">{{ .Title }}</h1>
+      <p class="pdf-post-date"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time> · <a href="{{ .Permalink }}" dir="ltr" data-pdf-keep>{{ .Permalink }}</a></p>
+    </header>
+    <div class="post-content">
+      {{ .Content }}
+    </div>
+  </article>
+  {{- end }}
+</div>
+<div id="pdf-output"></div>
+
+<script>window.PagedConfig = { auto: false };</script>
+<script src="{{ "js/vendor/pagedjs/paged.polyfill.min.js" | relURL }}"></script>
+<script src="{{ "js/series-print.js" | relURL }}"></script>
+</body>
+</html>

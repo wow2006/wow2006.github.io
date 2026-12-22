@@ -27,3 +27,16 @@ other = "You answered %r of %n correctly."
 # Floating buddy (static/js/buddy.js): label of the sprite button.
 [buddyToggle]
 other = "Guide: click to put to sleep or wake up"
+
+# Series PDF export: the button on series pages (layouts/series/term.html) and
+# the print page (layouts/series/term.print.html).
+[downloadPDF]
+other = "Download PDF"
+[preparingPDF]
+other = "Preparing PDF…"
+[savePDF]
+other = "Save as PDF / Print"
+[pdfFailed]
+other = "Could not prepare the PDF. Reload the page to try again."
+[pdfExported]
+other = "Exported on"

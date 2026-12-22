@@ -15,6 +15,9 @@ defaultContentLanguage = 'en'
   # Where the {{< code >}} shortcode points its "View on GitHub" links.
   codeRepo = "https://github.com/wow2006/wow2006.github.io"
   codeBranch = "main"
+  # Author on the cover of the series PDF export (layouts/series/term.print.html).
+  # Not params.author: the theme would print that in every page's <meta>.
+  authorName = "Ahmed Hussein"
   [params.logo]
     logoText = "Home"
     logoHomeLink = "/"
@@ -23,6 +26,22 @@ defaultContentLanguage = 'en'
     category = "blog"
     tag      = "tags"
     series   = "series"
+
+# Series PDF export: each series term page also renders /series/<name>/print.html
+# (layouts/series/term.print.html), which Paged.js paginates in the browser.
+# notAlternative keeps it out of <link rel=alternate>; the cascade below turns
+# it on for terms of the series taxonomy only (not tags, not other pages).
+[outputFormats.print]
+  mediaType      = "text/html"
+  baseName       = "print"
+  isHTML         = true
+  notAlternative = true
+
+[[cascade]]
+  outputs = ["html", "rss", "print"]
+  [cascade.target]
+    kind = "term"
+    path = "/series/**"
 
 [languages]
   [languages.en]
