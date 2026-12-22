@@ -1,13 +1,13 @@
 # SLAM "ORB-SLAM2 from Scratch" Series — Plan (2026)
 
 Location: `content/en/posts/slam/` · code: `assets/code/slam/<post>/` (Python scripts) · figures: `static/images/slam/<post>/` · demos: `static/demos/slam/<post>/`
-Last updated: 2026-12-20
+Last updated: 2026-12-22
 
 Goal: re-implement ORB-SLAM2 (stereo only, C++23) on EuRoC, block by block. Where paper and code disagree, follow the code and say so. Every block is tested on synthetic data first; every claim is backed by a measured number.
 
 ## 1. Current state
 
-Posts 00a to 03b are published (`draft: false`) in English and Arabic (`content/ar/posts/slam/`). Posts 04a to 06 are `draft: true`; 04a and 04b have Arabic drafts, 05 and 06 are English only. `hugo --buildDrafts` must build clean. Every post ends with a `{{< quiz >}}`.
+Posts 00a to 03b are published (`draft: false`) in English and Arabic (`content/ar/posts/slam/`). Posts 04a to 06b are `draft: true`; 04a to 06b have Arabic drafts. `hugo --buildDrafts` must build clean. Every post ends with a `{{< quiz >}}`.
 
 | Weight | File | Title | Covers | Status |
 |---|---|---|---|---|
@@ -20,29 +20,35 @@ Posts 00a to 03b are published (`draft: false`) in English and Arabic (`content/
 | 7 | `post03b-depth-from-disparity.md` | Depth from Disparity | `bf/d`, error growth, close/far border | published, EN + AR |
 | 8 | `post04a-orb-keypoints.md` | ORB Keypoints | FAST, image pyramid and budgets, FAST per cell, quadtree | draft, EN + AR |
 | 9 | `post04b-orb-descriptors.md` | ORB Descriptors | Intensity-centroid angle, rBRIEF, blur, Hamming distance | draft, EN + AR |
-| 10 | `post05-stereo-matching.md` | Stereo Matching | Row search, SAD and parabola sub-pixel disparity, median test, depth per keypoint | draft, EN |
-| 11 | `post06-tracking-and-pose-optimization.md` | Tracking | Constant-velocity guess, search by projection, motion-only BA, keyframes | draft, EN |
+| 10 | `post05a-stereo-row-search.md` | Stereo Matching: Row Search and Sub-Pixel | Row search (band, level, disparity range, Hamming), SAD window and parabola sub-pixel disparity, one keypoint followed through | draft, EN + AR |
+| 11 | `post05b-stereo-depth.md` | Stereo Matching: Median Test and Depth | SAD median test, depth per keypoint on a real frame, check against dense SGBM | draft, EN + AR |
+| 12 | `post06a-tracking-motion-model-and-search.md` | Tracking: Motion Model and Search by Projection | Poses, constant-velocity guess, where the points land, search by projection (window, level, right image, Hamming, one-to-one, orientation), one point followed through | draft, EN + AR |
+| 13 | `post06b-tracking-pose-optimization.md` | Tracking: Motion-Only BA and Outliers | Reprojection error, Gauss-Newton on SE(3), Huber, chi-square rounds, 60 steps against ground truth, keyframes and local map | draft, EN + AR |
 
 Posts 04a and 04b share one code folder, `assets/code/slam/post04/` (the scripts of posts 05 to 09 import `orb_common.py` from `../post04`, so keep the name). Their C++ excerpts live in `assets/code/slam/post04/cpp/` and are embedded with the `code` shortcode. Figures: `static/images/slam/post04/`.
+
+Post 05 was split the same way (2026-12-22): 05a is the search and the sub-pixel refinement, 05b the median test, the real-frame run and the SGBM check. Both share `assets/code/slam/post05/` and `static/images/slam/post05/`. `stereo_demo.py` makes `stereo_depth.png` and `sad_parabola.png`; `stereo_figures.py` makes `row_search.png`, `sad_slide.png`, `parabola_idea.png` and `median_test.png`, all for the same keypoint (index 886, level 4).
+
+Post 06 was split the same way (2026-12-22): 06a is the motion model and the search by projection, 06b the pose optimization, the 60-step run against ground truth and keyframes. Both share `assets/code/slam/post06/` and `static/images/slam/post06/`. `track_demo.py` makes `step_errors.png`; `track_figures.py` makes `prediction_offsets.png`, `search_window.png`, `orientation_hist.png` (06a) and `residual.png`, `huber.png`, `outlier_rounds.png` (06b), all for one step (timestamp 1403715563912143104 to the next frame, velocity from the frame before) and one point (keypoint 572 of the last frame, level 2). Keypoint 886 of post 05 gets no match in that step, so 06 follows another point.
 
 ## 2. Planned (from post 00a)
 
 "Then: ORB features, stereo matching, tracking, bag of words, local mapping, relocalization and loop closing."
 
-- 07 Bag of words
+- 07 Bag of words (weight 14; 08 to 10 take 15 to 17)
 - 08 Local mapping
 - 09 Relocalization
 - 10 Loop closing
 
-Code folders `assets/code/slam/post07` to `post10` already exist; the posts do not. Post 06 already links `../post07-bag-of-words/`.
+Code folders `assets/code/slam/post07` to `post10` already exist; the posts do not. Post 06b already links `../post07-bag-of-words/`.
 
 ## 3. Open items
 
-- [ ] **Repo links.** TODO comments in 00b, 01b (x2), 02, 03b, 05, 06 (and AR 01): link `orb_slam2_learning` once it is public.
-- [ ] **Pasted C++.** Posts 01, 01b, 02, 03b, 05 and 06 still paste fenced C++ excerpts, against the `CLAUDE.md` rule. Post 04a/04b moved theirs to `assets/code/slam/post04/cpp/`. Pick one rule for all posts.
+- [ ] **Repo links.** TODO comments in 00b, 01b (x2), 02, 03b, 05a, 05b, 06a, 06b (and AR 01): link `orb_slam2_learning` once it is public.
+- [ ] **Pasted C++.** Posts 01, 01b, 02, 03b, 05a, 05b, 06a and 06b still paste fenced C++ excerpts, against the `CLAUDE.md` rule. Post 04a/04b moved theirs to `assets/code/slam/post04/cpp/`. Pick one rule for all posts.
 - [ ] **EuRoC licence.** ETH Research Collection says "In Copyright - Non-Commercial Use Permitted". TODO comments in 00b, 02, 03a: confirm the blog counts as non-commercial before publishing the EuRoC-derived figures. 04a's figures (`static/images/slam/post04/`) come from the same frame and carry the same credit line.
-- [ ] **Arabic versions.** 00a to 03b done. 04a and 04b have Arabic drafts (`draft: true`); publish them with the English ones. Mirror 05 and 06 when they are published; wrap embedded English terms with `{{< en >}}`. AR 03b's "Next" now links the Arabic `../post04a-orb-keypoints/`, a draft, so it is dead on the live site until AR 04a is published (same as the EN 03b item below). AR 04b's "Next" links the English post 05 with "(بالإنجليزية)"; switch it when AR 05 exists.
-- [x] **Numbering.** Files use 00a/00b/01/01b/02/03a/03b/04a/04b/05/06 with integer weights 1 to 11 in reading order (Hugo takes integer weights). Planned posts 07 to 10 take weights 12 to 15. Dates increase with reading order, one unique timestamp per post.
+- [ ] **Arabic versions.** 00a to 03b done. 04a to 06b have Arabic drafts (`draft: true`), 05 and 06 included; publish them with the English ones. Wrap embedded English terms with `{{< en >}}`. AR 03b's "Next" now links the Arabic `../post04a-orb-keypoints/`, a draft, so it is dead on the live site until AR 04a is published (same as the EN 03b item below). AR 04b's "Next" and Key Takeaways now link the Arabic 05a. AR 06b links `../post07-bag-of-words/`, `../post08-local-mapping/` and `../post10-loop-closing/`, like EN 06b; they do not exist yet.
+- [x] **Numbering.** Files use 00a/00b/01/01b/02/03a/03b/04a/04b/05a/05b/06a/06b with integer weights 1 to 13 in reading order (Hugo takes integer weights). Planned posts 07 to 10 take weights 14 to 17. Dates increase with reading order, one unique timestamp per post.
 - [ ] **03b's "Next" link** points to 04a, which is still a draft, so the link is dead on the live site until 04a is published.
 - [ ] `tags` and `series: ["slam"]` are consistent across posts; keep it that way.
 
