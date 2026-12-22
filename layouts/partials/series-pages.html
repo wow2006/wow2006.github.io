@@ -1,0 +1,12 @@
+{{- /*
+  The posts of a series term page, in reading order: by weight ascending,
+  ties broken by date ascending. Posts without a weight (weight 0) come
+  after the weighted ones, oldest first.
+
+    {{ $pages := partial "series-pages.html" . }}
+
+  Used by layouts/series/term.html; keep the order here, in one place.
+*/ -}}
+{{- $weighted := sort (where .Pages "Weight" "!=" 0).ByDate "Weight" "asc" -}}
+{{- $unweighted := (where .Pages "Weight" 0).ByDate -}}
+{{- return (append $unweighted $weighted) -}}

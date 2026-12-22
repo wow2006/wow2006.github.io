@@ -1,15 +1,10 @@
 {{/*
-  Series term pages (/series/<name>/) list posts in reading order:
-  by weight ascending, ties broken by date ascending. Posts without a
-  weight (weight 0) come after weighted ones, oldest first. Pagination
-  is applied to that same order. Markup follows the theme's
+  Series term pages (/series/<name>/) list every post of the series on one
+  page, in reading order (layouts/partials/series-pages.html). Markup follows the theme's
   _default/list.html; the year headings follow the reading order.
 */}}
 {{ define "main" }}
-    {{ $weighted := sort (where .Pages "Weight" "!=" 0).ByDate "Weight" "asc" }}
-    {{ $unweighted := (where .Pages "Weight" 0).ByDate }}
-    {{ $pages := $weighted | append $unweighted }}
-    {{ $paginator := .Paginate $pages }}
+    {{ $pages := partial "series-pages.html" . }}
 
     <div class="content">
         <main class="posts">
@@ -20,7 +15,7 @@
             {{ end }}
 
             {{ $year := "" }}
-            {{ range $paginator.Pages }}
+            {{ range $pages }}
                 {{ $y := .Date.Format "2006" }}
                 {{ if ne $y $year }}
                     {{ if ne $year "" }}
@@ -50,7 +45,6 @@
                     </ul>
                 </div>
             {{ end }}
-        {{ partial "pagination-list.html" . }}
         </main>
     </div>
 {{ end }}
