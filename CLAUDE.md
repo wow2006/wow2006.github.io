@@ -30,5 +30,6 @@ Hugo static blog ("Salt and Pepper", https://wow2006.github.io/) about computer 
 
 - Series planning notes live in `.claude/plans/` (e.g. `cuda.md` has the post list, status, and open TODOs). Check them before adding posts to a series.
 - Headings that contain a shortcode (e.g. `{{< en >}}` in Arabic posts) get an unstable auto id that changes every build, so give them an explicit `{#id}`. Use the id of the matching English heading, so EN and AR anchors match.
+- Every post must read in at most 15 minutes (Hugo's `.ReadingTime`, the "min read" the theme shows; it counts rendered code and quizzes). `layouts/partials/extra-head.html` prints a `warnf` at build time for any longer post. Split a long post into a/b (or a/b/c) parts at a section boundary rather than trimming it.
 - Post template (CUDA series): "What We Will Learn", full program, build & run, exercise. Measured numbers are reported against the RTX 4090 reference machine.
 - Commits: no `Co-Authored-By` trailer for this user, and commit with the user's own identity. The point-cloud and numerical-optimization posts were fact-checked against external source repos; don't change technical claims casually.

@@ -1,3 +1,9 @@
+{{- /* Site rule: a post reads in at most 15 minutes (Hugo's .ReadingTime, the
+     number the theme shows). Single post pages only, so the series print
+     pages and list pages never trip it. Split a longer post into a/b parts. */ -}}
+{{- if and .IsPage (eq .Section "posts") (gt .ReadingTime 15) }}
+{{- warnf "reading time %d min > 15 (%s): %s" .ReadingTime .Lang .File.Path }}
+{{- end }}
 {{- if .Params.math }}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css" crossorigin="anonymous">
 {{- end }}
