@@ -2,7 +2,7 @@
 title: "المقال 06أ: التتبّع، نموذج الحركة والبحث بالإسقاط"
 date: 2026-12-16T13:00:00+03:00
 weight: 12
-draft: true
+draft: false
 toc: false
 images:
 math: true

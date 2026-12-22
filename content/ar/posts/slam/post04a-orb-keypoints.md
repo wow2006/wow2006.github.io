@@ -2,7 +2,7 @@
 title: "المقال 04أ: النقاط المفتاحية في ORB، وFAST والهرم والشجرة الرباعية"
 date: 2026-12-16T09:00:00+03:00
 weight: 8
-draft: true
+draft: false
 toc: false
 images:
 math: true

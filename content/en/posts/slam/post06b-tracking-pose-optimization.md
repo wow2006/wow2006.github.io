@@ -2,7 +2,7 @@
 title: "Post 06b: Tracking, Motion-Only Bundle Adjustment and Outliers"
 date: 2026-12-16T14:00:00+03:00
 weight: 13
-draft: true
+draft: false
 toc: false
 images:
 math: true
@@ -34,7 +34,7 @@ This post does the third step: **refine** the pose, so that every point lands ex
 
 Picture each match as a small spring. One end is pinned to the keypoint in the image. The other end is pinned to the place where the 3D point lands with the current pose. A wrong pose stretches the springs. Let go, and the pose moves until all the pulls balance. That balance is the pose we want.
 
-The 3D points are fixed; only the 6 numbers of the pose may move. So this is called **motion-only bundle adjustment**. (Full bundle adjustment also moves the points; that comes with local mapping, [post 08](../post08-local-mapping/).)
+The 3D points are fixed; only the 6 numbers of the pose may move. So this is called **motion-only bundle adjustment**. (Full bundle adjustment also moves the points; that comes with local mapping, post 08 (coming soon).)
 
 Three questions remain. How do we measure the stretch of one spring (section 2)? How do we move the pose to relax them (section 3)? And what about springs pinned to the wrong keypoint (section 4)?
 
@@ -237,7 +237,7 @@ dPc.rightCols<3>() << 0.0, z, -y,  //
 lin.jacobian = -dh * dPc;
 ```
 
-The tracker is a state machine, `notInitialized -> ok <-> lost`. In the state `ok`, per frame, it does what we described: predict, search the points of the last frame, refine; if that fails, retry around the last pose with a window four times wider (ORB-SLAM2 instead matches the frame against its reference keyframe with bag of words, `TrackReferenceKeyFrame`, which needs [post 07](../post07-bag-of-words/); our wider window is a stand-in for it); then track the local map, optimize again, and decide on a keyframe. After 10 lost frames in a row, it drops the map and initializes again. (This window four times wider is not the window twice as large of [post 06a](../post06a-tracking-motion-model-and-search/): that one repeats the search once, with the same guess, when it finds fewer than 20 matches; this one drops the guess and retries around the last pose when tracking has failed or is lost.)
+The tracker is a state machine, `notInitialized -> ok <-> lost`. In the state `ok`, per frame, it does what we described: predict, search the points of the last frame, refine; if that fails, retry around the last pose with a window four times wider (ORB-SLAM2 instead matches the frame against its reference keyframe with bag of words, `TrackReferenceKeyFrame`, which needs post 07 (coming soon); our wider window is a stand-in for it); then track the local map, optimize again, and decide on a keyframe. After 10 lost frames in a row, it drops the map and initializes again. (This window four times wider is not the window twice as large of [post 06a](../post06a-tracking-motion-model-and-search/): that one repeats the search once, with the same guess, when it finds fewer than 20 matches; this one drops the guess and retries around the last pose when tracking has failed or is lost.)
 
 The C++ repo records full runs of this tracker on V1_01_easy (single thread, 58.6 m of trajectory). The first, frame-to-frame version gave an **ATE RMSE of 0.1361 m**, at about 44 ms per frame, of which `Tracker::track` took 1.1 ms and the rest is feature extraction and stereo matching. With keyframes and the local map (2912 of 2912 frames tracked, 67 keyframes): **0.0393 m**, at about 2.1 ms per frame in `Tracker::track`. Still no local mapping or loop closing. These figures come from the project notes, not from the Python code of this post, and they show what we expect: the local map cuts the drift, but does not remove it, which is what the next posts address.
 
@@ -254,7 +254,7 @@ The C++ repo records full runs of this tracker on V1_01_easy (single thread, 58.
 * Motion-only bundle adjustment moves the 6 numbers of the pose until the 3D points land on their keypoints. The residual has three numbers for a stereo observation: \(u\), \(v\) and the right-image \(u\). For our point it shrinks from 1.33 to 0.12 sigmas.
 * Gauss-Newton on \(SE(3)\) uses the Jacobian \(-\,\partial h / \partial P_c\,[\,I \mid -[P_c]_\times\,]\), with Huber weights and four rounds of chi-square outlier rejection (7.815 for stereo, 5.991 for mono). On our step, 278 of 369 matches pass at the guess, 343 after the first round.
 * On a real EuRoC stretch, one step is accurate to 4.2 mm (median) for a 35 mm step. Outlier rejection improves it a bit, and the motion model mostly makes the search 16 times smaller. Chained over 60 steps, the position error is 38.9 mm: tracking from the last frame alone drifts.
-* ORB-SLAM2 keeps keyframes and a local map of points that live for many frames, to track against a better map. The next posts add what a map needs: recognising places ([post 07](../post07-bag-of-words/)), refining the map ([post 08](../post08-local-mapping/)), and closing the loop ([post 10](../post10-loop-closing/)).
+* ORB-SLAM2 keeps keyframes and a local map of points that live for many frames, to track against a better map. The next posts (coming soon) add what a map needs: recognising places (post 07), refining the map (post 08), and closing the loop (post 10).
 
 {{< quiz >}}
 - q: 'A stereo observation has 3 residuals and a monocular one has 2. How does that show in the chi-square outlier test?'
@@ -282,4 +282,4 @@ The C++ repo records full runs of this tracker on V1_01_easy (single thread, 58.
 
 **Previous:** [Post 06a: Tracking, the Motion Model and Search by Projection](../post06a-tracking-motion-model-and-search/)
 
-**Next:** [Post 07: Bag of Words](../post07-bag-of-words/)
+**Next:** Post 07: Bag of Words (coming soon)

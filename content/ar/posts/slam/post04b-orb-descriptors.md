@@ -2,7 +2,7 @@
 title: "المقال 04ب: واصفات ORB، التوجّه وrBRIEF ومسافة هامنغ"
 date: 2026-12-16T10:00:00+03:00
 weight: 9
-draft: true
+draft: false
 toc: false
 images:
 math: true
