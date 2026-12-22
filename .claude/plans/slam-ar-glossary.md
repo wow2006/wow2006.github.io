@@ -211,7 +211,7 @@ Compiled from the translator reports for posts 00a, 00b, 01 and 01b. It has not 
 | class (C++) | صنف | 02 |
 | main loop (program) | الحلقة الرئيسية للبرنامج (always with "للبرنامج", to keep it apart from loop closure) | 02 |
 | rings (in a figure) | دوائر (not "حلقات") | 02 |
-| contour lines | خطوط تساوٍ | 02 |
+| contour lines | خطوط الكفاف (indefinite: خطوط كفاف) | 02 |
 | percentile (95th) | المئين (المئين 95) | 03a |
 | histogram | مدرّج تكراري | 03a |
 | derivative | المشتقة | 03b (from numerical-optimization) |
@@ -287,7 +287,7 @@ Terms from the Arabic numerical-optimization posts 02 to 05 that the SLAM posts 
 | gradient descent (GD) | النزول التدرّجي | num-opt 02 |
 | steepest descent | النزول الأشد انحدارًا | num-opt 02 |
 | step size | حجم الخطوة | num-opt 02 |
-| line search | البحث الخطي (num-opt 05 writes "بحث الخط التراجعي" for backtracking line search; not yet unified) | num-opt 02 |
+| line search | البحث الخطي ("backtracking line search": البحث الخطي بالتراجع) | num-opt 02 |
 | backtracking | التراجع | num-opt 02 |
 | Armijo condition | شرط أرميخو | num-opt 02 |
 | eigenvalue / eigenvalues | قيمة ذاتية / القيم الذاتية | num-opt 02 |
@@ -332,4 +332,4 @@ Terms from the Arabic numerical-optimization posts 02 to 05 that the SLAM posts 
 | convex relaxations / chordal relaxations | الاسترخاءات المحدّبة / الاسترخاءات الوترية | num-opt 05 |
 | Manhattan world | «عالم مانهاتن» | num-opt 05 |
 
-Note: "contour lines" is "خطوط تساوٍ" in the table above (SLAM 02) and in num-opt AR 03 (an alt text), but num-opt AR 00b, 01b and 02 use "خطوط الكفاف" / "كفاف". Not unified yet.
+Note: "contour lines" is "خطوط الكفاف" (indefinite "خطوط كفاف", "contour map" خريطة كفاف) everywhere, SLAM and num-opt (unified 2026-12-22; "خطوط تساوٍ" is no longer used).
