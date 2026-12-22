@@ -50,7 +50,7 @@ Code folders `assets/code/slam/post07` to `post10` already exist; the posts do n
 - [x] **Arabic versions.** 00a to 06b done and published with the English ones. Wrap embedded English terms with `{{< en >}}`.
 - [x] **Numbering.** Files use 00a/00b/01/01b/02/03a/03b/04a/04b/05a/05b/06a/06b with integer weights 1 to 13 in reading order (Hugo takes integer weights). Planned posts 07 to 10 take weights 14 to 17. Dates increase with reading order, one unique timestamp per post.
 - [x] **03b's "Next" link** to 04a works now that 04a is published (EN and AR).
-- [ ] **Links to numerical-optimization post05.** EN and AR 00a and 01b link `numerical-optimization/post05-pose-graph-benchmark-gd-gn-lm/`, still a draft, so those links are dead on the live site until it is published.
+- [x] **Links to numerical-optimization post05.** EN and AR 00a and 01b linked `numerical-optimization/post05-pose-graph-benchmark-gd-gn-lm/`, still a draft, so the links were dead on the live site. They are now plain text marked "(coming soon)" / "(قريبًا)" (2026-12-22). When that post is published, turn them back into links: EN `../../numerical-optimization/post05-pose-graph-benchmark-gd-gn-lm/`, AR `/posts/numerical-optimization/post05-pose-graph-benchmark-gd-gn-lm/` with "(بالإنجليزية)" unless an Arabic version exists by then.
 - [ ] `tags` and `series: ["slam"]` are consistent across posts; keep it that way.
 
 ## 4. Conventions specific to this series

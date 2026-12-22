@@ -208,4 +208,4 @@ The full program for both parts of post 01 is at the end of [post 01a](../post01
 {{< /quiz >}}
 
 **Previous:** [Post 01a: Linear Least Squares and the Normal Equations](../post01a-linear-least-squares/)
-**Next:** [Post 02: Gradient Descent](../post02-gradient-descent/)
+**Next:** Post 02: Gradient Descent (coming soon)

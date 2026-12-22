@@ -188,7 +188,7 @@ Read the output line by line.
 * **The correction is shared.** All odometry edges have the same weight, so each one takes the same small share: 1.20 cm. Many tiny changes add up to 1.73 m. One edge at the end of the loop moved *every* pose on it.
 * The RMS error over the whole path drops from 0.93 m to 0.40 m, a factor of 2.3.{{< sidenote >}}RMS = root mean square: square every error, take the mean, take the square root. One number for "how wrong is the whole path".{{< /sidenote >}}
 
-The blue path is not perfect. Its largest error is still 0.79 m, in the middle of the loop. The reason is the linear shortcut: we froze every heading, so the solver could only *shift* positions, never *rotate* the parts of the path that were bent by heading errors. A real pose graph has headings as unknowns too, and then the problem is **nonlinear**: it needs Gauss-Newton or Levenberg-Marquardt, as in the [2D pose-graph benchmark](../../numerical-optimization/post05-pose-graph-benchmark-gd-gn-lm/) of the optimization series. ORB-SLAM2 does the same in 3D.
+The blue path is not perfect. Its largest error is still 0.79 m, in the middle of the loop. The reason is the linear shortcut: we froze every heading, so the solver could only *shift* positions, never *rotate* the parts of the path that were bent by heading errors. A real pose graph has headings as unknowns too, and then the problem is **nonlinear**: it needs Gauss-Newton or Levenberg-Marquardt, as in the 2D pose-graph benchmark (coming soon) of the optimization series. ORB-SLAM2 does the same in 3D.
 
 {{< code file="slam/post00/loop_closure.py" title="Full loop-closure program (needs drift.py next to it)" >}}
 
