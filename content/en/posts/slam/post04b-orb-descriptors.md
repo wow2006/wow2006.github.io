@@ -169,7 +169,7 @@ The Python and C++ versions follow the same algorithm, but we have not yet compa
 ## Key Takeaways
 
 * The angle comes from the intensity centroid of a circular patch. The descriptor is 256 learned tests on a blurred image, rotated by the angle. After a 30 degree turn, the rotated pattern changes 16 of 256 bits. A fixed pattern changes 81. Two different points differ by about 124.
-* Descriptors are compared by Hamming distance (XOR and bit count). That is what [post 05](../post05-stereo-matching/) uses to find a left keypoint in the right image.
+* Descriptors are compared by Hamming distance (XOR and bit count). That is what [post 05a](../post05a-stereo-row-search/) uses to find a left keypoint in the right image.
 
 {{< quiz >}}
 - q: 'A keypoint is turned by 30 degrees between two frames. Why does the fixed BRIEF pattern fail, and what does rBRIEF change?'
@@ -190,4 +190,4 @@ The Python and C++ versions follow the same algorithm, but we have not yet compa
 
 **Previous:** [Post 04a: ORB Keypoints](../post04a-orb-keypoints/)
 
-**Next:** [Post 05: Stereo Matching](../post05-stereo-matching/)
+**Next:** [Post 05a: Stereo Matching, the Row Search and Sub-Pixel Disparity](../post05a-stereo-row-search/)
