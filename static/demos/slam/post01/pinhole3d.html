@@ -17,7 +17,8 @@
   These are the same values the post prints (K = [[458.654, 0, 367.215], [0, 457.296, 248.375], [0, 0, 1]]).
 
   Frames: the camera frame is x right, y down, z forward (OpenCV / ORB-SLAM2).
-  The scene is Y-up, so camera y is drawn as scene -y. The readout uses the camera formulas directly.
+  The scene is Y-up, so camera (x, y, z) is drawn as scene (-x, -y, z): a 180 degree turn about z.
+  Negating only y would mirror the picture. The readout uses the camera formulas directly.
 -->
 <style>
   * { box-sizing: border-box; }
@@ -150,9 +151,6 @@
 <div id="view">
   <noscript>This 3D view needs JavaScript and WebGL.</noscript>
   <div id="legend">
-    <div><span class="sw" style="background:#e11d1d"></span>World x</div>
-    <div><span class="sw" style="background:#1a9c3a"></span>World y (up)</div>
-    <div><span class="sw" style="background:#1f5fd6"></span>World z</div>
     <div><span class="sw" style="background:#D55E00"></span>Camera x (right)</div>
     <div><span class="sw" style="background:#1a9c3a"></span>Camera y (down)</div>
     <div><span class="sw" style="background:#1f5fd6"></span>Camera z (forward)</div>
@@ -209,8 +207,8 @@ const XR = (IMG_W - CX) / FX;  // about  0.8389
 const YT = (0 - CY) / FY;      // about -0.5431
 const YB = (IMG_H - CY) / FY;  // about  0.5065
 
-// Camera coordinates (x right, y down, z forward) -> scene (Y-up): flip y.
-const toScene = (X, Y, Z) => new THREE.Vector3(X, -Y, Z);
+// Camera coordinates (x right, y down, z forward) -> scene (Y-up): flip x and y.
+const toScene = (X, Y, Z) => new THREE.Vector3(-X, -Y, Z);
 
 // Pinhole model: normalized coordinates and pixels.
 function project(X, Y, Z) {
@@ -249,29 +247,22 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf7f7f5);
 
 const viewCam = new THREE.PerspectiveCamera(45, 1, 0.05, 100);
-viewCam.position.set(-3.4, 2.6, -4.6);
+viewCam.position.set(3.4, 2.6, -4.6);
 
 const controls = new OrbitControls(viewCam, renderer.domElement);
 controls.enableDamping = true;
-controls.target.set(0.4, -0.2, 2.0);
+controls.target.set(-0.4, -0.2, 2.0);
 controls.update();
 
-// Static parts: ground grid, world frame, camera frame, pinhole pyramid.
+// Static parts: ground grid, camera frame, pinhole pyramid.
 const staticGroup = new THREE.Group();
 scene.add(staticGroup);
 
 staticGroup.add(new THREE.GridHelper(8, 16, 0xaaaaaa, 0xdddddd));
 
-// World frame at the origin, drawn long and thin.
-const worldFrame = new THREE.Group();
-worldFrame.add(makeArrow(new THREE.Vector3(1, 0, 0), 2.4, 0xe11d1d, 0.012));
-worldFrame.add(makeArrow(new THREE.Vector3(0, 1, 0), 2.4, 0x1a9c3a, 0.012));
-worldFrame.add(makeArrow(new THREE.Vector3(0, 0, 1), 2.4, 0x1f5fd6, 0.012));
-staticGroup.add(worldFrame);
-
-// Camera frame at the origin: x right, y down (scene -y), z forward.
+// Camera frame at the origin: x right (scene -x), y down (scene -y), z forward.
 const cameraFrame = new THREE.Group();
-cameraFrame.add(makeArrow(new THREE.Vector3(1, 0, 0), 1.0, 0xD55E00, 0.03));
+cameraFrame.add(makeArrow(new THREE.Vector3(-1, 0, 0), 1.0, 0xD55E00, 0.03));
 cameraFrame.add(makeArrow(new THREE.Vector3(0, -1, 0), 1.0, 0x1a9c3a, 0.03));
 cameraFrame.add(makeArrow(new THREE.Vector3(0, 0, 1), 1.0, 0x1f5fd6, 0.03));
 staticGroup.add(cameraFrame);
