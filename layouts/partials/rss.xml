@@ -1,0 +1,72 @@
+{{- /*
+  RSS 2.0 feed body, shared by layouts/_default/rss.xml and
+  layouts/posts/rss.xml (that one overrides the theme's posts/rss.xml, which
+  put the full post in a non-RSS <content> element and had no item limit).
+
+  Based on Hugo's built-in RSS template, with these changes:
+  - The home feed lists posts only (site.MainSections), not About/Projects/Tools.
+  - Section feeds include posts in nested folders (RegularPagesRecursive).
+  - Channel title and description come from i18n (rssTitle, rssDescription*).
+  - Item descriptions stay the summary, but relative links and image sources
+    in it are made absolute against the post's permalink, so they work in a
+    feed reader.
+  - Items are sorted newest first (by publish date), then cut to
+    [services.rss] limit in hugo.toml.
+  Drafts never reach a feed in a normal build: Hugo does not render them.
+*/ -}}
+{{- $pages := slice }}
+{{- if .IsHome }}
+  {{- $pages = where site.RegularPages "Section" "in" site.MainSections }}
+{{- else if .IsSection }}
+  {{- $pages = .RegularPagesRecursive }}
+{{- else }}
+  {{- $pages = .Pages }}
+{{- end }}
+{{- /* Newest first. Hugo's default order puts weight first, and posts here
+     have series weights, so without this the limit would cut by weight. */}}
+{{- $pages = sort $pages "PublishDate" "desc" }}
+{{- $limit := site.Config.Services.RSS.Limit }}
+{{- if ge $limit 1 }}
+  {{- $pages = $pages | first $limit }}
+{{- end }}
+{{- $title := site.Title }}
+{{- $description := i18n "rssDescriptionHome" (dict "Site" site.Title) }}
+{{- if not .IsHome }}
+  {{- $title = i18n "rssTitle" (dict "Title" .Title "Site" site.Title) }}
+  {{- $description = i18n "rssDescription" (dict "Title" .Title "Site" site.Title) }}
+{{- end }}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>{{ $title }}</title>
+    <link>{{ .Permalink }}</link>
+    <description>{{ $description }}</description>
+    <generator>Hugo</generator>
+    <language>{{ site.Language.Locale | default site.Language.Lang }}</language>
+    {{- with $pages }}
+    <lastBuildDate>{{ (index . 0).PublishDate.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
+    {{- end }}
+    {{- with .OutputFormats.Get "rss" }}
+    {{ printf "<atom:link href=%q rel=\"self\" type=%q />" .Permalink .MediaType.Type | safeHTML }}
+    {{- end }}
+    {{- range $pages }}
+    {{- $base := urls.Parse .Permalink }}
+    {{- $summary := string .Summary }}
+    {{- range findRE `(?:href|src)="[^"]*"` $summary | uniq }}
+      {{- $ref := replaceRE `^(?:href|src)="([^"]*)"$` "$1" . }}
+      {{- /* Leave absolute URLs (with a scheme) alone; resolve the rest. */}}
+      {{- if not (findRE `^[a-zA-Z][a-zA-Z0-9+.-]*:` $ref) }}
+        {{- $abs := ($base.ResolveReference (urls.Parse (htmlUnescape $ref))).String | htmlEscape }}
+        {{- $summary = replace $summary . (replace . $ref $abs) }}
+      {{- end }}
+    {{- end }}
+    <item>
+      <title>{{ .Title }}</title>
+      <link>{{ .Permalink }}</link>
+      <pubDate>{{ .PublishDate.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
+      <guid>{{ .Permalink }}</guid>
+      <description>{{ $summary | transform.XMLEscape | safeHTML }}</description>
+    </item>
+    {{- end }}
+  </channel>
+</rss>

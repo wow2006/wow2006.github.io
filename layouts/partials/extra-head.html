@@ -4,6 +4,22 @@
 {{- if and .IsPage (eq .Section "posts") (gt .ReadingTime 15) }}
 {{- warnf "reading time %d min > 15 (%s): %s" .ReadingTime .Lang .File.Path }}
 {{- end }}
+{{- /* RSS discovery. The theme's head.html links a page's own feed, which only
+     list pages have (home, sections, series, tags). Every other page links
+     the site feed of its language, and a post also links its series feeds. */ -}}
+{{- if not (.OutputFormats.Get "rss") }}
+{{- with site.Home.OutputFormats.Get "rss" }}
+<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">
+{{- end }}
+{{- end }}
+{{- if .IsPage }}
+{{- range .GetTerms "series" }}
+{{- $title := i18n "rssTitle" (dict "Title" .LinkTitle "Site" site.Title) }}
+{{- with .OutputFormats.Get "rss" }}
+<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ $title }}">
+{{- end }}
+{{- end }}
+{{- end }}
 {{- if .Params.math }}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css" crossorigin="anonymous">
 {{- end }}

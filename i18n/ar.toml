@@ -90,3 +90,16 @@ other = "حفظ بصيغة PDF / طباعة"
 other = "تعذّر تجهيز ملف PDF. أعد تحميل الصفحة للمحاولة مرة أخرى."
 [pdfExported]
 other = "تاريخ التصدير"
+
+# خلاصات RSS (layouts/partials/rss.xml): عنوان القناة ووصفها.
+[rssTitle]
+other = "{{ .Title }} في {{ .Site }}"
+[rssDescriptionHome]
+other = "أحدث المقالات في {{ .Site }}"
+[rssDescription]
+other = "أحدث المحتوى في {{ .Title }} على {{ .Site }}"
+# روابط الخلاصة الظاهرة: التذييل وصفحات السلاسل.
+[rssSubscribe]
+other = "اشترك عبر RSS"
+[rssSeries]
+other = "تابع هذه السلسلة عبر RSS"

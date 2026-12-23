@@ -40,3 +40,18 @@ other = "Save as PDF / Print"
 other = "Could not prepare the PDF. Reload the page to try again."
 [pdfExported]
 other = "Exported on"
+
+# RSS feeds (layouts/partials/rss.xml): channel title and description.
+# .Title is the section/series/tag name, .Site the site title.
+[rssTitle]
+other = "{{ .Title }} on {{ .Site }}"
+[rssDescriptionHome]
+other = "Recent posts on {{ .Site }}"
+[rssDescription]
+other = "Recent content in {{ .Title }} on {{ .Site }}"
+# Visible feed links: the footer (layouts/partials/footer.html) and series
+# pages (layouts/series/term.html).
+[rssSubscribe]
+other = "Subscribe via RSS"
+[rssSeries]
+other = "Follow this series via RSS"

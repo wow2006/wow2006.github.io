@@ -1,0 +1,2 @@
+{{- /* Overrides the theme's posts/rss.xml so /posts/ uses the same feed as the rest of the site (layouts/partials/rss.xml). */ -}}
+{{- partial "rss.xml" . -}}

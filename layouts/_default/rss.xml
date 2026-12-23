@@ -1,0 +1,2 @@
+{{- /* All RSS feeds (home, sections, taxonomies, terms): layouts/partials/rss.xml. */ -}}
+{{- partial "rss.xml" . -}}

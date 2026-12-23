@@ -7,6 +7,9 @@ defaultContentLanguage = 'en'
 [services]
   [services.googleAnalytics]
     ID = 'G-57W56KNWHK'
+  # Items per RSS feed (home, /posts/, each series/tag). Template: layouts/partials/rss.xml.
+  [services.rss]
+    limit = 20
 
 [params]
   homeSubtitle = "An other Computer Graphics and Vision blog"
