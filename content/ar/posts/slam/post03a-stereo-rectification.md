@@ -1,7 +1,7 @@
 ---
 title: "المقال 03أ: التقويم المجسّم، كيف نجعل المطابقات تقع على صف واحد"
 date: 2026-12-15T09:00:00+03:00
-weight: 6
+weight: 9
 draft: false
 toc: false
 images:

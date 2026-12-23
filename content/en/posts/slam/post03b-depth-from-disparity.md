@@ -1,7 +1,7 @@
 ---
 title: "Post 03b: Depth from Disparity, bf / d and the Close Points Rule"
 date: 2026-12-15T10:00:00+03:00
-weight: 7
+weight: 10
 draft: false
 toc: false
 images:
@@ -36,7 +36,7 @@ In a rectified pair, both cameras have the same \(K_{\text{new}}\) (focal length
 
 *Similar triangles: the farther the point, the closer its two image positions.*
 
-A point at \((X, Y, Z)\) in left-camera coordinates is at \((X - b, Y, Z)\) in right-camera coordinates. Project both with the pinhole model of post 01:
+A point at \((X, Y, Z)\) in left-camera coordinates is at \((X - b, Y, Z)\) in right-camera coordinates. Project both with the pinhole model of post 01a:
 
 $$
 u_L = f \frac{X}{Z} + c_x, \qquad u_R = f \frac{X - b}{Z} + c_x .

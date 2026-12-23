@@ -16,7 +16,7 @@ tags:
 
 Put a robot in a building it has never seen. Give it a camera and nothing else: no floor plan, no GPS. Ask it two questions: *what does this place look like*, and *where am I in it*? To answer the first, it needs to know where it was when it took each picture. To answer the second, it needs a map to compare against. Each answer needs the other one first. This is **SLAM**: Simultaneous Localization and Mapping.
 
-In this series, we build a real visual SLAM system from scratch: a C++23 re-implementation of **ORB-SLAM2**, stereo only, tested on the EuRoC drone dataset. This post is the big picture, with two small Python demos. Post 00b takes a tour of ORB-SLAM2 and of EuRoC, and shows how we measure error. Then we start at the bottom: the pinhole camera (post 01), lens distortion (post 02), and stereo rectification and depth (post 03). Later posts cover ORB features, stereo matching, tracking, bag of words, local mapping, relocalization and loop closing, one block at a time.
+In this series, we build a real visual SLAM system from scratch: a C++23 re-implementation of **ORB-SLAM2**, stereo only, tested on the EuRoC drone dataset. This post is the big picture, with two small Python demos. Post 00b takes a tour of ORB-SLAM2 and of EuRoC, and shows how we measure error. Then we start at the bottom: the pinhole camera (posts 01a and 01b), lens distortion (post 02), and stereo rectification and depth (post 03). Later posts cover ORB features, stereo matching, tracking, bag of words, local mapping, relocalization and loop closing, one block at a time.
 
 The demos are plain Python with NumPy and Matplotlib. Every number in this post comes from running them.
 
@@ -246,7 +246,7 @@ So we re-implement ORB-SLAM2 from scratch, in C++23, stereo only, on EuRoC. We d
 The plan:
 
 * **Post 00b:** a tour of ORB-SLAM2 and EuRoC, and how we measure error against ground truth.
-* **Posts 01 to 03:** the camera. The pinhole model, lens distortion, then stereo rectification and depth.
+* **Posts 01a to 03:** the camera. The pinhole model, lens distortion, then stereo rectification and depth.
 * **Then:** ORB features, stereo matching, tracking, bag of words, local mapping, relocalization and loop closing.
 
 By the end, the 72 m toy loop of this post will have become a drone flying through a machine hall, and the 290-unknown linear solve will have become a nonlinear graph with thousands of poses and points.

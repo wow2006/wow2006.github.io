@@ -1,7 +1,7 @@
 ---
 title: "Post 06a: Tracking, the Motion Model and Search by Projection"
 date: 2026-12-16T13:00:00+03:00
-weight: 12
+weight: 15
 draft: false
 toc: false
 images:
@@ -16,9 +16,9 @@ tags:
   - cpp
 ---
 
-In [post 05b](../post05b-stereo-depth/) every frame got about 650 to 740 keypoints with a depth. With the pinhole model of [post 01](../post01-the-pinhole-camera/), a pixel plus a depth is a 3D point in the camera frame. Now we use these points to answer the question that ORB-SLAM2 asks on every frame: **where is the camera now?** This is **tracking**.
+In [post 05b](../post05b-stereo-depth/) every frame got about 650 to 740 keypoints with a depth. With the pinhole model of [post 01a](../post01a-the-pinhole-camera/), a pixel plus a depth is a 3D point in the camera frame. Now we use these points to answer the question that ORB-SLAM2 asks on every frame: **where is the camera now?** This is **tracking**.
 
-The idea is simple. The points of the last frame are still out there in the room. If we knew the pose of the new camera, we could project them into the new image (post 01), and each one would land on its own keypoint. We do not know the pose, so we turn the problem around: we look for the pose that makes the points land on their keypoints.
+The idea is simple. The points of the last frame are still out there in the room. If we knew the pose of the new camera, we could project them into the new image (post 01b), and each one would land on its own keypoint. We do not know the pose, so we turn the problem around: we look for the pose that makes the points land on their keypoints.
 
 Tracking does this in three steps:
 
@@ -51,13 +51,13 @@ The answer to the first is a good **guess** of the pose (this post). With a gues
 
 ## 2. Writing Down a Pose
 
-From [post 01b](../post01b-rotations-so3-and-se3/): a pose is a rotation \(R\) and a translation \(t\), packed into one \(4 \times 4\) matrix \(T\). We use \(T_{cw}\), read "world to camera". It takes a point from the world frame into the camera frame:
+From [post 01d](../post01d-poses-se3-and-small-updates/): a pose is a rotation \(R\) and a translation \(t\), packed into one \(4 \times 4\) matrix \(T\). We use \(T_{cw}\), read "world to camera". It takes a point from the world frame into the camera frame:
 
 \[
 P_c = R\,P_w + t .
 \]
 
-Then the pinhole model of post 01 turns \(P_c = (X, Y, Z)\) into a pixel: \(u = f_x X / Z + c_x\) and \(v = f_y Y / Z + c_y\).
+Then the pinhole model of post 01a turns \(P_c = (X, Y, Z)\) into a pixel: \(u = f_x X / Z + c_x\) and \(v = f_y Y / Z + c_y\).
 
 In our Python demo there is no world map yet, so we let the **last camera be the world**. Its pose is then the identity, and the pose of the current camera is simply the motion from the last camera to the current one. That keeps the numbers small and easy to read.
 

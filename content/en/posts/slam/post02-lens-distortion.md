@@ -1,7 +1,7 @@
 ---
 title: "Post 02: Lens Distortion, Why Straight Lines Bend"
 date: 2026-12-14T13:00:00+03:00
-weight: 5
+weight: 8
 draft: false
 toc: false
 images:
@@ -16,7 +16,7 @@ tags:
   - cpp
 ---
 
-In [post 01](../post01-the-pinhole-camera/) we built the pinhole camera. A 3D point \((X, Y, Z)\) becomes *normalized coordinates* \((x, y) = (X/Z,\ Y/Z)\), and the matrix \(K\) turns those into pixels. In that model, a straight line in the world is always a straight line in the image. Real lenses break this promise: in a raw EuRoC image, the edges of doors and boards curve like the side of a barrel.
+In [post 01a](../post01a-the-pinhole-camera/) we built the pinhole camera. A 3D point \((X, Y, Z)\) becomes *normalized coordinates* \((x, y) = (X/Z,\ Y/Z)\), and the matrix \(K\) turns those into pixels. In that model, a straight line in the world is always a straight line in the image. Real lenses break this promise: in a raw EuRoC image, the edges of doors and boards curve like the side of a barrel.
 
 This post puts that bend into numbers. We run the lens model forward and backward, and remove it from a whole image, using the real calibration of the EuRoC MAV dataset that our C++23 ORB-SLAM2 re-implementation runs on. At the end, we see how ORB-SLAM2 handles distortion, and the small C++ class in our own code that does it.
 
@@ -424,6 +424,6 @@ Distortion code is short, so its bugs hide well: the image looks "almost right",
   explain: 'Our 5-iteration result matched OpenCV''s default to \(10^{-13}\) px. With `(COUNT + EPS, 100, 1e-12)` as criteria, OpenCV agreed with our converged answer to \(10^{-12}\) px.'
 {{< /quiz >}}
 
-**Previous:** [Post 01b: Rotations, SO(3) and SE(3), the Pose Math We Need](../post01b-rotations-so3-and-se3/)
+**Previous:** [Post 01e: Derivatives on SO(3) and SE(3), the Jacobians an Optimizer Needs](../post01e-derivatives-on-so3-and-se3/)
 
 **Next:** [Post 03a: Stereo Rectification, Making Matches Lie on One Row](../post03a-stereo-rectification/)

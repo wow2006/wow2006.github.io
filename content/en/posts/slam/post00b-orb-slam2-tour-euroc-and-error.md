@@ -355,4 +355,4 @@ Five runs of the same data gave ATE values from 4.6 cm to 6.7 cm. A single run c
 
 **Previous:** [Post 00a: What Is SLAM? The Chicken-and-Egg Problem](../post00a-what-is-slam/)
 
-**Next:** [Post 01: The Pinhole Camera, From a 3D Point to a Pixel](../post01-the-pinhole-camera/)
+**Next:** [Post 01a: The Pinhole Camera, From a 3D Point to a Pixel](../post01a-the-pinhole-camera/)

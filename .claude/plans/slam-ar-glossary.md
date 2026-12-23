@@ -2,7 +2,7 @@
 
 Single source of truth for Arabic translations of the SLAM series. Read it before translating any post, and add every new term here in the same commit as the post.
 
-Compiled from the translator reports for posts 00a, 00b, 01 and 01b. It has not been re-checked against the Arabic text word by word, so when a term here disagrees with a published Arabic post, fix the post or this file, not both differently.
+Compiled from the translator reports for posts 00a, 00b, 01 and 01b (01e terms added 2026-12-23). It has not been re-checked against the Arabic text word by word, so when a term here disagrees with a published Arabic post, fix the post or this file, not both differently.
 
 ## Rules
 
@@ -110,7 +110,12 @@ Compiled from the translator reports for posts 00a, 00b, 01 and 01b. It has not 
 |---|---|---|
 | rotation matrix | مصفوفة الدوران | 01b |
 | axis-angle | المحور والزاوية | 01b |
-| Rodrigues vector | متجه رودريغز | 01b |
+| rotation vector (OpenCV's name for the axis-angle vector) | متجه الدوران | 01, 01b |
+| Rodrigues vector (axis times tan(θ/2), not the rotation vector) | متجه رودريغز | 01b |
+| gimbal lock | قفل المحاور | 01b |
+| adjoint (of a pose) | مصفوفة المرافق | 01b |
+| Karcher mean (iterative mean on SO(3)) | متوسط كارشر | 01b |
+| pan (camera rotation about the vertical) | دوران أفقي | 01b |
 | quaternion | الرباعي (plural الرباعيات) | 00b |
 | Euler angles | زوايا أويلر | 01b |
 | Lie group | زمرة لي | 01b |
@@ -123,13 +128,24 @@ Compiled from the translator reports for posts 00a, 00b, 01 and 01b. It has not 
 | log map | التطبيق اللوغاريتمي | 01b |
 | tangent space | الفضاء المماسي | 01b |
 | left perturbation | اضطراب أيسر | 01b |
-| right perturbation | اضطراب أيمن (derive from the left one, check the post) | 01b |
+| right perturbation | اضطراب أيمن; 01e says التحديث الأيمن for the right update | 01b |
 | identity | المصفوفة المحايدة | 01b |
 | determinant | المحدِّد | 01b |
 | reflection | الانعكاس | 01b |
 | Taylor series | متسلسلة تايلور | 01b |
 | Jacobian | المصفوفة اليعقوبية | 01b (from numerical-optimization) |
 | residual | باقٍ / البواقي | 01b (from numerical-optimization) |
+| left / right derivative (of a function of a pose) | المشتقة اليسرى / المشتقة اليمنى | 01e |
+| left / right update | التحديث الأيسر / التحديث الأيمن (01d's "اضطراب أيسر" names the same left step) | 01e |
+| left / right Jacobian of SO(3) (J_l, J_r) | المصفوفتان اليعقوبيتان اليسرى واليمنى للزمرة SO(3) | 01e |
+| analytic Jacobian | المصفوفة اليعقوبية التحليلية | 01e |
+| cross product | الضرب الاتجاهي | 01e |
+| first order (approximation) | الرتبة الأولى | 01e |
+| central / forward differences | الفروق المركزية / الفروق الأمامية (short for الفروق المنتهية المركزية / الأمامية) | 01e |
+| truncation error | خطأ الاقتطاع | 01e |
+| rounding error | أخطاء التقريب (as in num-opt 02) | 01e |
+| (IMU) preintegration | التكامل المسبق | 01e |
+| deliberate bug | الخلل المتعمَّد | 01e |
 
 ## Evaluation and datasets (post 00b)
 

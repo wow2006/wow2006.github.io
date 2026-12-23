@@ -1,7 +1,7 @@
 ---
 title: "Post 06b: Tracking, Motion-Only Bundle Adjustment and Outliers"
 date: 2026-12-16T14:00:00+03:00
-weight: 13
+weight: 16
 draft: false
 toc: false
 images:
@@ -24,7 +24,7 @@ This post does the third step: **refine** the pose, so that every point lands ex
 ## What We Will Learn
 
 * What the **reprojection error** is: three numbers for a stereo keypoint, two for a monocular one.
-* How **Gauss-Newton** finds the pose that makes it small, with the 6-number pose update of [post 01b](../post01b-rotations-so3-and-se3/).
+* How **Gauss-Newton** finds the pose that makes it small, with the 6-number pose update of [post 01d](../post01d-poses-se3-and-small-updates/).
 * How the **Huber kernel** and **four rounds of chi-square tests** keep wrong matches from pulling the pose.
 * Real numbers against ground truth: a median error of 4.2 mm per 35 mm step, what the robust optimizer and the motion model buy, and why frame-to-frame tracking drifts.
 
@@ -80,7 +80,7 @@ Think of walking down into a valley in fog. You feel the slope under your feet, 
 
 ### The nudge
 
-We update the pose by a small step \(\delta = (\rho, \phi) \in \mathbb{R}^6\), translation and rotation (post 01b):
+We update the pose by a small step \(\delta = (\rho, \phi) \in \mathbb{R}^6\), translation and rotation (post 01d):
 
 \[
 T_{cw} \leftarrow \exp(\delta^\wedge)\, T_{cw}.
@@ -103,6 +103,8 @@ f_x/Z & 0 & -f_x X/Z^2 + bf/Z^2
 \]
 
 {{< sidenote >}}\(h\) is the projection \((u, v, u_R)\) of section 2. Each row of \(\partial h / \partial P_c\) is the derivative of one of them: from \(u = f_x X / Z + c_x\) we get \(\partial u / \partial X = f_x / Z\) and \(\partial u / \partial Z = -f_x X / Z^2\). The row of \(u_R = u - bf / Z\) is the row of \(u\) plus \(bf / Z^2\) in the \(Z\) column. The minus in front of \(J\) is there because \(r\) is measurement *minus* prediction. And \(\phi \times P_c = -[P_c]_\times\,\phi\), which gives the right half of \([\,I \mid -[P_c]_\times\,]\).{{< /sidenote >}}
+
+[Post 01e](../post01e-derivatives-on-so3-and-se3/) derives this Jacobian step by step and checks it with finite differences.
 
 ### The step
 

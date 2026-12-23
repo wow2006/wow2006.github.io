@@ -1,7 +1,7 @@
 ---
 title: "Post 04b: ORB Descriptors, Orientation, rBRIEF and Hamming"
 date: 2026-12-16T10:00:00+03:00
-weight: 9
+weight: 12
 draft: false
 toc: false
 images:
