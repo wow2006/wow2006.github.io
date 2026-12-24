@@ -155,16 +155,16 @@ What the numbers say, without overselling:
   explain: 'On our frame a single threshold of 20 leaves 86 % of the cells empty. The grid with the fallback to 7 reduces that to 47 %, with fewer corners than a global threshold of 7.'
 - q: 'A pixel lies on a straight edge. Why is it a poor keypoint?'
   options:
-    - 'Moving a window along the edge changes nothing, so the point can be pinned down across the edge but not along it.'
-    - 'Edges are too dark for FAST to see.'
-    - 'Its descriptor would read pixels outside the image.'
+    - 'Moving a window along the edge changes nothing, so it is pinned down across the edge but not along it.'
+    - 'All 16 pixels of its FAST circle are similar to it, as on a flat wall, so the test finds nothing.'
+    - 'Its descriptor would read pixels outside the image, so it must be kept 19 px from the border.'
   answer: 0
   explain: 'A flat area cannot be pinned down at all, an edge only across it, a corner in every direction. FAST agrees: on the box''s top edge, the circle splits into two runs of 8, one short of 9.'
 - q: 'Why does level 0 of the pyramid get 261 of the 1200 keypoints, and level 7 only 72?'
   options:
-    - 'Because FAST finds no corners on coarse levels.'
-    - 'Because coarse levels are noisier.'
-    - 'Because level \(k\) is \(1.2^k\) times smaller in each direction, so it gets \(1.2^k\) times fewer keypoints. The eight shares form a geometric series that adds up to 1200.'
+    - 'Because each level''s budget is the number of corners FAST finds on it, and coarse levels have fewer.'
+    - 'Because coarse levels are blurrier and noisier, so ORB-SLAM2 trusts their keypoints less.'
+    - 'Because level \(k\) is \(1.2^k\) times smaller in each direction, so it gets \(1.2^k\) times fewer: a geometric series that sums to 1200.'
   answer: 2
   explain: 'With \(r = 1/1.2\), level 0 gets \(s = N(1-r)/(1-r^8) \approx 260.6\), rounded to 261, and each next level about 83 % of the one above. The last level takes the rest, so the total stays exactly 1200.'
 {{< /quiz >}}

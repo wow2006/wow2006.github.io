@@ -106,16 +106,16 @@ For EuRoC, 0.020 px is far below detector noise. For a stronger lens it grows fa
   explain: 'Our 5-iteration result matched OpenCV''s default to \(10^{-13}\) px. With `(COUNT + EPS, 100, 1e-12)` as criteria, OpenCV agreed with our converged answer to \(10^{-12}\) px.'
 - q: 'The raw corner pixel \((0, 0)\) undistorts to \((-135.8, -92.1)\), outside the image. What does that tell us?'
   options:
-    - 'The iteration diverged at the corner.'
-    - 'The barrel lens squeezed that ray into the frame: a raw EuRoC image sees more than a pinhole camera with the same \(K\).'
-    - 'The principal point is 164 px off.'
+    - 'The fixed-point iteration diverged at the corner, so the point it returned is not a real answer.'
+    - 'The barrel lens squeezed that ray into the frame, so a raw EuRoC image sees more than a pinhole camera with the same \(K\).'
+    - 'The calibration must be wrong, because a point that the camera sees cannot lie outside the image.'
   answer: 1
   explain: 'The iteration converged (error below \(10^{-6}\) px after 10 iterations). The point really is 164 px away: the barrel lens pulled that ray inward, into the raw frame.'
 - q: 'At the EuRoC corner, the error shrinks by about 0.114 per iteration. What can happen with a stronger lens?'
   options:
     - 'The factor \(|2 k_1 r^2 + 4 k_2 r^4| / f\) can get close to 1, and then the iteration crawls or diverges.'
-    - 'Nothing changes: a fixed-point iteration always converges in 5 steps.'
-    - 'The convergence gets faster, because the residual is larger.'
+    - 'Nothing changes: the factor depends only on the iteration, not on the lens, so it stays near 0.114.'
+    - 'The iteration converges faster, because a stronger lens gives a larger residual to correct at each step.'
   answer: 0
   explain: 'The factor predicts 0.113 here, because \(k_2\) almost cancels \(k_1\). With a stronger lens, OpenCV''s default 5 iterations leave a larger error, so pass criteria when the corners matter.'
 {{< /quiz >}}

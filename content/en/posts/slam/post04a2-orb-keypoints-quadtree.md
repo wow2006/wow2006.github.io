@@ -126,16 +126,16 @@ The Python and C++ versions follow the same algorithm, but we have not yet compa
   explain: 'On our frame the median distance to the nearest other keypoint is 13.0 px with the quadtree and 4.2 px with the strongest 261.'
 - q: 'One more full round of quadtree splits would push the number of boxes above the level''s budget. What does ORB-SLAM2 do then?'
   options:
-    - 'It splits one box at a time, starting with the box that holds the most corners, and stops when the number of boxes reaches the budget.'
-    - 'It stops splitting and keeps the strongest corners overall.'
-    - 'It lowers the FAST threshold and starts again.'
+    - 'It splits one box at a time, the box with the most corners first, until the number of boxes reaches the budget.'
+    - 'It stops splitting at once, and keeps the strongest corners overall until the budget is filled.'
+    - 'It lowers the FAST threshold for that level, and starts the quadtree again from the first boxes.'
   answer: 0
   explain: 'Full rounds go on as long as one more cannot overshoot the budget (261 on level 0). Then single splits fill it exactly, and each box keeps its corner with the highest response.'
 - q: 'On our frame the extractor returns exactly 1200 keypoints. Is that always so?'
   options:
-    - 'Yes: the quadtree always splits until it reaches the budget.'
-    - 'Yes: FAST lowers its threshold until every level is full.'
-    - 'No. Here every level had more corners than its budget. In a poor frame a level may have fewer, and the total is then below 1200.'
+    - 'Yes: the quadtree keeps splitting boxes until their number reaches the budget of each level.'
+    - 'Yes: as in the cell grid, FAST lowers its threshold until every level has its full budget.'
+    - 'No. Here every level had more corners than its budget; in a poor frame a level may have fewer, and the total drops below 1200.'
   answer: 2
   explain: 'The quadtree can only thin corners out; it never adds new ones. On our frame even level 7 had 102 corners for a budget of 72.'
 {{< /quiz >}}

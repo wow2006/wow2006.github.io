@@ -113,18 +113,18 @@ What we learn:
   explain: 'In the raw pair, the right image sees everything about 12.67 px lower. After rectification, the median is 0.12 px, the level of keypoint noise.'
 - q: 'Why does the fundamental-matrix RANSAC not favor the rectified images?'
   options:
-    - 'Because it uses a fixed seed.'
+    - 'Because it uses a fixed seed, so every run keeps the same inliers.'
     - 'Because its model only says that the match is on *some* epipolar line, not on the same row.'
-    - 'Because it runs only on the raw images.'
+    - 'Because it keeps only matches within 1 px of the same row, raw or rectified.'
   answer: 1
   explain: 'Any epipolar geometry fits \(F\), slanted lines included. So the filter keeps good matches in the raw and in the rectified pair alike, and the row difference is a fair test.'
 - q: 'The raw left image has 332 SIFT keypoints, the rectified one 246. Why does rectification cost features?'
   options:
-    - 'SIFT cannot find corners in rectified images.'
-    - 'The ratio test is stricter on rectified images.'
+    - 'SIFT finds fewer features in rectified images, because their epipolar lines are horizontal.'
+    - 'The ratio test is stricter on rectified images, so more keypoints are dropped.'
     - '`alpha = 0` crops the border, and the bilinear remap smooths the image a little.'
   answer: 2
-  explain: '`alpha = 0` zooms in until no black border is left, so the border of the raw image is lost, and the remap blurs fine detail slightly. That is the price of the 1D search.'
+  explain: 'The `alpha = 0` crop loses the border of the raw image, and the bilinear remap smooths what is left a little: that is the price of the 1D search. The ratio test comes later, and drops matches, not keypoints.'
 {{< /quiz >}}
 
 **Previous:** [Post 03a3: cv2.stereoRectify on EuRoC, Checked Against EuRoC.yaml](../post03a3-stereorectify-on-euroc/)

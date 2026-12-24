@@ -122,8 +122,8 @@ Because \(b\) is measured in metres, the map is in metres from the very first fr
 - q: 'In the SLAM graph of section 2, what are the nodes and what are the edges?'
   options:
     - 'The nodes are the unknowns (poses and landmarks); the edges are the measurements (odometry and observations).'
-    - 'The nodes are the images; the edges are the pixels that two images share.'
-    - 'The nodes are the landmarks only; the edges are the camera motions between them.'
+    - 'The nodes are the camera images; the edges join two images that share some pixels.'
+    - 'The nodes are the landmarks only; the edges are the camera motions measured between them.'
   answer: 0
   explain: 'The tiny example has 4 poses and 5 landmarks (22 unknowns), joined by 3 odometry and 10 observation measurements. SLAM looks for the poses and landmarks that agree best with all the edges: least squares over the graph.'
 {{< /quiz >}}

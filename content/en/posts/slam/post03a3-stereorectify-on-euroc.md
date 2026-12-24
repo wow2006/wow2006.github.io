@@ -127,18 +127,18 @@ Does it matter? Not for correctness: both are rotated cameras with a slightly di
   explain: 'The maps were built with \(P_1\) and \(P_2\) as the new camera matrices, so the rectified images follow them. With the raw \(f_x\), every EuRoC depth comes out 5.14 % too large.'
 - q: 'What goes wrong without `CALIB_ZERO_DISPARITY`?'
   options:
-    - 'The rectified principal points differ (354.96 and 373.93 px), so a point at infinity has a disparity of about \(-19\) px instead of 0.'
-    - '`stereoRectify` no longer returns \(R_1\) and \(R_2\).'
-    - 'The baseline in \(P_2\) changes sign.'
+    - 'The two rectified principal points \(c_x\) differ, so a point at infinity gets a disparity of about \(-19\) px instead of 0.'
+    - '`stereoRectify` no longer returns \(R_1\) and \(R_2\), so the rectification maps cannot be built.'
+    - 'The baseline term in \(P_2\) changes sign, so \(bf\) comes out negative and every depth flips.'
   answer: 0
-  explain: 'With the flag, \(P_1\) and \(P_2\) share one \(K_{\text{new}}\). Without it, a point at infinity has a disparity of \(c_{x,L} - c_{x,R}\) instead of 0.'
+  explain: 'The rectified principal points differ (354.96 and 373.93 px). With the flag, \(P_1\) and \(P_2\) share one \(K_{\text{new}}\); without it, a point at infinity has a disparity of \(c_{x,L} - c_{x,R}\) instead of 0.'
 - q: 'How does the script check that the two rectified cameras are really parallel?'
   options:
-    - 'It checks that \(R_1 = R_2\).'
-    - 'It looks at the rectified images by eye.'
-    - 'It checks that \(R_2 R R_1^\top = I\) (to \(2.3 \times 10^{-13}\)), and that \(R_2 t\) has only an \(x\) part, \((-0.110078, 0, 0)\) m.'
+    - 'It checks that \(R_1 = R_2\), so that both cameras were turned by the same rotation.'
+    - 'It compares the two rectified images by eye, along a few horizontal lines.'
+    - 'It checks that \(R_2 R R_1^\top = I\) (to \(2.3 \times 10^{-13}\)) and that \(R_2 t\) has only an \(x\) part.'
   answer: 2
-  explain: 'After the turns, the relative rotation is the identity and the baseline lies on the new \(x\) axis. \(R_1\) and \(R_2\) themselves differ: they turn cam0 by 0.6198 degrees and cam1 by 0.6354 degrees.'
+  explain: 'After the turns, the relative rotation is the identity and the baseline lies on the new \(x\) axis: \(R_2 t = (-0.110078, 0, 0)\) m. \(R_1\) and \(R_2\) themselves differ: they turn cam0 by 0.6198 degrees and cam1 by 0.6354 degrees.'
 {{< /quiz >}}
 
 **Previous:** [Post 03a2: EuRoC's Stereo Calibration and the Relative Pose](../post03a2-euroc-stereo-calibration/)

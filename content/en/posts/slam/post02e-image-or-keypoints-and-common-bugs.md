@@ -80,9 +80,9 @@ Distortion code is short, so its bugs hide well: the image looks "almost right",
 {{< quiz >}}
 - q: 'Why does ORB-SLAM2 undistort whole images for stereo EuRoC, and not only the keypoints?'
   options:
-    - 'Because undistorting keypoints is slower than remapping every pixel.'
+    - 'Because undistorting only the keypoints is slower than remapping all 360,960 pixels of each image.'
     - 'Because the same maps also rectify the pair, so that a match lies on the same row of both images.'
-    - 'Because EuRoC images have no distortion.'
+    - 'Because EuRoC images have no distortion, which is why the stereo settings file sets the coefficients to zero.'
   answer: 1
   explain: 'The maps remove distortion and rectify in one lookup, and the stereo search becomes a search along one row. Mono and RGB-D need no rectification, so there ORB-SLAM2 undistorts only the keypoints.'
 - q: 'A Kalibr file has four coefficients and `distortion_model: equidistant`. What happens if we feed them to the radtan formulas?'
@@ -94,9 +94,9 @@ Distortion code is short, so its bugs hide well: the image looks "almost right",
   explain: 'The equidistant (fisheye) model applies its polynomial to the angle of the ray, not to \(r\). The files look alike, so always read `distortion_model`.'
 - q: 'We halve the image resolution but keep the old maps. What happens, and what is the fix?'
   options:
-    - '`cv::remap` stops with an error, so we notice at once.'
-    - 'We must halve the distortion coefficients too.'
-    - 'The maps read from the wrong places with no error. Scale \(f_x, f_y, c_x, c_y\) and rebuild the maps; the distortion coefficients stay the same.'
+    - '`cv::remap` stops with a size error, so we notice at once and rebuild the maps.'
+    - 'The maps still fit, but the distortion coefficients must be halved, since the image is half as large.'
+    - 'The maps read from the wrong places with no error. Scale \(f_x, f_y, c_x, c_y\) and rebuild the maps; the coefficients stay.'
   answer: 2
   explain: 'Maps are built for one \(K\) and one size. The coefficients live in normalized coordinates, so they do not change. That is why our rectifier checks the size on every frame.'
 {{< /quiz >}}

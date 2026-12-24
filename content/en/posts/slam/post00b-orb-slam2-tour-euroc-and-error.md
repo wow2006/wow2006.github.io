@@ -191,9 +191,9 @@ Only \(E\,T_{BS}^{-1}\) gives a constant offset, down to \(10^{-12}\). The other
   explain: 'T_WB = T_WC T_BS^-1, and the inverse of a rigid transform moves the translation by a rotation. Dropping it shifts the path by up to about 14 cm in the wrong direction.'
 - q: 'How does `ate_demo.py` show, with no SLAM run, that \(T_{WB} = T_{WC}\,T_{BS}^{-1}\) is the right formula?'
   options:
-    - 'It reads the right formula from `body.yaml`.'
-    - 'It picks the formula that gives the smallest ATE on a real ORB-SLAM2 run.'
-    - 'A perfect estimate, converted correctly, must differ from the ground truth by one fixed transform. Only \(E\,T_{BS}^{-1}\) keeps that offset constant, to 1.538e-12.'
+    - 'It converts a real ORB-SLAM2 run with each of the four formulas, and keeps the one with the smallest ATE.'
+    - 'It measures how far cam0 is from the body origin (6.89 cm), and keeps the formula that shifts the path by exactly that.'
+    - 'On a perfect estimate, the right formula leaves one fixed offset to the ground truth in every frame. Only \(E\,T_{BS}^{-1}\) does, to 1.538e-12.'
   answer: 2
   explain: 'The script tests four ways to compose the transforms on a perfect estimate, and measures how much the offset changes from frame to frame. The other three formulas drift by metres (5.257 to 8.762).'
 {{< /quiz >}}

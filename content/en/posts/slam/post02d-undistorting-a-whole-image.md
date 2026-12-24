@@ -97,15 +97,15 @@ For SLAM, black borders are a trap: the detector sees a strong edge between imag
   explain: 'Backward mapping asks "where did this output pixel come from?" and needs only \(K\), the forward model and a bilinear lookup. Mapping raw pixels forward needs the iterative inverse and leaves holes.'
 - q: 'Why are the undistortion maps built once, at startup, and not for every frame?'
   options:
-    - 'They depend only on \(K\), the distortion coefficients, the output camera matrix and the image size, and none of these changes between frames. Each frame then costs one bilinear lookup per pixel.'
-    - 'Because `cv::remap` can only be called once per camera.'
-    - 'Because rebuilding them would give slightly different maps on every frame.'
+    - 'Their inputs (\(K\), the distortion coefficients, the output camera matrix and the image size) never change between frames.'
+    - 'The maps depend on the image content, and the first frame of a sequence is the sharpest one to build them from.'
+    - 'Building them needs the iterative inverse model, which is too slow to run at 20 frames per second.'
   answer: 0
-  explain: 'Building the maps costs 360,960 lens-model evaluations. Paid once at startup, it leaves each frame, at 20 frames per second and two cameras, with only the lookup.'
+  explain: 'Building the maps costs 360,960 lens-model evaluations. Paid once at startup, it leaves each frame, at 20 frames per second and two cameras, with only the lookup: one bilinear read per pixel. Building them needs only the forward model, no iteration.'
 - q: '`alpha = 1` keeps every raw pixel, but 14.6 % of the output is black. Why is that a trap for SLAM?'
   options:
-    - 'Black pixels break the bilinear interpolation.'
-    - 'The black border makes the image larger, so the maps no longer fit it.'
+    - 'The black pixels make the output larger than 752 × 480, so the maps no longer fit it.'
+    - 'The black border hides 14.6 % of the raw pixels, so less of the view is left for features.'
     - 'The detector sees a strong edge between the image and the black border, and puts fake corners on it.'
   answer: 2
   explain: '`alpha = 0` crops to valid pixels only (0.0 % black), at the price of some view. Either way, later code must use the new camera matrix, not the old \(K\).'

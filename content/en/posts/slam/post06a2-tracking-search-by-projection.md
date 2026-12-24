@@ -110,9 +110,9 @@ The search by projection is `searchByProjection` in `features/projection_matchin
   explain: 'On our step the three fullest bins are around 0 degrees and hold 369 of the 387 matches; the 18 others are dropped.'
 - q: 'A candidate keypoint in the window also has a stereo match at \(u_R\). What extra check does search by projection make with it?'
   options:
-    - 'That its descriptor matches the descriptor of its right-image keypoint.'
+    - 'That its descriptor is within 100 bits of the descriptor of its own right-image keypoint.'
     - 'That its depth equals the depth of the point''s keypoint in the last frame.'
-    - 'That the predicted right-image position \(\hat u - bf / Z\) is close to \(u_R\), within the window radius.'
+    - 'That the predicted right-image position \(\hat u - bf / Z\) lies within the window radius of \(u_R\).'
   answer: 2
   explain: 'A point at depth \(Z\) appears \(bf / Z\) pixels further left in the right image. The stereo match of post 05b gives this second check for free; in the example, all 9 candidates on levels 1 to 3 pass it.'
 {{< /quiz >}}

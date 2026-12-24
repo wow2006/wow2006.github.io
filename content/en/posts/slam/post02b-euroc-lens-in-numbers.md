@@ -100,16 +100,16 @@ What the numbers say:
   explain: 'With \(k_1 < 0\), the factor \(1 + k_1 r^2 + k_2 r^4\) is below 1 away from the center, so points move inward. The skewed look is tangential distortion.'
 - q: 'Where are the rings of distortion of EuRoC `cam0` centered, and what follows from it?'
   options:
-    - 'On the image center, so we can measure \(r\) from pixel \((375.5, 239.5)\).'
-    - 'On the top-right corner, where the displacement is largest.'
-    - 'On the principal point, 8.3 px left of and 8.9 px below the image center. So \(r\) must be measured from the principal point, in normalized coordinates.'
+    - 'On the image center, pixel \((375.5, 239.5)\). So \(r\) can be measured in pixels from the middle of the image.'
+    - 'On pixel \((0, 0)\), the origin of the pixel grid. So \(r\) is the distance of a pixel from the top-left corner.'
+    - 'On the principal point, 8.3 px left of and 8.9 px below the image center. So \(r\) is measured from there, in normalized coordinates.'
   answer: 2
   explain: 'Near the principal point the displacement is 0.0000 px. The model works on normalized coordinates, which are measured from the principal point, not from the image center.'
 - q: 'How do we measure how far the EuRoC lens moves each pixel?'
   options:
-    - 'We apply the distortion formulas directly to the pixel coordinates \((u, v)\).'
+    - 'We apply the distortion formulas directly to each pixel''s coordinates \((u, v)\), and measure how far the result moves.'
     - 'For each pixel \(u\) of an ideal image, we compute \(u_d = K \cdot \text{distort}(K^{-1} u)\) and measure \(|u_d - u|\).'
-    - 'We undistort every raw pixel with an iterative solver and measure how far it moved.'
+    - 'We undistort every raw pixel with an iterative solver, and measure how far it moved from where it started.'
   answer: 1
   explain: 'Pixels go to normalized coordinates with \(K^{-1}\), through the forward model, and back to pixels with \(K\). The forward model needs no iteration, and the largest move is 95.57 px, at the top-right corner.'
 {{< /quiz >}}
