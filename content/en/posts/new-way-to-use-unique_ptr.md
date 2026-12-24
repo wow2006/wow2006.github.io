@@ -49,7 +49,7 @@ int main() {
 }
 ```
 
-### Using a Lambda to Execute a Function at Scope End
+### Using a Function Pointer to Execute a Function at Scope End {#using-a-lambda-to-execute-a-function-at-scope-end}
 
 `unique_ptr` can also invoke a function when it goes out of scope, which is particularly useful for non-memory resource management. Here’s an example:
 

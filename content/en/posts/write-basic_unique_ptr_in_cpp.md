@@ -40,8 +40,11 @@ The principle of managing heap memory based on object lifetime is a C++ techniqu
 Let’s now write a simple class to manage memory within a scope. We will call it `scope_ptr`.
 
 ```cpp
+#include <cassert>
 #include <cstdlib>
 #include <string>
+#include <type_traits>
+#include <utility>
 
 template<typename Type>
 class scope_ptr {
@@ -182,6 +185,7 @@ This version disables both copy and move constructors, as well as assignment ope
 #include <iostream>
 #include <string>
 #include <type_traits>
+#include <utility>
 
 template <typename Type>
 class unique_ptr final {
@@ -298,7 +302,7 @@ auto main(int argc, char *argv[]) -> int {
 }
 ```
 
-This initial implementation serves as a foundation, but enhancing it with custom deleters and move semantics will help achieve the full power of modern C++ smart pointers. However, it lacks several features that make modern smart pointers robust.
+This initial implementation serves as a foundation, and it already has move semantics: ownership moves from one `unique_ptr` to another, while copying stays disabled. However, it lacks several features that make modern smart pointers robust.
 Custom Deleter Support is missing here. A custom deleter is essential when working with non-standard memory resources, such as file handles or network connections.
 
 [1]: https://www.boost.org/doc/libs/1_65_0/libs/smart_ptr/doc/html/smart_ptr.html "boost smart_ptr"

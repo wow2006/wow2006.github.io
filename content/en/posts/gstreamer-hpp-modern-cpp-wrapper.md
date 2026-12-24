@@ -140,7 +140,10 @@ int main(int argc, char* argv[]) {
   }
 
   gst::element_set_state(*pipeline, GST_STATE_PLAYING);
-  g_main_loop_run(g_main_loop_new(nullptr, FALSE));
+
+  GMainLoop* loop = g_main_loop_new(nullptr, FALSE);
+  g_main_loop_run(loop);    // runs until something calls g_main_loop_quit(loop)
+  g_main_loop_unref(loop);  // the loop is plain GLib, not a gst::raii type
 
   // destructor calls gst_object_unref — nothing to clean up
   return EXIT_SUCCESS;
@@ -148,6 +151,8 @@ int main(int argc, char* argv[]) {
 ```
 
 `gst::raii::parse_launch` returns `nonstd::expected<gst::raii::Pipeline, gst::ErrorPtr>`. The `Pipeline` destructor calls `gst_object_unref`. Every exit path is now safe, including exceptions, because C++ guarantees destructors run.
+
+The example is kept minimal: nothing calls `g_main_loop_quit()`, so it plays until you stop the program. A real program quits the loop from a bus watch on EOS or an error (`gst::bus_add_watch`); only then do the lines after `g_main_loop_run` and the destructor run.
 
 ## The pipeline DSL
 
@@ -169,9 +174,9 @@ if (!result) {
 gst::element_set_state(*result, GST_STATE_PLAYING);
 ```
 
-`gst::build()` creates every element via `gst_element_factory_make`, sets properties, adds them all to a new pipeline, and links them left to right. If any step fails — unknown factory name, incompatible caps, bad property type — it returns an error string immediately. On success you get an owned `gst::raii::Pipeline` back.
+`gst::build()` creates every element via `gst_element_factory_make`, sets properties, adds them all to a new pipeline, and links them left to right. If a step fails — an unknown factory name, or two elements that cannot be linked (incompatible caps) — it returns an error string immediately. On success you get an owned `gst::raii::Pipeline` back.
 
-The `.prop()` call accepts a `gst::PropertyValue`, which is a `std::variant` of the types GStreamer properties actually use: `bool`, `int32_t`, `uint32_t`, `int64_t`, `uint64_t`, `double`, and `std::string`. A property set with the wrong type fails at compile time, not at runtime when GStreamer silently ignores the value.
+The `.prop()` call accepts a `gst::PropertyValue`, which is a `std::variant` of the types GStreamer properties actually use: `bool`, `int32_t`, `uint32_t`, `int64_t`, `uint64_t`, `double`, and `std::string`. What the compiler checks is the C++ type: `.prop()` is constrained by a concept, so a value that cannot become a `PropertyValue` (a struct, an `enum class`, a container) does not compile. Whether that type matches the property is not checked, at compile time or at run time: `gst::build()` passes the value to `g_object_set`, which reads it as the property's own type. So an `int` given to a string property compiles and `build()` still succeeds; the result is undefined behaviour. At run time, only an unknown property name gets a GLib warning.
 
 ## Tutorials
 

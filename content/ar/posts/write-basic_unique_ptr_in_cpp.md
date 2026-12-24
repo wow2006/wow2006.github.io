@@ -40,8 +40,11 @@ auto name = std::unique_ptr<std::string>(new std::string);
 لنكتب الآن صنفًا بسيطًا يدير الذاكرة داخل نطاق، وسنسمّيه `scope_ptr`.
 
 ```cpp
+#include <cassert>
 #include <cstdlib>
 #include <string>
+#include <type_traits>
+#include <utility>
 
 template<typename Type>
 class scope_ptr {
@@ -182,6 +185,7 @@ auto main(int argc, char* argv[]) -> int {
 #include <iostream>
 #include <string>
 #include <type_traits>
+#include <utility>
 
 template <typename Type>
 class unique_ptr final {
@@ -298,7 +302,7 @@ auto main(int argc, char *argv[]) -> int {
 }
 ```
 
-يمثّل هذا التنفيذ الأوّلي أساسًا، لكن تحسينه بدوال حذف مخصّصة ودلالات النقل {{< en >}}(move semantics){{< /en >}} سيساعد على بلوغ القوة الكاملة للمؤشرات الذكية في {{< en >}}C++{{< /en >}} الحديثة. ومع ذلك، تنقصه عدة ميزات تجعل المؤشرات الذكية الحديثة متينة.
+يمثّل هذا التنفيذ الأوّلي أساسًا، وفيه دلالات النقل {{< en >}}(move semantics){{< /en >}} بالفعل: تنتقل الملكية من `unique_ptr` إلى آخر، ويبقى النسخ معطّلًا. ومع ذلك، تنقصه عدة ميزات تجعل المؤشرات الذكية الحديثة متينة.
 فدعم دالة الحذف المخصّصة {{< en >}}(custom deleter){{< /en >}} غائب هنا. ودالة الحذف المخصّصة ضرورية عند التعامل مع موارد غير قياسية، مثل مقابض الملفات أو اتصالات الشبكة.
 
 [1]: https://www.boost.org/doc/libs/1_65_0/libs/smart_ptr/doc/html/smart_ptr.html "boost smart_ptr"

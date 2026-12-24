@@ -140,7 +140,10 @@ int main(int argc, char* argv[]) {
   }
 
   gst::element_set_state(*pipeline, GST_STATE_PLAYING);
-  g_main_loop_run(g_main_loop_new(nullptr, FALSE));
+
+  GMainLoop* loop = g_main_loop_new(nullptr, FALSE);
+  g_main_loop_run(loop);    // runs until something calls g_main_loop_quit(loop)
+  g_main_loop_unref(loop);  // the loop is plain GLib, not a gst::raii type
 
   // destructor calls gst_object_unref — nothing to clean up
   return EXIT_SUCCESS;
@@ -148,6 +151,8 @@ int main(int argc, char* argv[]) {
 ```
 
 تعيد `gst::raii::parse_launch` النوع `nonstd::expected<gst::raii::Pipeline, gst::ErrorPtr>`. ويستدعي مُهدِّم `Pipeline` الدالة `gst_object_unref`. فصار كل مسار خروج آمنًا، بما في ذلك الاستثناءات، لأن {{< en >}}C++{{< /en >}} تضمن تشغيل المُهدِّمات.
+
+المثال مختصر عمدًا: لا شيء يستدعي `g_main_loop_quit()`، فيبقى يعمل حتى توقف البرنامج. والبرنامج الحقيقي يُنهي الحلقة من مراقب للناقل {{< en >}}(bus watch){{< /en >}} عند {{< en >}}EOS{{< /en >}} أو عند خطأ (`gst::bus_add_watch`)؛ وعندها فقط تُنفَّذ الأسطر التي بعد `g_main_loop_run` ويعمل المُهدِّم.
 
 ## اللغة الصغيرة لخطوط المعالجة {#the-pipeline-dsl}
 
@@ -169,9 +174,9 @@ if (!result) {
 gst::element_set_state(*result, GST_STATE_PLAYING);
 ```
 
-تنشئ `gst::build()` كل عنصر عبر `gst_element_factory_make`، وتضبط الخصائص، وتضيف العناصر كلها إلى خط معالجة جديد، وتربطها من اليسار إلى اليمين. وإذا فشلت أي خطوة، كاسم مصنع غير معروف أو إمكانيات غير متوافقة أو نوع خاصية خاطئ، فإنها تعيد سلسلة خطأ فورًا. وعند النجاح تحصل على `gst::raii::Pipeline` مملوك.
+تنشئ `gst::build()` كل عنصر عبر `gst_element_factory_make`، وتضبط الخصائص، وتضيف العناصر كلها إلى خط معالجة جديد، وتربطها من اليسار إلى اليمين. وإذا فشلت خطوة، كاسم مصنع غير معروف أو عنصرين لا يمكن ربطهما (إمكانيات غير متوافقة)، فإنها تعيد سلسلة خطأ فورًا. وعند النجاح تحصل على `gst::raii::Pipeline` مملوك.
 
-يقبل الاستدعاء `.prop()` قيمة من النوع `gst::PropertyValue`، وهو `std::variant` من الأنواع التي تستخدمها خصائص {{< en >}}GStreamer{{< /en >}} فعلًا: `bool` و`int32_t` و`uint32_t` و`int64_t` و`uint64_t` و`double` و`std::string`. والخاصية التي تُضبط بنوع خاطئ تفشل وقت الترجمة، لا وقت التشغيل حين يتجاهل {{< en >}}GStreamer{{< /en >}} القيمة بصمت.
+يقبل الاستدعاء `.prop()` قيمة من النوع `gst::PropertyValue`، وهو `std::variant` من الأنواع التي تستخدمها خصائص {{< en >}}GStreamer{{< /en >}} فعلًا: `bool` و`int32_t` و`uint32_t` و`int64_t` و`uint64_t` و`double` و`std::string`. وما يفحصه المترجم هو نوع {{< en >}}C++{{< /en >}}: فـ`.prop()` مقيّدة بمفهوم {{< en >}}(concept){{< /en >}}، لذا لا تُترجَم قيمة لا يمكن أن تصير `PropertyValue` (بنية، أو `enum class`، أو حاوية). أما مطابقة هذا النوع لنوع الخاصية فلا تُفحص، لا وقت الترجمة ولا وقت التشغيل: تمرّر `gst::build()` القيمة إلى `g_object_set`، التي تقرؤها بنوع الخاصية نفسه. فقيمة `int` لخاصية نصية تُترجَم، وتنجح `build()` رغم ذلك، والنتيجة سلوك غير معرَّف. ووقت التشغيل لا يُنبَّه إلا على اسم خاصية غير موجود، بتحذير من {{< en >}}GLib{{< /en >}}.
 
 ## الدروس التعليمية {#tutorials}
 
