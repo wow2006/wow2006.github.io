@@ -101,7 +101,7 @@ For \(N = 1200\) this gives **261, 217, 181, 151, 126, 105, 87, 72**, which sum 
 
 ## 4. FAST Cell by Cell
 
-If we ran FAST once on the whole image with \(t = 20\), the textured regions would give many corners and the smooth regions none. Here is a real EuRoC frame (V1_02_medium, timestamp 1403715563912143104, rectified as in [post 03a](../post03a-stereo-rectification/)): one global call at \(t = 20\) finds only **112** corners.
+If we ran FAST once on the whole image with \(t = 20\), the textured regions would give many corners and the smooth regions none. Here is a real EuRoC frame (V1_02_medium, timestamp 1403715563912143104, rectified as in [post 03a4](../post03a4-rectifying-a-real-pair/)): one global call at \(t = 20\) finds only **112** corners.
 
 ORB-SLAM2 does it differently. It cuts the image into **cells of 30 × 30 pixels** and runs FAST in each cell with \(t = 20\). **If a cell finds nothing, FAST runs again in that cell with \(t = 7\)**. So a dark or smooth cell can still give a few weak corners. A cell that already has strong corners keeps only those.
 

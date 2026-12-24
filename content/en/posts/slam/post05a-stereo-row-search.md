@@ -171,7 +171,7 @@ The last step, the median test, is in [post 05b](../post05b-stereo-depth/). Our 
 * **Reading the SAD windows from the wrong level.** The refinement uses the left keypoint's pyramid level for *both* windows, and then scales back. Mixing level-0 coordinates and level coordinates gives matches that are 1.2 or 1.44 times off.
 * **A band that is too narrow on coarse levels.** A level-7 keypoint is located within a few level-0 pixels at best. With a band of one pixel, valid matches are lost.
 * **Skipping the descriptor limit.** Without it, the best of a bad lot wins, and the SAD refines a match that was never a match.
-* **Negative disparity.** If the images are swapped or not rectified, \(u_L - u_R\) is negative for correct matches, and all of them are dropped by the range test. The check from post 03a (\(u_L - u_R > 0\)) catches this.
+* **Negative disparity.** If the images are swapped or not rectified, \(u_L - u_R\) is negative for correct matches, and all of them are dropped by the range test. The check from post 03a4 (\(u_L - u_R > 0\)) catches this.
 
 ## Key Takeaways
 

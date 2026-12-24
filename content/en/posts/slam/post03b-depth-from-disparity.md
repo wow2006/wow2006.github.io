@@ -17,7 +17,7 @@ tags:
   - cpp
 ---
 
-In [post 03a](../post03a-stereo-rectification/) we rectified the pair. After that, the match of every left pixel lies on the same row of the right image, so the search becomes a walk along one row, and what remains to measure is the horizontal shift between the two matches. That shift, the disparity, is the only thing we need from the pair to get a depth. Here we turn it into depth in metres, check how fast the error grows with distance, and look at the close/far border that ORB-SLAM2 uses. Every number comes from running the Python scripts, or from the EuRoC.yaml file where we say so.
+In posts [03a](../post03a-stereo-rectification/) to [03a4](../post03a4-rectifying-a-real-pair/) we rectified the pair. After that, the match of every left pixel lies on the same row of the right image, so the search becomes a walk along one row, and what remains to measure is the horizontal shift between the two matches. That shift, the disparity, is the only thing we need from the pair to get a depth. Here we turn it into depth in metres, check how fast the error grows with distance, and look at the close/far border that ORB-SLAM2 uses. Every number comes from running the Python scripts, or from the EuRoC.yaml file where we say so.
 
 ## What We Will Learn
 
@@ -153,7 +153,7 @@ const auto maxDisparity = static_cast<float>(camera.bf / camera.baseline());
 
 So for the C++ code, `bf` is 47.9064 and \(f\) is 435.2047, both from `EuRoC.yaml`, and the border is still 3.853 m: it depends only on the baseline, which is the same in both versions.
 
-One honest limit of this post: the Python measurement in post 03a (section 5) checks **OpenCV's** rectification computed from the same calibration, in Python. The "EuRoC.yaml R and P" line uses the same inputs and the same OpenCV function as our C++ rectifier, but it is not the output of our C++ code. Checking that output directly is a job for the C++ tests.
+One honest limit of this post: the Python measurement in post 03a4 (section 1) checks **OpenCV's** rectification computed from the same calibration, in Python. The "EuRoC.yaml R and P" line uses the same inputs and the same OpenCV function as our C++ rectifier, but it is not the output of our C++ code. Checking that output directly is a job for the C++ tests.
 
 ## 3. Common Bugs
 
@@ -183,7 +183,7 @@ The same rule as in post 02 holds: the maps are built for one size. Scale the im
 
 **5. The sign of the disparity.** With `CALIB_ZERO_DISPARITY`, \(d = u_L - u_R\) is positive for every point in front of the cameras, and \(u_R = u_L - bf / Z\). So the search for a match in the right image goes to the **left** of \(u_L\), from \(u_L - d_{\max}\) to \(u_L\). Search to the right, or compute \(u_R - u_L\), and nothing matches, or worse, wrong things match. Without the flag, the two principal points differ (354.96 and 373.93 px in our run). The disparity is then off by a constant, about 19 px, so \(bf / d\) is wrong in a way that is not constant: the error is worst for far points, where \(d\) is small.
 
-The bug lines in this section come from the `rectify_calib.py` run in post 03a (section 4).
+The bug lines in this section come from the `rectify_calib.py` run in post 03a3 (section 1).
 
 ## Key Takeaways
 
@@ -208,6 +208,6 @@ The bug lines in this section come from the `rectify_calib.py` run in post 03a (
   explain: '`Tracking.cc` computes `mThDepth = mbf*ThDepth/fx`, and `EuRoC.yaml` sets `ThDepth: 35`. The paper text says 40. In pixels, the border is \(f / 35 = 12.46\) px of disparity.'
 {{< /quiz >}}
 
-**Previous:** [Post 03a: Stereo Rectification, Making Matches Lie on One Row](../post03a-stereo-rectification/)
+**Previous:** [Post 03a4: Rectifying a Real EuRoC Pair, Measured](../post03a4-rectifying-a-real-pair/)
 
 **Next:** [Post 04a: ORB Keypoints](../post04a-orb-keypoints/)
