@@ -20,7 +20,7 @@ Compiled from the translator reports for posts 00a, 00b, 01 and 01b (01e terms a
 
 | Arabic | English meanings | Where | Current handling | Recommendation |
 |---|---|---|---|---|
-| المعايرة | gauge (00a sidenote, from the existing "تثبيت المعايرة (gauge fixing)" in the numerical-optimization series) and calibration (00a quiz, 00b "المعايرة الخارجية") | 00a, 00b | English added in parentheses at both sites | Keep "المعايرة" for calibration only. Pick a different word for gauge site-wide (for example "المعيار" or "حرية المرجع"), then update the numerical-optimization posts and 00a in one pass. Until then, always write the English next to either use. |
+| المعايرة | gauge (00a sidenote, from the existing "تثبيت المعايرة (gauge fixing)" in the numerical-optimization series) and calibration (00a quiz, 00b "المعايرة الخارجية") | 00a, 00b | **Resolved 2026-12-24.** "المعايرة" is calibration only. Gauge is "حرية المرجع" (gauge freedom, the free choice of reference frame) and "تثبيت المرجع" (gauge fixing). Changed in one pass: SLAM 00a, 08d (was "حرية المعايرة"), 10e and 10f (were "المقياس الإحداثي", the same concept: one anchored keyframe removes the free directions), and numerical-optimization 00b, 05a, 05b (title, list, heading 6, text, quiz), 05c. | Follow it in new posts. 10e's "مع تثبيت إطار الحلقة مرجعًا" = "with the loop keyframe fixed as the gauge". |
 | الرباعي | quaternion | 00b, 01b | Used consistently | OK. Plural "الرباعيات". |
 | إعادة الإسقاط | reprojection (error) | 01 | Used for "خطأ إعادة الإسقاط" only | Do not use it for "projecting a matrix back onto SO(3)". That one is "إسقاط المصفوفة مجددًا على SO(3)". |
 | زاوية / ركن | corner (FAST feature), geometric corner, turn in a path, and angle | 00a, 00b, 01, 02, 03a, 04a, 04b | **Resolved.** Rule: "ركن / أركان" (masculine) only for a *feature corner*, a point a detector such as FAST finds (or a corner seen as a visual landmark). "زاوية / زوايا" (feminine) for the geometric corner of an image, box, pixel grid or room, for a turn in a path, and for angle. Changed: 00a:116 "وأربعة أركان" → "وأربع زوايا" (turn in the path); 00b:27 "جِد الزوايا" → "جِد الأركان"; 02:211 "نشاهد زاوية ... ستراها" → "نشاهد ركنًا ... ستراه" (an observed feature point); 02:330 "زوايا زائفة" → "أركانًا زائفة"; 03a:91 "زوايا زائفة" → "أركانًا زائفة". 00a:48, 62, 147, 207 keep "ركن" (landmarks/features). All other "زاوية" in 01 and 02 are image, pixel or box corners or angles and stay. 04a/04b use "ركن / أركان" for FAST corners and "زاوية" for orientation. | Follow the rule in new posts. Watch agreement: "أركانًا زائفة" (أفعال takes tanween), "زوايا" is diptote. |
@@ -47,7 +47,8 @@ Compiled from the translator reports for posts 00a, 00b, 01 and 01b (01e terms a
 | place recognition | التعرّف على الأماكن | 00a |
 | relocalization | إعادة التموضع | 00a |
 | prior | المعلومة المسبقة | 00a |
-| gauge | المعايرة (see Open conflicts) | 00a |
+| gauge (freedom) / gauge fixing | حرية المرجع / تثبيت المرجع (not "المعايرة", which is calibration; see Open conflicts) | 00a |
+| cache (the stored ORB features of post 07, reused by posts 08 to 10) | الذاكرة المؤقتة, `{{< en >}}(cache){{< /en >}}` at first use in each post; not مخزن / مخبأ / ذاكرة ("ذاكرة" alone stays memory) | 08a |
 | scale ambiguity | غموض المقياس | 00a |
 | front-end / back-end | الواجهة الأمامية / الواجهة الخلفية | 00a |
 | tracking | التتبّع | 00a |
@@ -333,7 +334,7 @@ Terms from the Arabic numerical-optimization posts 02 to 05 that the SLAM posts 
 | overshoot | تجاوز الهدف | num-opt 05 |
 | pose graph | مخطط وضعيات | num-opt 05 (SLAM 00a has "تحسين مخطط الوضعيات") |
 | edge (graph) | حافة (also "edge" of an image in 04a; context tells them apart) | num-opt 05 |
-| gauge freedom / gauge fixing | حرية المعايرة / تثبيت المعايرة (see Open conflicts) | num-opt 05; 00b |
+| gauge freedom / gauge fixing | حرية المرجع / تثبيت المرجع (was حرية المعايرة / تثبيت المعايرة until 2026-12-24; see Open conflicts) | num-opt 05; 00b |
 | local minimum | قيمة صغرى محلية | num-opt 05 |
 | sparse | متناثرة | num-opt 01a; with `en` in 05 |
 | fill-reducing ordering | ترتيب يقلّل الامتلاء | num-opt 05 |
@@ -401,7 +402,8 @@ Added 2026-12-24 with posts 08a to 08f. "keyframe", "covisibility graph", "map p
 | scale consistency | اتساق المقياس | 08c |
 | DLT (direct linear transform) | التحويل الخطي المباشر `{{< en >}}(DLT, direct linear transform){{< /en >}}` at first use, DLT in `en` after | 08c |
 | Schur complement | مكمّل شور | 08e |
-| gauge (in BA) | حرية المعايرة `{{< en >}}(gauge){{< /en >}}` (see Open conflicts: المعايرة) | 08d |
+| gauge (in BA) | حرية المرجع `{{< en >}}(gauge){{< /en >}}` (see Open conflicts: المعايرة) | 08d |
+| mapper (the local mapping code, ours or ORB-SLAM2's) | راسم الخرائط (masculine, construct form: "راسمَ الخرائط", "لراسم الخرائط"; "our mapper" = "راسم الخرائط عندنا"; "the mapper of post 08" = "راسم الخرائط من المقال 08"); `{{< en >}}(mapper){{< /en >}}` at first use. Replaced "المرسم" (24 uses in 08a, 08c, 08e, 08f, 09a, 10d, 10f) on 2026-12-24 | 08a |
 | ablation (stages switched on and off) | تجارب الإيقاف / `{{< en >}}(ablation){{< /en >}}` at first use | 08a, 08f |
 | redundant (keyframe) | زائد | 08f |
 | start frame | إطار بداية | 08f |
@@ -463,7 +465,15 @@ Added 2026-12-24 with posts 10a to 10g. "loop closing" (إغلاق الحلقا�
 | localization-only mode | وضع التموضع فقط | 10g |
 | loop connections (new covisibility links made by the correction) | وصلات الحلقة | 10e |
 | attempt (a consistent candidate looked at by the Sim3 stage) | محاولة | 10d |
-| gauge (as used for the pose graph) | المقياس الإحداثي `{{< en >}}(gauge){{< /en >}}` at first use; deliberately NOT "المعايرة" (line 50), which clashes with calibration, see Open conflicts | 10e |
+| gauge (as used for the pose graph) | تثبيت المرجع `{{< en >}}(gauge){{< /en >}}` at first use, حرية المرجع for the freedom itself (was المقياس الإحداثي until 2026-12-24; same concept as 08d, see Open conflicts) | 10e |
 | online trajectory (the pose the tracker had at every frame) | المسار أثناء التشغيل | 10g |
 | initializer (monocular) | المُهيِّئ | 10g |
 | Horn's closed form | صيغة هورن المغلقة | 10b |
+
+## GStreamer series and the gstreamer-hpp post
+
+Added 2026-12-24. The GStreamer posts have no glossary of their own; keep their terms here.
+
+| English | Arabic | First used |
+|---|---|---|
+| codec | المِرماز (plural المَراميز), `{{< en >}}(codec){{< /en >}}` at first use. Only for the codec itself (H.264, VP9, AV1, "container vs codec"). Encoding the action stays "الترميز" ("سرعة الترميز", "ترميز الفيديو", "بترميز H.264"), the encoder stays "المرمِّز", the decoder "مفكّك الترميز". Replaced 15 uses of "الترميز / ترميزات" meaning codec in post02 and post04 on 2026-12-24; the gstreamer-hpp post had none | 02 |

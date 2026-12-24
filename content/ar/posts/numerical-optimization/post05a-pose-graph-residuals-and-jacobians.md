@@ -186,4 +186,4 @@ $$
 {{< /quiz >}}
 
 **السابق:** [المقال 04ب: ليفنبرغ-ماركوارت عمليًّا](../post04b-levenberg-marquardt-in-practice/)
-**التالي:** [المقال 05ب: التناثر وحرية المعايرة ومقارنة عادلة](../post05b-sparsity-gauge-and-a-fair-comparison/)
+**التالي:** [المقال 05ب: التناثر وحرية المرجع ومقارنة عادلة](../post05b-sparsity-gauge-and-a-fair-comparison/)
