@@ -15,6 +15,7 @@ Compiled from the translator reports for posts 00a, 00b, 01 and 01b (01e terms a
 7. Units: م، سم، مم، هرتز، ميلي ثانية، نانوثانية، ميلي راديان. Write "3 × 3" in Arabic prose.
 8. Posts with no Arabic version: link to the English page and add "(بالإنجليزية)".
 9. `layouts/shortcodes/en.html` has no trailing newline, so punctuation after `{{< /en >}}` renders glued. Do not put a space before punctuation in the source.
+10. Post labels in Arabic prose use Arabic part letters: 00أ، 01ب، 08و (not 01a). URLs and file names stay unchanged.
 
 ## Open conflicts (decide once, then update posts)
 
@@ -350,6 +351,63 @@ Terms from the Arabic numerical-optimization posts 02 to 05 that the SLAM posts 
 | Manhattan world | «عالم مانهاتن» | num-opt 05 |
 
 Note: "contour lines" is "خطوط الكفاف" (indefinite "خطوط كفاف", "contour map" خريطة كفاف) everywhere, SLAM and num-opt (unified 2026-12-22; "خطوط تساوٍ" is no longer used).
+
+## Numerical optimization foundations (num-opt posts 00a to 05c)
+
+Added 2026-12-24 after the full EN + AR review of the 14 num-opt posts; these are the terms the Arabic posts now use consistently. Already in the tables above and not repeated: condition number (عدد الشرط), identity (المصفوفة المحايدة; never "مصفوفة الوحدة"), double precision (الدقة المضاعفة), factor العامل vs coefficient معامل (row "factor" in Lens distortion), refine ينقّح vs optimize يحسّن (row "subpixel refinement"), gradient descent (النزول التدرّجي), wrong basins.
+
+Grammar:
+- Gauss-Newton / GN is feminine (it is a "طريقة"): "غاوس-نيوتن تتقارب", "غاوس-نيوتن الصرفة". Levenberg-Marquardt / LM likewise.
+- Gradient descent / GD is masculine (it is "النزول التدرّجي"): "النزول التدرّجي يتعرّج", "GD يحتاج".
+- Post labels in Arabic prose use Arabic part letters: 00أ، 00ب، 01ب، 05ج (not 01a). File names and URLs stay as they are.
+
+| English | Arabic | First used |
+|---|---|---|
+| least squares | المربعات الصغرى | num-opt 00a |
+| cost function | دالة التكلفة | num-opt 00a |
+| objective / loss (function) | دالة الهدف / دالة الخسارة | num-opt 00a |
+| measurement model | نموذج القياس | num-opt 00a |
+| beacon | منارة | num-opt 00a |
+| range (measured distance to a beacon) | مسافة | num-opt 00a |
+| bearing (direction to a beacon) | زاوية الاتجاه | num-opt 00a |
+| heading (θ of a robot pose) | التوجّه (not "الاتجاه", which would collide with bearing; same word as orientation in 04b) | num-opt 00a |
+| covariance / covariance matrix | التغاير / مصفوفة التغاير | num-opt 00b |
+| variance | التباين | num-opt 00b |
+| standard deviation | الانحراف المعياري | num-opt 00b |
+| information matrix | مصفوفة المعلومات | num-opt 00b |
+| ellipse (uncertainty ellipse) | القطع الناقص | num-opt 00b |
+| soft / hard constraint | قيد مرن / قيد صارم | num-opt 00b |
+| equality / inequality constraint | قيد مساواة / قيد متباينة | num-opt 00b |
+| optimizer | المُحسِّن | num-opt 00b |
+| solver | أداة الحل | num-opt 00b |
+| transpose | المنقول | num-opt 00b |
+| cross terms | حدود متقاطعة | num-opt 00b |
+| gradient | التدرّج | num-opt 00a |
+| fit (noun; to fit = يلائم) | ملاءمة | num-opt 00a |
+| slope / intercept | الميل / المقطع الصادي | num-opt 00c |
+| normal equations | المعادلات الناظمية | num-opt 00c |
+| Cholesky factorization | تحليل تشوليسكي | num-opt 01a |
+| conditioning / well-conditioned / badly conditioned | الاشتراط / جيدة الاشتراط / سيئة الاشتراط | num-opt 01a |
+| singular value(s) | القيمة المفردة / القيم المفردة | num-opt 01a |
+| symmetric / positive definite | متماثلة / موجبة التحديد | num-opt 01a |
+| lower- / upper-triangular | مثلثية سفلى / مثلثية عليا | num-opt 01a |
+| orthonormal | متعامدة ومعيارية | num-opt 01a |
+| linearization | التقريب الخطي | num-opt 01a |
+| unit vector | متجه الوحدة | num-opt 01b |
+| coordinate descent | النزول الإحداثي | num-opt 01b |
+| range-only localization | التموضع بالمسافات وحدها | num-opt 01b |
+| trilateration | التثليث بالمسافات (keep apart from triangulation = التثليث, SLAM 00a) | num-opt 01b |
+| exact vs accurate | مضبوط vs دقيق | num-opt 01b |
+| initial guess | التخمين الأولي | num-opt 01b |
+| valley / basin (of the cost) | الوادي for both | num-opt 01b |
+| orders of magnitude | رتب عشرية | num-opt 00b |
+| learning rate | معدّل التعلّم | num-opt 02a |
+| pure GN (no damping, no line search) | غاوس-نيوتن الصرفة | num-opt 03a |
+| drop a term (from a sum or a Hessian) | إسقاط حدّ (careful: "إسقاط" is also projection; make the context clear, e.g. "نُسقط الحدّ الثاني من المجموع") | num-opt 03a |
+| (random) seed | البذرة العشوائية | num-opt 05c |
+| (noise) sweep | مسح (الضجيج) (not "مطابقة المسح", which is scan matching) | num-opt 05a |
+| tolerance (stopping) | حدود السماح | num-opt 05c |
+| RMS / RMSE | جذر متوسط المربعات (RMS in `en`) | num-opt 05c |
 
 ## Bag of words (SLAM post 07a to 07d)
 

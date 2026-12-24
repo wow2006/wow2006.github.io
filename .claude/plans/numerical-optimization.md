@@ -1,7 +1,7 @@
 # Numerical Optimization "Least Squares from Scratch" Series — Plan (2026)
 
 Location: `content/en/posts/numerical-optimization/` (AR: `content/ar/posts/numerical-optimization/`) · code: `assets/code/optimization/<post>/` (Python scripts; note the folder is `optimization`, not `numerical-optimization`) · figures: `static/images/numerical-optimization/<post>/` · tools: `static/tools/line-fit-explorer/`, `static/tools/range-only-explorer/`
-Last updated: 2026-12-22
+Last updated: 2026-12-24
 
 Goal: least squares from the problem statement to a 2D pose-graph benchmark: the cost, weights and constraints, the linear case (normal equations), linearization, then three iterative methods (Gradient Descent, Gauss-Newton, Levenberg-Marquardt) compared on one pose graph. The SLAM series (`slam.md`) builds on it.
 
@@ -9,24 +9,26 @@ Goal: least squares from the problem statement to a 2D pose-graph benchmark: the
 
 All 14 posts (00a to 05c) are published (no `draft` key) in English and Arabic, each with a quiz. Posts 02 to 05 (EN + AR) were published on 2026-12-22; the same day, to meet the 15-minute reading-time rule (section 4), 00b, 02, 03, 04 and 05 were split into parts (00b/00c, 02a/02b, 03a/03b, 04a/04b, 05a/05b/05c). `hugo` (no drafts) and `hugo --buildDrafts` must both build clean.
 
+Min = Hugo `.ReadingTime`, measured 2026-12-24 with `hugo --buildDrafts` while the review edits were still landing, so approximate (±1).
+
 | # | File | Title | EN | AR | Weight | Min (EN/AR) | Code folder |
 |---|---|---|---|---|---|---|---|
 | 00a | `post00a-the-least-squares-problem.md` | The Least-Squares Problem, Words and Cost | published | published | 1 | 14/13 | `optimization/post00/` |
-| 00b | `post00b-weights-and-constraints.md` | Weights and Constraints | published | published | 2 | 7/6 | `optimization/post00/` |
+| 00b | `post00b-weights-and-constraints.md` | Weights and Constraints | published | published | 2 | 8/7 | `optimization/post00/` |
 | 00c | `post00c-a-first-fit-and-notation.md` | A First Fit and the Series Notation | published | published | 3 | 11/10 | `optimization/post00/` |
 | 01a | `post01a-linear-least-squares.md` | Linear Least Squares and the Normal Equations | published | published | 4 | 13/12 | `optimization/post01/` |
 | 01b | `post01b-nonlinear-least-squares.md` | Nonlinear Least Squares and Linearization | published | published | 5 | 11/10 | `optimization/post01/` |
-| 02a | `post02a-gradient-descent.md` | Gradient Descent and the Line Search | published | published | 6 | 9/9 | `optimization/post02/` |
-| 02b | `post02b-why-gradient-descent-zig-zags.md` | Why Gradient Descent Zig-Zags | published | published | 7 | 10/10 | `optimization/post02/` |
-| 03a | `post03a-gauss-newton-derived.md` | Gauss-Newton, Derived | published | published | 8 | 10/9 | `optimization/post03/` |
-| 03b | `post03b-gauss-newton-in-practice.md` | Gauss-Newton in Practice | published | published | 9 | 12/11 | `optimization/post03/` |
-| 04a | `post04a-levenberg-marquardt.md` | Levenberg-Marquardt, Damping and the Gain Ratio | published | published | 10 | 12/11 | `optimization/post04/` |
-| 04b | `post04b-levenberg-marquardt-in-practice.md` | Levenberg-Marquardt in Practice | published | published | 11 | 12/12 | `optimization/post04/` |
+| 02a | `post02a-gradient-descent.md` | Gradient Descent and the Line Search | published | published | 6 | 10/9 | `optimization/post02/` |
+| 02b | `post02b-why-gradient-descent-zig-zags.md` | Why Gradient Descent Zig-Zags | published | published | 7 | 11/10 | `optimization/post02/` |
+| 03a | `post03a-gauss-newton-derived.md` | Gauss-Newton, Derived | published | published | 8 | 11/10 | `optimization/post03/` |
+| 03b | `post03b-gauss-newton-in-practice.md` | Gauss-Newton in Practice | published | published | 9 | 13/12 | `optimization/post03/` |
+| 04a | `post04a-levenberg-marquardt.md` | Levenberg-Marquardt, Damping and the Gain Ratio | published | published | 10 | 13/12 | `optimization/post04/` |
+| 04b | `post04b-levenberg-marquardt-in-practice.md` | Levenberg-Marquardt in Practice | published | published | 11 | 13/12 | `optimization/post04/` |
 | 05a | `post05a-pose-graph-residuals-and-jacobians.md` | A 2D Pose Graph, Residuals and Jacobians | published | published | 12 | 13/12 | `optimization/post05/` |
-| 05b | `post05b-sparsity-gauge-and-a-fair-comparison.md` | Sparsity, Gauge Freedom and a Fair Comparison | published | published | 13 | 10/9 | `optimization/post05/` |
-| 05c | `post05c-pose-graph-benchmark-gd-gn-lm.md` | Pose-Graph Benchmark Results: GD vs GN vs LM | published | published | 14 | 11/10 | `optimization/post05/` |
+| 05b | `post05b-sparsity-gauge-and-a-fair-comparison.md` | Sparsity, Gauge Freedom and a Fair Comparison | published | published | 13 | 11/10 | `optimization/post05/` |
+| 05c | `post05c-pose-graph-benchmark-gd-gn-lm.md` | Pose-Graph Benchmark Results: GD vs GN vs LM | published | published | 14 | 12/11 | `optimization/post05/` |
 
-Split points (sections keep their numbers across parts, as in 00b and 01b): 00b = sections 4-5, 00c = 6-7; 02a = 1-4, 02b = 5-6; 03a = 1-5, 03b = 6-9; 04a = 1-7 (+ References), 04b = 8-10; 05a = 1-4, 05b = 5-7, 05c = 8-13. Before the split (Hugo `.ReadingTime`, EN/AR): 00b 16/15, 02 17/16, 03 20/19, 04 22/21, 05 40/38. The old 00b URL (`post00b-weights-constraints-and-a-first-fit/`, live since `2604cf9`) is an `aliases` redirect to the new 00b in EN and AR (the AR alias is written without `/ar`; Hugo adds the language prefix). 02 to 05 were never pushed, so their old slugs have no aliases.
+Split points (sections keep their numbers across parts, as in 00b and 01b; 01a = 1-4, 01b = 5-8 since 2026-12-24): 00b = sections 4-5, 00c = 6-7; 02a = 1-4, 02b = 5-6; 03a = 1-5, 03b = 6-9; 04a = 1-7 (+ References), 04b = 8-10; 05a = 1-4, 05b = 5-7, 05c = 8-13. Before the split (Hugo `.ReadingTime`, EN/AR): 00b 16/15, 02 17/16, 03 20/19, 04 22/21, 05 40/38. The old 00b URL (`post00b-weights-constraints-and-a-first-fit/`, live since `2604cf9`) is an `aliases` redirect to the new 00b in EN and AR (the AR alias is written without `/ar`; Hugo adds the language prefix). 02 to 05 were never pushed, so their old slugs have no aliases.
 
 Totals: 14 published (EN + AR). AR coverage 14/14.
 
@@ -46,8 +48,12 @@ Interactive tools: `line-fit-explorer` (embedded in 00c), `range-only-explorer` 
 - `fc29352` 2026-11-16 Publish post01 (01a and 01b, EN and AR)
 - `d641c01` 2026-12-21 Give Arabic headings with shortcodes stable ids
 - `cb7443d` 2026-12-22 Unlink unpublished numerical-optimization posts (see section 2)
-- (uncommitted) 2026-12-22 Arabic 02 to 05, quizzes for 02 to 05, post 05 code moved into regions, publish 02 to 05 (EN + AR), links of section 2 restored, 00b date moved to 09:30
-- (uncommitted) 2026-12-22 15-minute reading-time rule: split 00b into 00b/00c, 02, 03, 04 into a/b, 05 into 05a/05b/05c (EN + AR), weights 1 to 14, inbound links updated; post 05 "four figures" fixed to five
+- `aa21496` 2026-12-22 Split long numerical-optimization posts into parts (15-minute reading-time rule: 00b into 00b/00c, 02, 03, 04 into a/b, 05 into 05a/05b/05c, EN + AR, weights 1 to 14, inbound links updated; post 05 "four figures" fixed to five)
+- `2c9b69e` 2026-12-22 Publish numerical-optimization posts 02-05 in English and Arabic (Arabic 02 to 05, quizzes for 02 to 05, post 05 code moved into regions, links of section 2 restored, 00b date moved to 09:30)
+- `d2f08a9` 2026-12-22 Link SLAM posts to the numerical-optimization series
+- `0b5da6a` 2026-12-22 Fix GD iteration count and case B end point in num-opt post 03b
+- `fe3af37` 2026-12-22 Unify Arabic terms for contour lines and line search
+- (uncommitted) 2026-12-24 Full EN + AR review, see section 5
 
 `CLAUDE.md` says these posts were fact-checked against external source repos. No commit message names those repos, so they are not recorded here; don't change technical claims casually.
 
@@ -65,13 +71,13 @@ Commit `cb7443d` turned links to unpublished drafts into plain text marked "(com
   - AR `content/ar/posts/slam/post01b-rotations-so3-and-se3.md`: `انظر [مقالها 05](/posts/numerical-optimization/post05-pose-graph-benchmark-gd-gn-lm/) (بالإنجليزية).`
   - If an Arabic post 05 exists by then, link `/ar/posts/numerical-optimization/post05-pose-graph-benchmark-gd-gn-lm/` (or `../../numerical-optimization/...`) and drop "(بالإنجليزية)".
 - [x] **When any of 02 to 05 is published, re-check "(coming soon)" / "(قريبًا)".** `grep -rn -E "coming soon|\(قريبًا\)" content` (note that `تقريبًا`, "approximately", also matches a bare `قريبًا`). Today the mentions that point at this series are exactly the six above: EN+AR num-opt 01b:211, EN+AR SLAM 00a:191, EN+AR SLAM 01b:175. (SLAM 06b's "(coming soon)" points at SLAM posts 07/08/10, see `slam.md`.) Re-checked 2026-12-22: the only mentions left are the four in EN and AR SLAM 06b (lines 37, 240, 257, 285), all SLAM.
-- [ ] **Optional: plain-text forward references.** The published posts name later posts in plain text, never as links: EN 00a lines 18, 64; 00b (sections 4 and 5) and 00c (the notation table); 01a line 124; 01b lines 70, 144, 201 (same places in AR, as "المقال 0N"). After the split, "post 02" to "post 05" in plain text name the whole post (all its parts). SLAM 00a's gauge sidenote (line ~157) says "Post 05 of the optimization series". These are fine as text; link them only if wanted once the targets are live.
+- [x] **Optional: plain-text forward references.** (2026-12-24: being turned into links in the review pass, EN + AR; SLAM 00a's gauge sidenote now links num-opt 05b.) The published posts name later posts in plain text, never as links: EN 00a lines 18, 64; 00b (sections 4 and 5) and 00c (the notation table); 01a line 124; 01b lines 70, 144, 201 (same places in AR, as "المقال 0N"). After the split, "post 02" to "post 05" in plain text name the whole post (all its parts). SLAM 00a's gauge sidenote (line ~157) says "Post 05 of the optimization series". These are fine as text; link them only if wanted once the targets are live.
 - Drafts 02 to 05 already link each other with relative `../postNN-.../` links (Previous/Next and in-text). Those work once both ends are published; check them when publishing one at a time (e.g. 02's "Next" to 03 is dead until 03 is out).
 
 ## 3. Open items
 
 - [x] **Arabic versions of 02 to 05.** Done and published (2026-12-22). Wrap embedded English terms with `{{< en >}}`; give headings that contain a shortcode an explicit `{#id}` matching the English heading (see `d641c01`). Glossary conventions: `slam-ar-glossary.md`.
-- [x] **Quizzes.** Every post, 00a to 05c, EN and AR, ends with a `{{< quiz >}}` (4 to 6 questions). At the split, each question moved to the part that covers it, and new ones (testing claims in that part only) were added so every part has at least 4; AR keeps the same order and answer indices.
+- [x] **Quizzes.** Every post, 00a to 05c, EN and AR, ends with a `{{< quiz >}}` (4 to 7 questions). At the split, each question moved to the part that covers it, and new ones (testing claims in that part only) were added so every part has at least 4; AR keeps the same order and answer indices.
 - [x] **Pasted code in post 05.** Done: moved into regions `gauge` and `scipy_check` of `pose_graph.py`. Two fenced ```` ```python ```` excerpts (lines ~177 and ~258: the `jac` override and the `least_squares` reference call), against the `CLAUDE.md` rule. Move them into `assets/code/optimization/post05/pose_graph.py` regions, or decide they are short enough to stay.
 - [x] **Dates.** Unique, increasing in reading order, same in EN and AR: 00a 09:00, 00b 09:30 (was 09:00), 00c 09:45, 01a 10:00, 01b 10:30, 02a 11:00, 02b 11:30, 03a 12:00, 03b 12:30, 04a 13:00, 04b 13:30, 05a 14:00, 05b 14:30, 05c 15:00, all on 2026-11-10 (+03:00). Permalinks carry no date (no `[permalinks]` in `hugo.toml`), so changing 00b broke no URL.
 - [x] **Publishing checklist** (the one used for SLAM 04a to 06b), per post (done for 02 to 05 on 2026-12-22; prod and drafts builds clean, no internal 404s):
@@ -95,3 +101,20 @@ Commit `cb7443d` turned links to unpublished drafts into plain text marked "(com
 - Post 05's full program (`pose_graph.py`, 457 lines, about 12 minutes of `.ReadingTime` on its own) cannot be embedded in any part under 15 minutes, so 05c section 13 links it on GitHub instead of embedding it (the only content change of the split). Every region the posts show is still embedded.
 - Arabic posts link each other with relative `../postNN-.../` links (00a uses the absolute `/ar/posts/numerical-optimization/...`); links to English-only posts use `/posts/...` plus "(بالإنجليزية)".
 - Technical claims were fact-checked against external sources; keep them unless re-checked.
+
+## 5. Review 2026-12-24 (uncommitted)
+
+Full EN + AR review of all 14 posts (00a to 05c). Fixes:
+
+- **02b, line-fit GD demo:** stops on \(\lVert g \rVert_\infty < 10^{-5}\) (was \(10^{-8}\), where rounding stalls the runs first). Iterations: raw 1601 → 1331, centered 67 → 54, so "about 25 times" fewer (was 24). `gradient_descent.py` asserts that both runs stopped on the gradient rule.
+- **LM stop rule:** `levenberg_marquardt.py` gained a relative cost-decrease stop, `tol_f = 1e-12`, explained in 04a section 6. Case B: LM 28 (25 accepted) → 21 (18 accepted); case A unchanged, 13 (10 accepted).
+- **04b:** corrected the "cost goes up" explanation.
+- **05a:** Key Takeaways sign fixed: the residual is predicted − measured.
+- **05b:** J's stored vs true non-zeros (9990 / 6654).
+- **05c:** GD rotation 43° → 39°; per-run alternating costs; "Next" links the SLAM series.
+- **01b:** sections renumbered 5 to 8 (continuing 01a's 1 to 4); anchors changed, e.g. `#5-a-nonlinear-problem-range-only-localization`. No inbound anchored links existed; the comment in `static/tools/range-only-explorer/linearization.js` now says section 8.
+- **00a:** weighted-cost note and Key Takeaways.
+- **`robot_topview.py`:** opens files as utf-8.
+- **Quizzes:** giveaway pass (options that gave the answer away reworded).
+- **Arabic:** terminology and grammatical gender unified (GN feminine, GD masculine, heading = التوجّه, post labels 00أ/01ب); new terms added to `slam-ar-glossary.md` ("Numerical optimization foundations").
+- **Forward references:** plain-text "post 0N" mentions turned into links (section 2). SLAM 00a2's gauge sidenote now links 05b section 6 (EN + AR). The AR link uses 05b's auto id `#6-حرية-المرجع-تثبيت-الوضعية-الأولى`, so keep that heading text or give it an explicit `{#id}` and update SLAM AR 00a2.
