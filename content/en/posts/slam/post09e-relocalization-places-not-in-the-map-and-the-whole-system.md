@@ -92,7 +92,7 @@ What is the same, and what is not, between the original, our Python and our C++:
 |---|---|---|---|
 | Candidates | by first meeting order | by first meeting order | best score first |
 | BoW matches | ratio 0.75, at least 15 | the same | the same (`kMinBowMatches` = 15) |
-| PnP | EPnP, own RANSAC, 5 iterations a call | EPnP, own RANSAC | OpenCV `solvePnPRansac`, AP3P, 4 px |
+| PnP | EPnP, own RANSAC, `iterate(5, ...)` per call (the whole budget, as we read it, part c) | EPnP, own RANSAC | OpenCV `solvePnPRansac`, AP3P, 4 px |
 | Inlier gate after PnP | half of the matches, at least 10 | the same | 10 |
 | Optimization and the 10 / 30 / 50 rule | as in part d | the same | the same |
 | When it is tried | the frame after the state is `LOST` | on the query frame | the same frame, after the motion model and the last-pose search fail |

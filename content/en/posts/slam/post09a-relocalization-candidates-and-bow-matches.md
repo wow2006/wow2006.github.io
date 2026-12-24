@@ -101,7 +101,7 @@ The caller `ORBmatcher matcher(0.75, true)` passes the 0.75: the tracker's refer
 What the numbers say:
 
 * **The matching is the bottleneck.** Of the 127 attempts that fail, **106** fail here: *every* candidate has fewer than 15 matches (and 16 more fail in RANSAC, 5 in the final optimization; part d has the table). The winning candidates have a median of 44 matches. The candidate may be the right place, seen from another side or blurred, and the ratio test throws the matches away.
-* **A single wrong match on the figure does not matter.** Seven of 37 are wrong, and the geometry of part c takes them out. That is the reason for the 15: it is not a quality test, it is the least number of points for which a RANSAC makes sense.
+* **A single wrong match on the figure does not matter.** Seven of 37 are wrong, and the geometry of part c takes them out. That is how we read the 15 (the source gives no reason): it is not a quality test, it is the least number of points for which a RANSAC makes sense.
 
 ## 5. In Our C++ Code
 
