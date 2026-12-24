@@ -19,14 +19,13 @@ tags:
 
 In [post 06a](../post06a-tracking-motion-model-and-search/) we did the first two steps of tracking. We **guessed** the pose of the new frame with the constant-velocity model, and we **matched** the 3D points of the last frame to keypoints of the new frame, by searching a small window around where each point lands. On our step, from the frame of posts 04 and 05 to the next one, that gave 369 matches and a guess that is off by 3.0 mm and 0.35 degrees.
 
-This post does the third step: **refine** the pose, so that every point lands exactly on its matched keypoint. Then we run the whole tracker over 60 steps and compare it with the ground truth, and we see why ORB-SLAM2 needs more than the last frame: keyframes and a local map.
+This post does the third step: **refine** the pose, so that every point lands exactly on its matched keypoint. [Post 06c](../post06c-tracking-ground-truth-and-keyframes/) then runs the whole tracker over 60 steps, compares it with the ground truth, and shows why ORB-SLAM2 needs more than the last frame: keyframes and a local map.
 
 ## What We Will Learn
 
 * What the **reprojection error** is: three numbers for a stereo keypoint, two for a monocular one.
 * How **Gauss-Newton** finds the pose that makes it small, with the 6-number pose update of [post 01d](../post01d-poses-se3-and-small-updates/).
 * How the **Huber kernel** and **four rounds of chi-square tests** keep wrong matches from pulling the pose.
-* Real numbers against ground truth: a median error of 4.2 mm per 35 mm step, what the robust optimizer and the motion model buy, and why frame-to-frame tracking drifts.
 
 ---
 
@@ -140,78 +139,15 @@ Why not test the matches once, at the guess? Because the guess is not good enoug
 
 On this step no match changes side after round 1. On a step with a worse guess, a correct match can still be over its limit after round 1 and pass after round 2, once the pose has improved. That is why all matches are tested again after every round.
 
-And the pose itself? After the optimization, our step is 6.0 mm and 0.077 degrees from the ground truth (the guess was 3.0 mm and 0.35 degrees). At this scale, that is within the ground truth's own uncertainty of a few millimetres, so one step cannot tell the guess and the optimized pose apart. For that we need many steps (section 5).
+And the pose itself? After the optimization, our step is 6.0 mm and 0.077 degrees from the ground truth (the guess was 3.0 mm and 0.35 degrees). At this scale, that is within the ground truth's own uncertainty of a few millimetres, so one step cannot tell the guess and the optimized pose apart. For that we need many steps ([post 06c](../post06c-tracking-ground-truth-and-keyframes/)).
 
 {{< code file="slam/post06/track_common.py" region="optimize" title="Residual, Jacobian and the four rounds" >}}
 
 {{< code file="slam/post06/track_common.py" region="track" title="One tracking step" >}}
 
-## 5. Measuring It Against Ground Truth
+## 5. In Our C++ Code
 
-We track 60 steps of V1_02_medium (61 consecutive frames, starting at the frame of the previous posts). Each frame is rectified and goes through the extractor and the stereo matcher of posts 04 and 05, with a median of **738 keypoints with depth** per frame. The 3D points of frame \(k\) are the "map" for frame \(k+1\); we chain the steps.
-
-To judge a step, we compare it with the true relative motion between the two frames, from the ground truth. As in [post 00b](../post00b-orb-slam2-tour-euroc-and-error/), the camera pose needs `T_BS`; and our camera is the *rectified* one, which is the raw camera turned by `LEFT.R`, so the true step must be turned the same way:
-
-{{< code file="slam/post06/track_demo.py" region="gt" title="Ground-truth pose of the rectified camera" >}}
-
-We run three variants on the same 61 frames. The very first step has no velocity yet, so all three start it from the last pose with a window four times wider (28 px):
-
-{{< code file="slam/post06/track_demo.py" region="variants" title="Three variants" >}}
-
-```text
-61 frames, features and stereo depth: 130 s
-left keypoints with a depth per frame: median 738
-
-per-step error against ground truth (translation mm / rotation deg), true step length: median 35 mm
-  A  motion model + robust BA              translation median   4.2 mm, 95th pct    7.9 mm; rotation median 0.064 deg, 95th pct 0.136 deg
-  B  no motion model (28 px window)        translation median   4.1 mm, 95th pct    8.7 mm; rotation median 0.066 deg, 95th pct 0.142 deg
-  C  motion model, no outlier rejection    translation median   5.3 mm, 95th pct   10.4 mm; rotation median 0.082 deg, 95th pct 0.198 deg
-
-variant A: matches per frame median 466, inliers median 418 (90 % of the matches)
-A  motion model + robust BA              chained over 60 steps, ATE rmse 38.9 mm (path length 2292 mm)
-C  motion model, no outlier rejection    chained over 60 steps, ATE rmse 39.2 mm (path length 2292 mm)
-```
-
-<img src="/images/slam/post06/step_errors.png" alt="Two line plots over 60 tracking steps on a logarithmic axis. Left: translation error per step in millimetres, between about 1 and 13. Right: rotation error in degrees, between about 0.01 and 0.2. Three lines, for the variants A, B and C, are close together, with variant C slightly higher on average" class="center">
-
-*Per-step error against ground truth. The three variants are close.*
-
-What we read from it, honestly:
-
-* **A step is accurate to 4.2 mm at the median, for a 35 mm step** (0.064 degrees in rotation). Of the 466 matches per frame, 418 (90 %) are inliers.
-* **The outlier rejection helps, a little.** Without it, the median goes from 4.2 to 5.3 mm and the 95th percentile from 7.9 to 10.4 mm. The robust optimizer is a cheap insurance; on this easy stretch, the gain is not dramatic.
-* **The motion model does not improve the accuracy here.** B reaches the same 4.1 mm median: after the wide window finds the matches, the optimizer converges to the same pose. What the motion model buys is a **narrow window** (7 px against 28 px, which is 16 times fewer pixels to search), so fewer candidates to compare and fewer chances to pick a wrong one. At this speed, 35 mm per step, a 28 px window is still enough. A faster motion needs the model.
-* **Chained, the error grows.** Over 60 steps (2.29 m), the trajectory is off by 38.9 mm (RMSE after aligning with the ground truth), 1.7 % of the path, even though each step is accurate. Errors of the steps add up: this is the **drift** of [post 00a](../post00a-what-is-slam/). A single step with a few millimetres of error, repeated, becomes centimetres.
-
-{{< sidenote >}}This is a single 3-second stretch of one sequence, run in Python. The numbers show the size of the effects, not a benchmark. We did not separate how much of the 4 mm per step comes from the ground truth and its timing against the camera, so the true tracking error may be smaller.{{< /sidenote >}}
-
-## 6. Why Not Just Keep Chaining? Keyframes and the Local Map
-
-In our Python demo, the "map" is only the last frame: every point is used for one step and then thrown away. Points that are visible for 100 frames are re-created from stereo depth every time, with a new depth error each time. That is why the error adds up.
-
-ORB-SLAM2 keeps a **map**: 3D points that live for many frames, and **keyframes**, a subset of frames that anchor them. Tracking then has a second stage after the motion-model step:
-
-1. **Local map.** Collect the keyframes that see the points matched in the current frame (and their best covisible neighbours: keyframes that see many of the same points), and all their map points that could be visible from the current pose (in front of the camera, at a distance within the point's valid range).
-2. **Match them** by projection into the frame (a ratio test of 0.8), and run the pose optimization again with *all* matches. A point seen in many frames has a better position than a point computed from one frame, so the pose is more accurate and drifts more slowly.
-
-A frame becomes a **keyframe** when it adds enough information. For stereo, our rule (from ORB-SLAM2) is:
-
-\[
-\bigl(\text{inliers} < 0.75 \cdot \text{reference matches}\;\;\text{OR}\;\;
-(\text{tracked close} < 100 \;\text{AND}\; \text{untracked close} > 70)\bigr)
-\;\text{AND}\; \text{inliers} > 15.
-\]
-
-"Close" means a depth below 35 baselines, 3.853 m (post 03b). In words, the frame is a keyframe in two cases:
-
-* it sees much less of the reference keyframe than before: the camera has moved away from the part of the map it tracks;{{< sidenote >}}ORB-SLAM2 uses a ratio of 0.4 instead of 0.75 while the map has fewer than 2 keyframes. Our code always uses 0.75.{{< /sidenote >}} or
-* it tracks few close points, but many more could be added.
-
-And never when the pose is too weak (15 inliers or fewer) to anchor new points. At that moment, the new keyframe also creates new map points from the stereo depth of its untracked keypoints: all the close ones, and the nearest far ones until it has at least 100.{{< sidenote >}}Our code counts only the new points toward the 100. ORB-SLAM2 counts the tracked and the new points together, nearest first, and stops at the first far point once the count is past 100. So it adds fewer points when many are already tracked.{{< /sidenote >}}
-
-## 7. In Our C++ Code
-
-<!-- TODO(author): link to the repo once it is public (git remote origin: github.com/ahmedhussein89/orb_slam2_learning). The excerpts are from src/tracking/motion_model.hpp, src/optim/pose_optimizer.hpp, src/optim/pose_residual.hpp and src/tracking/tracker.hpp. -->
+<!-- TODO(author): link to the repo once it is public (git remote origin: github.com/ahmedhussein89/orb_slam2_learning). The excerpts are from src/optim/pose_optimizer.hpp and src/optim/pose_residual.hpp. -->
 
 The optimizer has the same defaults as ORB-SLAM2's `PoseOptimization`:
 
@@ -239,15 +175,10 @@ dPc.rightCols<3>() << 0.0, z, -y,  //
 lin.jacobian = -dh * dPc;
 ```
 
-The tracker is a state machine, `notInitialized -> ok <-> lost`. In the state `ok`, per frame, it does what we described: predict, search the points of the last frame, refine; if that fails, retry around the last pose with a window four times wider (ORB-SLAM2 instead matches the frame against its reference keyframe with bag of words, `TrackReferenceKeyFrame`, which needs post 07 (coming soon); our wider window is a stand-in for it); then track the local map, optimize again, and decide on a keyframe. After 10 lost frames in a row, it drops the map and initializes again. (This window four times wider is not the window twice as large of [post 06a](../post06a-tracking-motion-model-and-search/): that one repeats the search once, with the same guess, when it finds fewer than 20 matches; this one drops the guess and retries around the last pose when tracking has failed or is lost.)
-
-The C++ repo records full runs of this tracker on V1_01_easy (single thread, 58.6 m of trajectory). The first, frame-to-frame version gave an **ATE RMSE of 0.1361 m**, at about 44 ms per frame, of which `Tracker::track` took 1.1 ms and the rest is feature extraction and stereo matching. With keyframes and the local map (2912 of 2912 frames tracked, 67 keyframes): **0.0393 m**, at about 2.1 ms per frame in `Tracker::track`. Still no local mapping or loop closing. These figures come from the project notes, not from the Python code of this post, and they show what we expect: the local map cuts the drift, but does not remove it, which is what the next posts address.
-
-## 8. Common Bugs
+## 6. Common Bugs
 
 * **The sign of the residual.** The residual is measurement minus prediction, and the Jacobian carries the minus of the chain rule. Mixing the two makes Gauss-Newton walk away from the solution.
 * **Order of the perturbation.** \(\exp(\delta)\,T\) (left) and \(T\,\exp(\delta)\) (right) have different Jacobians. Use one and write down which.
-* **A rectified frame.** The pose we estimate is in the rectified camera frame. Compared with a ground truth, it must be turned by `LEFT.R`, or every step has a constant rotation error.
 * **Points behind the camera.** A point with \(Z \le 0\) must never be used; the residual is not defined and the Jacobian blows up near zero.
 * **Skipping the re-classification.** If outliers found in round 1 stay out forever, a bad first guess removes good matches for good. ORB-SLAM2 re-checks all of them after each round.
 
@@ -255,8 +186,6 @@ The C++ repo records full runs of this tracker on V1_01_easy (single thread, 58.
 
 * Motion-only bundle adjustment moves the 6 numbers of the pose until the 3D points land on their keypoints. The residual has three numbers for a stereo observation: \(u\), \(v\) and the right-image \(u\). For our point it shrinks from 1.33 to 0.12 sigmas.
 * Gauss-Newton on \(SE(3)\) uses the Jacobian \(-\,\partial h / \partial P_c\,[\,I \mid -[P_c]_\times\,]\), with Huber weights and four rounds of chi-square outlier rejection (7.815 for stereo, 5.991 for mono). On our step, 278 of 369 matches pass at the guess, 343 after the first round.
-* On a real EuRoC stretch, one step is accurate to 4.2 mm (median) for a 35 mm step. Outlier rejection improves it a bit, and the motion model mostly makes the search 16 times smaller. Chained over 60 steps, the position error is 38.9 mm: tracking from the last frame alone drifts.
-* ORB-SLAM2 keeps keyframes and a local map of points that live for many frames, to track against a better map. The next posts (coming soon) add what a map needs: recognising places (post 07), refining the map (post 08), and closing the loop (post 10).
 
 {{< quiz >}}
 - q: 'A stereo observation has 3 residuals and a monocular one has 2. How does that show in the chi-square outlier test?'
@@ -284,4 +213,4 @@ The C++ repo records full runs of this tracker on V1_01_easy (single thread, 58.
 
 **Previous:** [Post 06a: Tracking, the Motion Model and Search by Projection](../post06a-tracking-motion-model-and-search/)
 
-**Next:** Post 07: Bag of Words (coming soon)
+**Next:** [Post 06c: Tracking Against Ground Truth, Keyframes and the Local Map](../post06c-tracking-ground-truth-and-keyframes/)

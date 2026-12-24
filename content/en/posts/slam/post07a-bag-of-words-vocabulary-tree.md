@@ -1,7 +1,7 @@
 ---
 title: "Post 07a: Bag of Words, Visual Words and the Vocabulary Tree"
 date: 2026-12-16T14:10:00+03:00
-weight: 17
+weight: 18
 draft: true
 toc: false
 images:
@@ -16,7 +16,7 @@ tags:
   - cpp
 ---
 
-In posts 04 to 06 we looked at what is in the current frame and how it moved from the last one. That is enough to follow the camera for a few seconds, but it forgets everything else. Tracking from the last frame drifted 38.9 mm over 60 steps in [post 06b](../post06b-tracking-pose-optimization/), and nothing in it can notice that the camera is back at a place it saw a minute ago.
+In posts 04 to 06 we looked at what is in the current frame and how it moved from the last one. That is enough to follow the camera for a few seconds, but it forgets everything else. Tracking from the last frame drifted 38.9 mm over 60 steps in [post 06c](../post06c-tracking-ground-truth-and-keyframes/), and nothing in it can notice that the camera is back at a place it saw a minute ago.
 
 ORB-SLAM2 needs that ability in two situations. When tracking is **lost** (motion blur, a hand in front of the lens), it must find where it is on the map: **relocalization**, post 09. When the camera **comes back** to a place it has already mapped, it must notice, so that the drift can be removed: **loop closing**, post 10. Both start with the same question: among thousands of old images, which ones show what I see now?
 
@@ -163,6 +163,6 @@ The C++ tests check, with a tiny tree, that the text and the binary format give 
   explain: 'The score of the next post adds up the overlap of many words. Individual words are noisy; the sum is not.'
 {{< /quiz >}}
 
-**Previous:** [Post 06b: Tracking, Motion-Only Bundle Adjustment and Outliers](../post06b-tracking-pose-optimization/)
+**Previous:** [Post 06c: Tracking Against Ground Truth, Keyframes and the Local Map](../post06c-tracking-ground-truth-and-keyframes/)
 
 **Next:** [Post 07b: Bag of Words, tf-idf and the Score](../post07b-bag-of-words-tf-idf-and-score/)

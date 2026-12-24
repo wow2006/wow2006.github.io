@@ -26,7 +26,7 @@ Tracking does this in three steps:
 2. **Match**: project the points with the guess, and look for each point's keypoint near where it lands.
 3. **Refine** the pose, so that the points land exactly on their matched keypoints.
 
-This post covers steps 1 and 2. [Post 06b](../post06b-tracking-pose-optimization/) covers step 3, measures the whole tracker against the ground truth, and shows what ORB-SLAM2 adds on top: keyframes and a local map.
+This post covers steps 1 and 2. [Post 06b](../post06b-tracking-pose-optimization/) covers step 3, and [post 06c](../post06c-tracking-ground-truth-and-keyframes/) measures the whole tracker against the ground truth and shows what ORB-SLAM2 adds on top: keyframes and a local map.
 
 As before, we write the idea in Python and test it on real EuRoC frames. We follow **one tracking step** from start to end: from the frame of posts 04 and 05 (V1_02_medium, timestamp 1403715563912143104) to the next frame, 50 ms later. Every number comes from running the scripts.
 
@@ -164,7 +164,7 @@ The search by projection is `searchByProjection` in `features/projection_matchin
 ## 7. Common Bugs
 
 * **Pose direction.** The velocity \(V = T_k T_{k-1}^{-1}\) is for world-to-camera poses. With camera-to-world poses, the formula is the other way round.
-* **A stale velocity.** The velocity only describes the motion between two frames that were both tracked. If a frame was lost, the old velocity says nothing about the next one. Our C++ tracker forgets it, and searches around the last pose with a window four times wider instead ([post 06b](../post06b-tracking-pose-optimization/)).
+* **A stale velocity.** The velocity only describes the motion between two frames that were both tracked. If a frame was lost, the old velocity says nothing about the next one. Our C++ tracker forgets it, and searches around the last pose with a window four times wider instead ([post 06c](../post06c-tracking-ground-truth-and-keyframes/)).
 * **The window in the wrong units.** The half side \(7 \times 1.2^{\ell}\) is in full-image pixels, with \(\ell\) the level of the point's keypoint in the *last* frame. Without the level factor, the coarse keypoints, whose positions are the least precise, get a window that is too small for them, and their correct matches are missed.
 
 ## Key Takeaways
@@ -181,7 +181,7 @@ The search by projection is `searchByProjection` in `features/projection_matchin
     - 'Because at 20 frames per second a real camera changes its motion only a little between frames. It is only a guess: the points are then matched in a small window and the optimizer corrects the pose.'
     - 'Because the optimizer needs exactly the right pose to start.'
   answer: 1
-  explain: 'The model only has to land the projected points close to their keypoints, so that a small window is enough. The optimizer fixes the rest. On our step, with the guess the points land 1.3 px from their keypoints (median), all within 7 px. Without it they land 20 px away, and even a 28 px window catches only 78 % of them. (Post 06b shows that a 4 times wider window can still find the pose, at a higher cost.)'
+  explain: 'The model only has to land the projected points close to their keypoints, so that a small window is enough. The optimizer fixes the rest. On our step, with the guess the points land 1.3 px from their keypoints (median), all within 7 px. Without it they land 20 px away, and even a 28 px window catches only 78 % of them. (Post 06c shows that a 4 times wider window can still find the pose, at a higher cost.)'
 - q: 'A point''s keypoint in the last frame is on pyramid level 3. Why does its search window have a half side of 7 × 1.2³ ≈ 12 px, instead of 7 px?'
   options:
     - 'Because coarse levels have more keypoints.'

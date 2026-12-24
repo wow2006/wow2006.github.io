@@ -1,7 +1,7 @@
 ---
 title: "Post 07c: Bag of Words, the Database and Recognising Places"
 date: 2026-12-16T14:30:00+03:00
-weight: 19
+weight: 20
 draft: true
 toc: false
 images:
