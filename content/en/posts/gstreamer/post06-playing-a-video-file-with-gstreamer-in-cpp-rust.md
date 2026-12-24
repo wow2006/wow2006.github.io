@@ -85,7 +85,14 @@ After this, the pipeline looks like `filesrc → decodebin` on one side and `vid
 
 Before writing the callback, we need `videoconvert`'s sink pad — the thing we're eventually going to link to — and the signal connection itself:
 
-
+{{< tabs >}}
+{{< tab "C++" >}}
+{{< code file="gstreamer/post06/cpp/main.cpp" region="code-decoder-signal" link="false" >}}
+{{< /tab >}}
+{{< tab "Rust" >}}
+{{< code file="gstreamer/post06/rust/src/main.rs" region="code-decoder-signal" link="false" >}}
+{{< /tab >}}
+{{< /tabs >}}
 
 Inside the callback, we read the new pad's negotiated caps to decide whether it's the stream we want, link it if so, and leave it alone if not:
 

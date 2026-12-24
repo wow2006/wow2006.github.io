@@ -25,7 +25,7 @@ if (!pad_type.starts_with("video/x-raw") || gst_pad_is_linked(convert_sink)) {
 
 ## المتطلبات {#prerequisites}
 
-إعداد المقال 06 يبقى كما هو: الأدوات نفسها، والملف نفسه `big_buck_bunny_720p_h264.mov`. لا تحتاج جهة {{< en >}}Rust{{< /en >}} إلى حزم جديدة، ولا تحتاج جهة {{< en >}}C++{{< /en >}} إلى وحدة `pkg-config` جديدة. فـ`audioconvert` و`autoaudiosink` موجودان في `gst-plugins-base` و`gst-plugins-good`، وقد ثبّتهما سابقًا في المقال 01.
+إعداد المقال 06 يبقى كما هو: الأدوات نفسها، والملف نفسه `big_buck_bunny_720p_h264.mov`. لا تحتاج جهة {{< en >}}Rust{{< /en >}} إلى حزم جديدة، ولا تحتاج جهة {{< en >}}C++{{< /en >}} إلى وحدة `pkg-config` جديدة. فـ`audioconvert` و`autoaudiosink` موجودان في `gst-plugins-base` و`gst-plugins-good`، وقد ثبّتهما سابقًا في المقال 00.
 
 ## شيفرة المشروع {#project-source-code}
 

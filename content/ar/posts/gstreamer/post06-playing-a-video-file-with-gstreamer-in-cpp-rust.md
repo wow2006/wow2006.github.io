@@ -85,7 +85,14 @@ gst-launch-1.0 filesrc location=big_buck_bunny_720p_h264.mov ! decodebin ! video
 
 قبل كتابة الدالة الراجعة، نحتاج إلى منفذ الوجهة في `videoconvert`، وهو ما سنربط به في النهاية، وإلى وصل الإشارة نفسه:
 
-
+{{< tabs >}}
+{{< tab "C++" >}}
+{{< code file="gstreamer/post06/cpp/main.cpp" region="code-decoder-signal" link="false" >}}
+{{< /tab >}}
+{{< tab "Rust" >}}
+{{< code file="gstreamer/post06/rust/src/main.rs" region="code-decoder-signal" link="false" >}}
+{{< /tab >}}
+{{< /tabs >}}
 
 داخل الدالة الراجعة، نقرأ الإمكانيات المتفاوَض عليها للمنفذ الجديد لنقرّر إن كان هو المسار الذي نريده، فنربطه إن كان كذلك، ونتركه وشأنه إن لم يكن:
 

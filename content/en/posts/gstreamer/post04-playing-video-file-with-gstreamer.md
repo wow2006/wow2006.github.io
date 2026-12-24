@@ -219,7 +219,7 @@ We introduced:
 * `autovideosink` for displaying video.
 * Dynamic pads created by `decodebin`.
 
-In the next post, we will use `gst-discoverer-1.0` to inspect media files and explore their streams directly from the command line.
+In a later post, we will use `gst-discoverer-1.0` to inspect media files and explore their streams directly from the command line.
 
 ---
 

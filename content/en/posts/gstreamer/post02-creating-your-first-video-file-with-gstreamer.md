@@ -60,14 +60,14 @@ Example output:
 
 The file is only **821 KB**.
 
-In the previous post, the same video stored as raw frames was approximately **159 MB**.
+In the previous post, the same 1280×720, 90-frame video stored as raw frames (`hd.mkv`, from its first exercise) was approximately **159 MB**.
 
 | Format        | File Size |
 | ------------- | --------- |
 | Raw Video     | ~159 MB   |
 | H.264 Encoded | ~821 KB   |
 
-This means the encoded file is roughly **193 times smaller** while maintaining visually similar quality.
+This means the encoded file is roughly **198 times smaller** (`ls -lh` counts 1 MB as 1024 KB) while maintaining visually similar quality.
 
 That is the power of video compression.
 

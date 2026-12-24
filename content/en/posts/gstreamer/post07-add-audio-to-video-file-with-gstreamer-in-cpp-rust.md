@@ -25,7 +25,7 @@ This is Exercise 1 from Post06, worked through in both languages.
 
 ## Prerequisites
 
-Post06's setup carries over unchanged — same toolchain, same `big_buck_bunny_720p_h264.mov`. The Rust side needs no new crates; the C++ side needs no new `pkg-config` module. `audioconvert` and `autoaudiosink` live in `gst-plugins-base` and `gst-plugins-good`, which you already installed back in Post01.
+Post06's setup carries over unchanged — same toolchain, same `big_buck_bunny_720p_h264.mov`. The Rust side needs no new crates; the C++ side needs no new `pkg-config` module. `audioconvert` and `autoaudiosink` live in `gst-plugins-base` and `gst-plugins-good`, which you already installed back in Post00.
 
 ## Project Source Code
 
