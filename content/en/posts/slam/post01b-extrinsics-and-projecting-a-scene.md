@@ -178,7 +178,7 @@ It maps onto the Python one to one. `project` is `normalized_to_pixel(camera_to_
 
 ## 4. A Real Lens Is Not a Pinhole
 
-A real camera uses a lens, because a hole small enough for a sharp image lets in almost no light. The pinhole model keeps straight lines straight. A real lens does not: it bends rays more near the edges, so lines come out curved. Post 02 measures this for EuRoC `cam0`: up to 95.57 px in the corners. That is the topic of [post 02](../post02-lens-distortion/).
+A real camera uses a lens, because a hole small enough for a sharp image lets in almost no light. The pinhole model keeps straight lines straight. A real lens does not: it bends rays more near the edges, so lines come out curved. Post 02b measures this for EuRoC `cam0`: up to 95.57 px in the corners. That is the topic of [post 02](../post02-lens-distortion/).
 
 Before that, [post 01c](../post01c-rotations-and-so3/) opens a black box of this post: the rotation \(R\) inside the pose.
 

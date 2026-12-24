@@ -16,7 +16,7 @@ tags:
   - cpp
 ---
 
-In [post 02](../post02-lens-distortion/) we removed lens distortion from one camera. ORB-SLAM2's stereo example uses the *same* maps for a second job: it **rectifies** the pair, so a point appears on the same row in both images.
+In posts [02](../post02-lens-distortion/) to [02e](../post02e-image-or-keypoints-and-common-bugs/) we removed lens distortion from one camera. ORB-SLAM2's stereo example uses the *same* maps for a second job: it **rectifies** the pair, so a point appears on the same row in both images.
 
 We start with why two cameras give depth and why the match must lie on a line. Then posts [03a2](../post03a2-euroc-stereo-calibration/), [03a3](../post03a3-stereorectify-on-euroc/) and [03a4](../post03a4-rectifying-a-real-pair/) rectify a real EuRoC pair and measure the rows. [Post 03b](../post03b-depth-from-disparity/) turns them into depth.
 
@@ -63,7 +63,7 @@ Two catches with real cameras:
 
 ## 3. Rectification: Make the Lines Rows
 
-We cannot move the real cameras, but we can **rotate them virtually**. A pure rotation needs no depth: every ray turns by the same amount, so the rotated image comes from the real one with the same backward maps as in post 02.{{< sidenote >}}A pure rotation \(R\) maps pixels by the 3 × 3 *homography* \(K' R K^{-1}\), with no depth in it. A translation would need the depth of every pixel, which we do not have.{{< /sidenote >}}
+We cannot move the real cameras, but we can **rotate them virtually**. A pure rotation needs no depth: every ray turns by the same amount, so the rotated image comes from the real one with the same backward maps as in post 02d.{{< sidenote >}}A pure rotation \(R\) maps pixels by the 3 × 3 *homography* \(K' R K^{-1}\), with no depth in it. A translation would need the depth of every pixel, which we do not have.{{< /sidenote >}}
 
 Rectification picks one rotation for each camera so that afterwards:
 
@@ -86,7 +86,7 @@ OpenCV computes all of this with one call, `cv2.stereoRectify`. It takes both ca
 
 Two options matter:
 
-* **`alpha`** works like `getOptimalNewCameraMatrix` in post 02. We use `alpha = 0`, which zooms in until no black borders are left, because black borders make fake corners.
+* **`alpha`** works like `getOptimalNewCameraMatrix` in post 02d. We use `alpha = 0`, which zooms in until no black borders are left, because black borders make fake corners.
 * **`CALIB_ZERO_DISPARITY`** gives both rectified images the same principal point \(c_x\). ORB-SLAM2's EuRoC settings use this convention, and post 03b relies on it for depth.
 
 ORB-SLAM2's stereo example does not call `stereoRectify`. [`stereo_euroc.cc`](https://github.com/raulmur/ORB_SLAM2/blob/master/Examples/Stereo/stereo_euroc.cc) reads `LEFT.K`, `LEFT.D`, `LEFT.R` and `LEFT.P` (and the same for `RIGHT`) from the settings file and builds its maps from them, so the rectification was run once, offline. We compare it with ours in [post 03a3](../post03a3-stereorectify-on-euroc/).
@@ -106,6 +106,6 @@ ORB-SLAM2's stereo example does not call `stereoRectify`. [`stereo_euroc.cc`](ht
   explain: 'The two camera centers and the ray span one plane. Wherever the 3D point is on the ray, its right image lies where that plane cuts the right image: the epipolar line.'
 {{< /quiz >}}
 
-**Previous:** [Post 02: Lens Distortion, Why Straight Lines Bend](../post02-lens-distortion/)
+**Previous:** [Post 02e: Image or Keypoints? ORB-SLAM2, Our Rectifier and Common Bugs](../post02e-image-or-keypoints-and-common-bugs/)
 
 **Next:** [Post 03a2: EuRoC's Stereo Calibration and the Relative Pose](../post03a2-euroc-stereo-calibration/)

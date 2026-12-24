@@ -28,7 +28,7 @@ All code is plain Python with NumPy, Matplotlib and OpenCV (`opencv-python`). Ev
 
 ## 1. EuRoC's Real Stereo Calibration
 
-Post 02 showed the intrinsics of `cam0`. Each `sensor.yaml` also holds `T_BS`: the camera's pose in the **body** frame (the drone's IMU). Here are the values from our local `V1_02_medium` download (the `cam1` file is byte-for-byte the same in all six V1/V2 sequences we have):
+Post 02b showed the intrinsics of `cam0`. Each `sensor.yaml` also holds `T_BS`: the camera's pose in the **body** frame (the drone's IMU). Here are the values from our local `V1_02_medium` download (the `cam1` file is byte-for-byte the same in all six V1/V2 sequences we have):
 
 ```yaml
 # cam0/sensor.yaml

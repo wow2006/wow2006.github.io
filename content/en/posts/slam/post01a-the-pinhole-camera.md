@@ -122,7 +122,7 @@ $$
 
 That is the whole pinhole model: multiply by \(K\), divide by the last entry.
 
-**EuRoC's real numbers.** We read `mav0/cam0/sensor.yaml` from the local `V1_02_medium` download, the same file post 02 uses:
+**EuRoC's real numbers.** We read `mav0/cam0/sensor.yaml` from the local `V1_02_medium` download, the same file post 02b uses:
 
 ```yaml
 rate_hz: 20
@@ -167,7 +167,7 @@ What the numbers say:
 * **One pixel near the center covers 7.50 arcminutes**, about an eighth of a degree.
 * The edges in normalized coordinates, \(x\) from \(-0.80\) to \(+0.84\), bound this image. Post 02 bends a grid over about this same field of view.
 
-These are the angles of the *pinhole model*. Post 02 shows that the real lens fits an even wider view into the image.
+These are the angles of the *pinhole model*. Post 02c shows that the real lens fits an even wider view into the image.
 
 ## 5. Going Back: A Pixel Is a Ray
 

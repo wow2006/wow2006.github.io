@@ -115,7 +115,7 @@ The same code also sets the other end of the range. `ComputeStereoMatches` searc
 
 ## 2. In Our C++ Code
 
-Our re-implementation follows ORB-SLAM2's EuRoC setup: it reads the rectification from the settings file and does not call `stereoRectify`. Here are a few short excerpts from our own C++23 code. Post 02 showed how the rectifier builds its maps from `K`, `D`, `R` and the left 3 × 3 block of `P`. The `R` and `P` come straight from `LEFT.*` and `RIGHT.*`:
+Our re-implementation follows ORB-SLAM2's EuRoC setup: it reads the rectification from the settings file and does not call `stereoRectify`. Here are a few short excerpts from our own C++23 code. Post 02e showed how the rectifier builds its maps from `K`, `D`, `R` and the left 3 × 3 block of `P`. The `R` and `P` come straight from `LEFT.*` and `RIGHT.*`:
 
 <!-- TODO(author): link to the repo once it is public (git remote origin: github.com/ahmedhussein89/orb_slam2_learning). The excerpts are from src/core/config.cpp, src/core/stereo_camera.cpp, src/map/frame.cpp and src/features/stereo_matching.cpp. -->
 
@@ -179,7 +179,7 @@ bug, raw fx instead of the rectified f: bf = 50.4876, every depth +5.14 %
 bug, size given as (height, width): f = 420.0806, cx = 422.1916, cy = 196.3472
 ```
 
-The same rule as in post 02 holds: the maps are built for one size. Scale the images and you must scale \(K\), rectify again and rebuild the maps.
+The same rule as in post 02e holds: the maps are built for one size. Scale the images and you must scale \(K\), rectify again and rebuild the maps.
 
 **5. The sign of the disparity.** With `CALIB_ZERO_DISPARITY`, \(d = u_L - u_R\) is positive for every point in front of the cameras, and \(u_R = u_L - bf / Z\). So the search for a match in the right image goes to the **left** of \(u_L\), from \(u_L - d_{\max}\) to \(u_L\). Search to the right, or compute \(u_R - u_L\), and nothing matches, or worse, wrong things match. Without the flag, the two principal points differ (354.96 and 373.93 px in our run). The disparity is then off by a constant, about 19 px, so \(bf / d\) is wrong in a way that is not constant: the error is worst for far points, where \(d\) is small.
 

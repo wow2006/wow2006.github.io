@@ -29,7 +29,7 @@ All code is plain Python with NumPy, Matplotlib and OpenCV (`opencv-python`). Ev
 
 ## 1. Rectifying a Real Pair
 
-Building the maps is post 02's `initUndistortRectifyMap`, with two new arguments: \(R_1\) (or \(R_2\)) and the left 3 × 3 block of \(P_1\) (or \(P_2\)). For each rectified pixel, the map turns the ray back by \(R^\top\), applies the lens model \(D\), and reads the raw image there.
+Building the maps is post 02d's `initUndistortRectifyMap`, with two new arguments: \(R_1\) (or \(R_2\)) and the left 3 × 3 block of \(P_1\) (or \(P_2\)). For each rectified pixel, the map turns the ray back by \(R^\top\), applies the lens model \(D\), and reads the raw image there.
 
 {{< code file="slam/post03/euroc_stereo.py" region="maps" title="Maps for one camera" >}}
 
