@@ -74,7 +74,7 @@ $$
 p_{k+1} - p_k = d_k \quad \text{(odometry)}, \qquad p_{144} - p_0 = z \quad \text{(loop closure)}, \qquad p_0 = 0 \quad \text{(prior)} .
 $$
 
-The prior pins the first position. Without it, we could move the whole path anywhere and every measurement would still fit.{{< sidenote >}}This freedom is called the **gauge**. Every SLAM problem has it: measurements are relative, so something has to fix where the map starts. Post 05 of the optimization series meets it as a singular matrix.{{< /sidenote >}} We stack every equation as a row of \(Ax = b\), divide each row by its noise \(\sigma\) so that trusted measurements count more, and let NumPy minimise \(\lVert Ax - b \rVert^2\). This is exactly the linear least squares of [post 01a of the optimization series](../../numerical-optimization/post01a-linear-least-squares/).
+The prior pins the first position. Without it, we could move the whole path anywhere and every measurement would still fit.{{< sidenote >}}This freedom is called the **gauge**. Every SLAM problem has it: measurements are relative, so something has to fix where the map starts. [Post 05b of the optimization series](../../numerical-optimization/post05b-sparsity-gauge-and-a-fair-comparison/#6-gauge-freedom-fixing-the-first-pose) meets it as a singular matrix.{{< /sidenote >}} We stack every equation as a row of \(Ax = b\), divide each row by its noise \(\sigma\) so that trusted measurements count more, and let NumPy minimise \(\lVert Ax - b \rVert^2\). This is exactly the linear least squares of [post 01a of the optimization series](../../numerical-optimization/post01a-linear-least-squares/).
 
 {{< code file="slam/post00/loop_closure.py" region="build" title="Build A x = b" >}}
 

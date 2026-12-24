@@ -66,11 +66,11 @@ The price: we need the Hessian.
 **A little history.** The two names in "Gauss-Newton" belong to people born more than a century apart. Isaac Newton described his method for finding the roots of an equation around 1669; Joseph Raphson published a simpler version in 1690, which is why it is also called Newton-Raphson. Carl Friedrich Gauss used least squares in 1801 to predict where the newly found dwarf planet Ceres would reappear after it was lost in the Sun's glare, and published the method in 1809 (Adrien-Marie Legendre had published it first, in 1805). The method of this post puts the two together: Newton's tangent trick, applied to Gauss's sum of squares.
 
 <div style="display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; text-align: center;">
-<figure style="margin: 0;"><img src="/images/numerical-optimization/post03/newton.jpg" alt="Portrait of Isaac Newton by Godfrey Kneller, 1689" width="150"><figcaption>Isaac Newton (1643&ndash;1727)</figcaption></figure>
+<figure style="margin: 0;"><img src="/images/numerical-optimization/post03/newton.jpg" alt="Portrait of Isaac Newton by James Thornhill after Godfrey Kneller, 1689" width="150"><figcaption>Isaac Newton (1643&ndash;1727)</figcaption></figure>
 <figure style="margin: 0;"><img src="/images/numerical-optimization/post03/gauss.jpg" alt="Portrait of Carl Friedrich Gauss by Gottlieb Biermann, 1887" width="150"><figcaption>Carl Friedrich Gauss (1777&ndash;1855)</figcaption></figure>
 </div>
 
-<small>Image (Newton): Godfrey Kneller, 1689, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:GodfreyKneller-IsaacNewton-1689.jpg), public domain. Modified: scaled down to 300 px wide.<br>
+<small>Image (Newton): James Thornhill after Godfrey Kneller (1689), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:GodfreyKneller-IsaacNewton-1689.jpg), public domain. Modified: scaled down to 300 px wide.<br>
 Image (Gauss): Gottlieb Biermann, 1887, after Christian Albrecht Jensen, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Carl_Friedrich_Gauss.jpg), public domain. Modified: scaled down to 300 px wide.</small>
 
 ## 2. The Hessian of a Least-Squares Cost
@@ -170,25 +170,25 @@ In [post 03b](../post03b-gauss-newton-in-practice/), we run it on the range-only
   explain: 'Gauss used least squares in 1801 to predict where Ceres would reappear, but he published the method in 1809, after Legendre.'
 - q: 'The Hessian of a least-squares cost is \(J^\top J + S\). Which part does Gauss-Newton keep?'
   options:
-    - 'Only \(S = \sum_i r_i \nabla^2 r_i\), because it holds the curvature.'
-    - 'Only \(J^\top J\): it needs nothing but the Jacobian, which we already have.'
-    - 'Both: Gauss-Newton is exactly Newton''s method.'
+    - 'Only \(S = \sum_i r_i \nabla^2 r_i\), the part that holds the second derivatives.'
+    - 'Only \(J^\top J\), the part that needs nothing beyond the first derivatives.'
+    - 'Both \(J^\top J\) and \(S\), so its step is exactly the Newton step.'
   answer: 1
-  explain: '\(S\) needs a second-derivative matrix for every residual, which is expensive and easy to get wrong. GN throws it away and solves \(J^\top J\, \delta = -J^\top r\).'
+  explain: '\(J^\top J\) needs only the Jacobian, which we already compute for the gradient. \(S\) needs a second-derivative matrix for every residual, which is expensive and easy to get wrong. GN throws it away and solves \(J^\top J\, \delta = -J^\top r\).'
 - q: 'Why does the Gauss-Newton step always point downhill when \(J^\top J\) is invertible?'
   options:
-    - 'Because \(J^\top J\) is positive semi-definite: \(v^\top J^\top J v = \lVert Jv \rVert^2 \ge 0\), so \(g^\top \delta = -g^\top (J^\top J)^{-1} g < 0\).'
-    - 'Because the residuals are always small.'
-    - 'Because GN runs a line search after every step.'
+    - 'Because \(J^\top J\) is positive semi-definite, so \(g^\top \delta = -g^\top (J^\top J)^{-1} g < 0\).'
+    - 'Because the residuals are small near a good fit, so dropping \(S\) costs nothing.'
+    - 'Because GN runs a backtracking line search after every step, as gradient descent does.'
   answer: 0
-  explain: 'The full Hessian can have negative curvature far from the minimum, and then the Newton step can point uphill.'
+  explain: 'For every \(v\), \(v^\top J^\top J v = \lVert Jv \rVert^2 \ge 0\), and the argument holds even when the residuals are large. The full Hessian can have negative curvature far from the minimum, and then the Newton step can point uphill.'
 - q: 'In the second derivation (linearize, then solve), what is one Gauss-Newton iteration?'
   options:
-    - 'A step of size \(\alpha\) along \(-g\).'
-    - 'A computation of the second derivatives of every residual.'
-    - 'A linear least-squares solve, \(\lVert J\delta + r \rVert^2\) with \(A = J\) and \(b = -r\).'
+    - 'A step of size \(\alpha\) along \(-g\), with \(\alpha\) chosen by a line search.'
+    - 'A Newton step that uses the second derivatives of every residual.'
+    - 'A linear least-squares solve, \(\min_\delta \lVert J\delta + r \rVert^2\).'
   answer: 2
-  explain: 'GN approximates the residuals linearly and then solves the resulting least-squares problem exactly, with Cholesky on \(J^\top J\) or QR on \(J\), as in post 01a.'
+  explain: 'It has the form \(\lVert A\delta - b \rVert^2\) with \(A = J\) and \(b = -r\). GN approximates the residuals linearly and then solves the resulting least-squares problem exactly, with Cholesky on \(J^\top J\) or QR on \(J\), as in post 01a.'
 {{< /quiz >}}
 
 **Previous:** [Post 02b: Why Gradient Descent Zig-Zags](../post02b-why-gradient-descent-zig-zags/)

@@ -73,7 +73,7 @@ $$
 
 This is an ordinary \(n \times n\) linear system. Solve it, and we have the exact minimum. No iterations, no starting guess.
 
-Is it really a minimum and not a maximum? The second derivative of \(F\) (the *Hessian*) is \(A^\top A\). For any vector \(v\), \(v^\top A^\top A v = \lVert A v \rVert^2 \ge 0\), so the bowl always opens upward. If the columns of \(A\) are independent, it is strictly positive, and the minimum is unique.
+Is it really a minimum and not a maximum? The second derivative of \(F\) (the *Hessian*) is \(A^\top A\). For any vector \(v\), \(v^\top A^\top A v = \lVert A v \rVert^2 \ge 0\), so the bowl always opens upward. If the columns of \(A\) are independent, it is strictly positive for every \(v \ne 0\), and the minimum is unique.
 
 The name "normal" comes from geometry. At the solution, the residual \(Ax - b\) is perpendicular (normal) to every column of \(A\): that is exactly what \(A^\top (Ax - b) = 0\) says. For the line fit, the column of ones gives \(\sum_i r_i = 0\), which is the check we used in post 00.{{< sidenote >}}\(\sum_i\) (a capital Greek sigma) just means "add them all up": \(\sum_i r_i = r_1 + r_2 + \dots + r_m\).{{< /sidenote >}}
 
@@ -97,7 +97,7 @@ The formula \(x = (A^\top A)^{-1} A^\top b\) is correct on paper, but we should 
 
 **Cholesky.** \(A^\top A\) is symmetric and positive definite, so it can be factored as \(A^\top A = L L^\top\), where \(L\) is lower-triangular. Then we solve two triangular systems, which is cheap. This is the fastest method, and it is what large solvers (g2o, Ceres, GTSAM) use, in a sparse form.
 
-**QR.** Factor \(A\) itself as \(A = QR\), where \(Q\) has orthonormal columns and \(R\) is upper-triangular. Then \(\lVert Ax - b \rVert = \lVert Rx - Q^\top b \rVert\) (plus a part that does not depend on \(x\)), and the solution is \(R x = Q^\top b\). QR never builds \(A^\top A\). This matters because of conditioning.
+**QR.** Factor \(A\) itself as \(A = QR\), where \(Q\) has orthonormal columns and \(R\) is upper-triangular. Then \(\lVert Ax - b \rVert^2 = \lVert Rx - Q^\top b \rVert^2\) plus a part that does not depend on \(x\), and the solution is \(R x = Q^\top b\). QR never builds \(A^\top A\). This matters because of conditioning.
 
 **Conditioning.** The **condition number** \(\kappa\) of a matrix is the ratio of its largest to its smallest stretching factor (singular value). It tells us how much small errors in the input, like rounding, can grow in the output. A rule of thumb: with \(\kappa = 10^k\), we can lose about \(k\) digits of accuracy. And here is the catch:
 
@@ -105,7 +105,7 @@ $$
 \kappa(A^\top A) = \kappa(A)^2 .
 $$
 
-Forming \(A^\top A\) squares the condition number. If \(\kappa(A) = 10^6\), Cholesky on the normal equations can lose 12 of the 16 digits a double has, while QR loses about 6. For well-conditioned problems, Cholesky is fine and faster. For badly conditioned ones, QR (or SVD) is safer.
+Forming \(A^\top A\) squares the condition number. If \(\kappa(A) = 10^6\), Cholesky on the normal equations can lose 12 of the 16 digits a double has, while QR loses about 6 (when the fit is good). For well-conditioned problems, Cholesky is fine and faster. For badly conditioned ones, QR (or SVD) is safer.
 
 Here is the line fit, solved both ways:
 
@@ -121,7 +121,7 @@ cond(A)      = 14.9
 cond(A^T A)  = 223.2   (= cond(A)^2 = 223.2)
 ```
 
-All three agree, and the script `assert`s that they match to \(10^{-10}\). The condition number of \(A^\top A\) is exactly the square of the condition number of \(A\). Here 223 is harmless, but remember this number: in post 02, it will decide how slow gradient descent is.
+All three agree, and the script `assert`s that they match to \(10^{-10}\). The condition number of \(A^\top A\) is exactly the square of the condition number of \(A\). Here 223 is harmless, but remember this number: in [post 02](../post02b-why-gradient-descent-zig-zags/), it will decide how slow gradient descent is.
 
 ## 4. The Full Program
 
@@ -141,46 +141,47 @@ python3 linear_vs_nonlinear.py .
 {{< quiz >}}
 - q: 'We fit a parabola \(z = a t^2 + b_{\text{line}} t + c\) to data. Is this linear least squares?'
   options:
-    - 'No: \(t^2\) is not linear.'
-    - 'Yes: the unknowns \(a, b_{\text{line}}, c\) only appear multiplied by known numbers.'
-    - 'Only if the data lie on a straight line.'
-  answer: 1
+    - 'Yes: the unknowns \(a, b_{\text{line}}, c\) only multiply known numbers.'
+    - 'No: the \(t^2\) term makes the model a curve, not a line.'
+    - 'Only if the data happen to lie close to a straight line.'
+  answer: 0
   explain: '"Linear" is about the unknowns \(x\), not the data. Row \(i\) of \(A\) is just \([\,t_i^2,\ t_i,\ 1\,]\).'
 - q: 'For the line fit with \(m\) points, what are the sizes of \(A\) and of \(A^\top A\)?'
-  options: ['\(A\) is \(2 \times m\), \(A^\top A\) is \(m \times m\)', '\(A\) is \(m \times 2\), \(A^\top A\) is \(2 \times 2\)', 'Both are \(m \times m\)']
-  answer: 1
+  options: ['\(A\) is \(2 \times m\), \(A^\top A\) is \(m \times m\)', '\(A\) is \(m \times m\), \(A^\top A\) is \(m \times m\)', '\(A\) is \(m \times 2\), \(A^\top A\) is \(2 \times 2\)']
+  answer: 2
   explain: 'One row per measurement, one column per unknown. The normal equations are a small \(n \times n\) system, no matter how many points we have.'
 - q: 'Why is the solution of \(A^\top A x = A^\top b\) a minimum and not a maximum?'
   options:
-    - 'Because \(b\) is positive.'
-    - 'Because the Hessian \(A^\top A\) satisfies \(v^\top A^\top A v = \lVert Av \rVert^2 \ge 0\): the bowl opens upward.'
-    - 'Because we start the search from a good guess.'
+    - 'Because the measurements in \(b\) are positive, so \(A^\top b \ge 0\).'
+    - 'Because the Hessian \(A^\top A\) gives \(v^\top A^\top A v = \lVert Av \rVert^2 \ge 0\).'
+    - 'Because the search starts from a guess \(x_0\) close to the minimum \(x^*\).'
   answer: 1
-  explain: 'There is no search at all: the normal equations give the bottom of the bowl in one step.'
+  explain: 'So the bowl always opens upward. And there is no search at all: the normal equations give the bottom of the bowl in one step.'
 - q: 'What does the word "normal" in "normal equations" refer to?'
   options:
-    - 'The noise is assumed to be normally distributed.'
-    - 'The equations are the usual, standard ones.'
-    - 'At the solution, the residual \(Ax - b\) is perpendicular (normal) to every column of \(A\).'
-  answer: 2
-  explain: 'That is exactly what \(A^\top (Ax - b) = 0\) says. For the line fit, the column of ones gives \(\sum_i r_i = 0\).'
+    - 'At the solution, the residual \(Ax - b\) is perpendicular to every column of \(A\).'
+    - 'The noise on the measurements is assumed to be normally distributed.'
+    - 'They are the usual, standard equations for every least-squares fit.'
+  answer: 0
+  explain: '"Normal" means perpendicular. That is exactly what \(A^\top (Ax - b) = 0\) says. For the line fit, the column of ones gives \(\sum_i r_i = 0\).'
 - q: 'Why should code not compute \(x = (A^\top A)^{-1} A^\top b\) literally?'
   options:
-    - 'The formula is wrong.'
-    - 'An explicit inverse is slower and less accurate than solving the system with Cholesky or QR.'
-    - 'An inverse cannot be computed for a \(2 \times 2\) matrix.'
-  answer: 1
-- q: 'If \(\kappa(A) = 10^6\), about how many of the 16 digits of a double can Cholesky on the normal equations lose?'
-  options: ['About 3', 'About 6', 'About 12', 'None']
+    - 'The formula is wrong: \((A^\top A)^{-1} A^\top b\) is not the minimum.'
+    - 'An inverse cannot be computed for a small \(2 \times 2\) matrix.'
+    - 'An explicit inverse is slower and less accurate than Cholesky or QR.'
   answer: 2
+  explain: 'The formula is correct on paper. Solving the system directly, with Cholesky or QR, is faster and more accurate.'
+- q: 'If \(\kappa(A) = 10^6\), about how many of the 16 digits of a double can Cholesky on the normal equations lose?'
+  options: ['None', 'About 3', 'About 6', 'About 12']
+  answer: 3
   explain: '\(\kappa(A^\top A) = \kappa(A)^2 = 10^{12}\), so about 12 digits. QR works on \(A\) directly and loses about 6.'
 - q: 'When is QR worth its extra cost over Cholesky?'
   options:
-    - 'When \(A\) is badly conditioned: QR never forms \(A^\top A\), so it does not square \(\kappa\).'
-    - 'Always: Cholesky gives a different answer.'
-    - 'Only when \(A\) is square.'
-  answer: 0
-  explain: 'In our line fit, \(\kappa(A) = 14.9\) and all three solvers agree to \(10^{-10}\). Cholesky is fine there, and faster.'
+    - 'Always, because Cholesky gives a slightly different answer.'
+    - 'When \(A\) is badly conditioned, because QR never forms \(A^\top A\).'
+    - 'Only when \(A\) is square, because QR needs a square matrix.'
+  answer: 1
+  explain: 'Forming \(A^\top A\) squares \(\kappa\); QR works on \(A\) directly. In our line fit, \(\kappa(A) = 14.9\) and all three solvers agree to \(10^{-10}\). Cholesky is fine there, and faster.'
 {{< /quiz >}}
 
 **Previous:** [Post 00c: A First Fit and the Series Notation](../post00c-a-first-fit-and-notation/)

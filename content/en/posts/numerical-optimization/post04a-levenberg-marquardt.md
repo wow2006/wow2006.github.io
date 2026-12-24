@@ -13,7 +13,7 @@ tags:
   - slam
 ---
 
-We now have two methods with opposite strengths. Gradient descent ([post 02](../post02a-gradient-descent/)) is safe: with a line search, every step lowers the cost. But it is slow. Gauss-Newton ([post 03](../post03a-gauss-newton-derived/)) is fast near the answer, but it trusts its linear model blindly: it can raise the cost, and with one bad range it ran off to infinity. **Levenberg-Marquardt** (LM) blends the two with a single knob, \(\lambda\), and turns that knob automatically, based on how well the linear model predicted the last step. It is the default nonlinear least-squares method in most libraries, and in this post we build it from scratch; [post 04b](../post04b-levenberg-marquardt-in-practice/) then runs it next to GD and GN.
+We now have two methods with opposite strengths. Gradient descent ([post 02](../post02a-gradient-descent/)) is safe: with a line search, every step lowers the cost. But it is slow. Gauss-Newton ([post 03](../post03a-gauss-newton-derived/)) is fast near the answer, but it trusts its linear model blindly: it can raise the cost, and with one bad range it ran off to infinity. **Levenberg-Marquardt** (LM) blends the two with a single knob, \(\lambda\), and turns that knob automatically, based on how well the linear model predicted the last step. It is the default nonlinear least-squares method in many libraries (MINPACK, Ceres, SciPy's `curve_fit`), and in this post we build it from scratch; [post 04b](../post04b-levenberg-marquardt-in-practice/) then runs it next to GD and GN.
 
 ## What We Will Learn
 
@@ -111,7 +111,8 @@ $$
 $$
 
 * \(\rho \approx 1\): the model was right. We can trust it more, so lower \(\lambda\) (more GN-like).
-* \(\rho\) small or negative: the model was wrong, maybe the cost even went up. Reject the step, raise \(\lambda\) (more GD-like, shorter), and try again from the same \(x\).
+* \(\rho\) small: the model was poor, so raise \(\lambda\) (more GD-like, shorter).
+* \(\rho \le 0\): the cost did not go down, so reject the step, raise \(\lambda\), and try again from the same \(x\).
 
 The predicted reduction has a neat closed form. Expand \(L\):
 
@@ -145,7 +146,7 @@ The starting value is \(\lambda_0 = \tau \cdot \max_j (J^\top J)_{jj}\), relativ
 
 {{< code file="optimization/post04/levenberg_marquardt.py" region="lm" title="Levenberg-Marquardt loop" >}}
 
-Note one detail: a rejected step still counts as an iteration, because it costs a linear solve and a cost evaluation, just like an accepted one. When we count iterations below, we count both.
+Note one detail: a rejected step still counts as an iteration, because it costs a linear solve and a cost evaluation, just like an accepted one. When we count iterations below, we count both. The loop stops when the gradient is tiny, when the step is tiny, or when an accepted step lowers the cost by less than \(10^{-12}\) of its value (the same idea as MINPACK's `ftol` test): from there on, the cost changes only in its last digits, and further steps would chase rounding noise.
 
 ## 7. The Trust-Region View
 
@@ -177,31 +178,31 @@ In [post 04b](../post04b-levenberg-marquardt-in-practice/), we run LM next to GD
 {{< quiz >}}
 - q: 'GN fails when \(J^\top J\) is singular. Why can the LM system \((J^\top J + \lambda I)\delta = -g\) never fail this way?'
   options:
-    - 'Because LM uses a line search.'
-    - 'Because \(J\) is always square in LM.'
-    - 'Because \(v^\top(J^\top J + \lambda I)v = \lVert Jv \rVert^2 + \lambda\lVert v \rVert^2 > 0\) for every \(v \neq 0\), so the system always has exactly one solution.'
+    - 'Because LM runs a line search, which skips any step from a singular system.'
+    - 'Because \(J\) is always square in LM, so \(J^\top J\) is always invertible.'
+    - 'Because \(J^\top J + \lambda I\) is positive definite for every \(\lambda > 0\).'
   answer: 2
-  explain: 'Adding \(\lambda > 0\) to the diagonal is enough: the matrix can never be singular. And, as in post 03, the solution always points downhill (\(g^\top\delta < 0\)).'
+  explain: 'For every \(v \neq 0\), \(v^\top(J^\top J + \lambda I)v = \lVert Jv \rVert^2 + \lambda\lVert v \rVert^2 > 0\), so the system always has exactly one solution. And, as in post 03, that solution always points downhill (\(g^\top\delta < 0\)).'
 - q: 'What does the LM step become as \(\lambda \to \infty\)?'
   options:
-    - 'A gradient-descent step \(\delta \approx -g/\lambda\): straight downhill, and very short.'
-    - 'The Gauss-Newton step.'
-    - 'A long step along the Gauss-Newton direction.'
+    - 'A gradient-descent step, \(\delta \approx -g/\lambda\), that is very short.'
+    - 'The Gauss-Newton step, \(\delta = -(J^\top J)^{-1} g\), at full length.'
+    - 'A long step along the Gauss-Newton direction, scaled up by \(\lambda\).'
   answer: 0
-  explain: '\(\lambda I\) dominates \(J^\top J\), so \(\lambda\delta \approx -g\). It is the other limit, \(\lambda \to 0\), that gives the GN step.'
+  explain: '\(\lambda I\) dominates \(J^\top J\), so \(\lambda\delta \approx -g\): straight downhill, with step size \(1/\lambda\). It is the other limit, \(\lambda \to 0\), that gives the GN step.'
 - q: 'What does Marquardt''s version \(\left(J^\top J + \lambda \operatorname{diag}(J^\top J)\right)\delta = -g\) change?'
   options:
-    - 'It makes the matrix invertible, which \(\lambda I\) cannot do.'
-    - 'It damps each variable relative to its own curvature, so the step no longer depends on the units we choose.'
-    - 'It removes the need for the gain ratio.'
+    - 'It makes the matrix invertible, which \(\lambda I\) alone cannot always do.'
+    - 'It damps each variable by its own curvature, so the units no longer matter.'
+    - 'It replaces the gain ratio, so \(\lambda\) can stay fixed for the whole run.'
   answer: 1
   explain: 'With \(\lambda I\), the large-\(\lambda\) step \(-g/\lambda\) is the badly scaled GD of post 02. With the diagonal, \(\delta_j \approx -g_j / (\lambda (J^\top J)_{jj})\).'
 - q: 'After a step, the gain ratio is \(\rho = -0.4\). What does LM do?'
   options:
-    - 'Accept the step and lower \(\lambda\).'
-    - 'Accept the step and keep \(\lambda\).'
-    - 'Stop: the method has diverged.'
-    - 'Reject the step, raise \(\lambda\), and try again from the same \(x\).'
+    - 'Accept the step, and lower \(\lambda\) to take a bolder step next.'
+    - 'Accept the step, but keep \(\lambda\) as it is for the next step.'
+    - 'Stop: a negative \(\rho\) means that the method has diverged.'
+    - 'Reject the step, raise \(\lambda\), and retry from the same \(x\).'
   answer: 3
   explain: 'A negative \(\rho\) means the cost went up: the model was wrong. Nielsen''s rule sets \(\lambda \leftarrow \lambda\nu\) and \(\nu \leftarrow 2\nu\), so repeated failures grow \(\lambda\) faster and faster.'
 - q: 'An accepted step multiplies \(\lambda\) by \(\max\left(\tfrac{1}{3},\; 1 - (2\rho - 1)^3\right)\). What happens to \(\lambda\) when \(\rho = 0.5\)?'

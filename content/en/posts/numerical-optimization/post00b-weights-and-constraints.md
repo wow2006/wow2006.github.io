@@ -47,7 +47,7 @@ $$
 
 For a single number, this is just \(\frac{1}{2} \sum_i r_i^2 / \sigma_i^2\): each residual is measured in units of its own standard deviation.{{< sidenote >}}\(^\top\) (transpose) turns a column of numbers into a row. \(r^\top \Omega\, r\) is a weighted sum of the squared entries of \(r\) when \(\Omega\) is diagonal (independent noise); a full \(\Omega\) also adds cross terms \(r_j \Omega_{jk} r_k\) with \(j \ne k\). With all weights 1, it is just \(\lVert r \rVert^2\).{{< /sidenote >}} A 5 cm error on a sensor with \(\sigma = 1\) cm counts as "5 sigmas", which is a lot. The same 5 cm error on a sensor with \(\sigma = 5\) cm counts as "1 sigma", which is normal.
 
-When all measurements are equally good, \(\Omega_i = I\) (the identity matrix) and we are back to \(\frac{1}{2}\lVert r \rVert^2\).{{< sidenote >}}\(I\) is the matrix version of the number 1: multiplying by it changes nothing.{{< /sidenote >}} In posts 00 to 04, we use \(\Omega = I\) to keep the math short. In post 05, the pose graph has position and angle residuals with very different units, and \(\Omega\) becomes important.
+When all measurements are equally good, \(\Omega_i = I\) (the identity matrix) and we are back to \(\frac{1}{2}\lVert r \rVert^2\).{{< sidenote >}}\(I\) is the matrix version of the number 1: multiplying by it changes nothing.{{< /sidenote >}} Apart from the robot picture in post 00a, posts 00 to 04 use \(\Omega = I\) to keep the math short. In [post 05](../post05a-pose-graph-residuals-and-jacobians/), the pose graph has position and angle residuals with very different units, and \(\Omega\) becomes important.
 
 ### What is covariance, really?
 
@@ -66,7 +66,7 @@ $$
 * The **diagonal** entries are the variances of each number on its own: how much \(x\) wanders, how much \(y\) wanders.
 * The **off-diagonal** entry \(\sigma_{xy}\) is the *covariance proper*: do the two errors move together? Zero means "independent". Positive means "when \(x\) is too big, \(y\) tends to be too big as well".
 
-The picture below shows 400 noisy readings for three different \(\Sigma\). Each grey dot is one measurement error; the red ellipse is the 1-sigma (solid) and 2-sigma (dashed) contour, which contains most of the dots.
+The picture below shows 400 noisy readings for three different \(\Sigma\). Each grey dot is one measurement error; the red ellipses are the 1-sigma (solid) and 2-sigma (dashed) contours. The 2-sigma ellipse contains most of the dots.
 
 ![Three clouds of dots with red ellipses: a round cloud for the identity covariance, a wide flat cloud when x is noisier than y, and a tilted thin cloud when x and y errors are correlated](/images/numerical-optimization/post00/covariance_2d.png)
 
@@ -74,7 +74,7 @@ The picture below shows 400 noisy readings for three different \(\Sigma\). Each 
 
 Now the link to the cost. The inverse \(\Omega = \Sigma^{-1}\) turns the picture upside down: directions where the cloud is **long** (lots of noise) get a **small** weight, and directions where it is **thin** (little noise) get a **big** weight. So \(r^\top \Omega\, r\) measures how far the residual \(r\) is from zero *in units of the ellipse*, not in plain centimetres. A residual of 3 cm along the long axis of the ellipse is unremarkable; the same 3 cm along the thin axis is a surprise, and the cost punishes it much more.
 
-For a diagonal \(\Sigma\) (no correlation) this reduces exactly to the per-number weights \(1/\sigma^2\) above. You can ignore the off-diagonal part until post 05.
+For a diagonal \(\Sigma\) (no correlation) this reduces exactly to the per-number weights \(1/\sigma^2\) above. Every weight in this series is diagonal, even in the pose graph of [post 05](../post05a-pose-graph-residuals-and-jacobians/), so you can ignore the off-diagonal part.
 
 ## 5. Two Meanings of "Constraint"
 
@@ -84,11 +84,11 @@ In robotics papers and libraries, you will see the word **constraint** all the t
 
 **(b) Hard constraints: rules that must hold exactly.** These come from classical constrained optimization: *equality* constraints like \(c(x) = 0\) and *inequality* constraints like \(c(x) \le 0\). They are not part of the cost. No amount of cost reduction is allowed to break them. Examples: "the first pose is at the origin", or "the speed is at most 2 m/s".
 
-This series is almost entirely about **(a)**. Every method we build minimizes a sum of soft terms. We meet **(b)** only once, in post 05: a pose graph only contains *relative* measurements, so we can move the whole map without changing any residual. To get a single answer, we fix the first pose exactly. This is called **gauge fixing**, and it is a hard equality constraint. We will handle it the simple way: we just do not let the solver change that pose.
+This series is almost entirely about **(a)**. Every method we build minimizes a sum of soft terms. We meet **(b)** only once, in [post 05](../post05b-sparsity-gauge-and-a-fair-comparison/#6-gauge-freedom-fixing-the-first-pose): a pose graph only contains *relative* measurements, so we can move the whole map without changing any residual. To get a single answer, we fix the first pose exactly. This is called **gauge fixing**, and it is a hard equality constraint. We will handle it the simple way: we just do not let the solver change that pose.
 
 ![Flow diagram: variables x go into the model h_i(x); its prediction and the observation z_i give the residual r_i = h_i(x) - z_i; squaring and adding gives the cost F; the optimizer changes x to make F smaller and the loop repeats; a side box says soft constraints are residual terms and hard constraints must hold exactly](/images/numerical-optimization/post00/vocabulary_loop.png)
 
-*The least-squares loop: everything up to the cost F is defined in this post, and posts 02–04 are three different ways to fill in the optimizer box.*
+*The least-squares loop: everything up to the cost F is defined in posts 00a and 00b, and [posts 02–04](../post02a-gradient-descent/) are three different ways to fill in the optimizer box.*
 
 In [post 00c](../post00c-a-first-fit-and-notation/), we fit a first line and fix the notation for the whole series.
 
@@ -104,23 +104,25 @@ In [post 00c](../post00c-a-first-fit-and-notation/), we fit a first line and fix
   explain: 'For one number the weight is \(1/\sigma^2\): \(1/1\) for A and \(1/25\) for B. Small noise means big information.'
 - q: 'In a \(2 \times 2\) covariance \(\Sigma\), what does a positive off-diagonal \(\sigma_{xy}\) mean?'
   options:
-    - 'When the \(x\) error is too big, the \(y\) error tends to be too big as well.'
-    - 'The \(x\) and \(y\) errors are independent.'
-    - '\(y\) is noisier than \(x\).'
-  answer: 0
+    - 'The \(x\) and \(y\) errors are independent of each other.'
+    - 'The \(y\) error tends to be larger than the \(x\) error.'
+    - 'When the \(x\) error is too big, the \(y\) error tends to be too.'
+  answer: 2
   explain: 'Zero means independent. A non-zero \(\sigma_{xy}\) tilts the noise ellipse along the diagonal.'
 - q: 'A pose-graph edge says "pose 7 is about 1 m in front of pose 6". What kind of constraint is it?'
   options:
-    - 'A hard equality constraint: it must hold exactly.'
-    - 'A soft constraint: a residual term the optimizer may break a little, at a price set by \(\Omega_i\).'
-    - 'An inequality constraint \(c(x) \le 0\).'
-  answer: 1
+    - 'A soft constraint: a cost term that the optimizer may break a little.'
+    - 'A hard equality constraint: the solver must make it hold exactly.'
+    - 'An inequality constraint \(c(x) \le 0\) on the distance between poses.'
+  answer: 0
+  explain: 'It only adds a term \(\frac{1}{2} r_i^\top \Omega_i r_i\) to the cost, and the information matrix \(\Omega_i\) says how expensive breaking it is.'
 - q: 'What is the only hard constraint in this series, and why is it needed?'
   options:
-    - 'Fixing the first pose (gauge fixing): with only relative measurements, the whole map can move without changing any residual.'
-    - 'Setting \(\Omega = I\), so that all measurements count the same.'
-    - 'A speed limit of 2 m/s, so the robot cannot jump.'
-  answer: 0
+    - 'A speed limit of 2 m/s, so that the robot cannot jump between poses.'
+    - 'Fixing the first pose: with only relative measurements, the map can move.'
+    - 'Setting \(\Omega = I\), so that every measurement counts the same.'
+  answer: 1
+  explain: 'Moving the whole map changes no residual, so fixing the first pose exactly (gauge fixing) picks one answer. The speed limit is only an example of a hard constraint; the series does not use it.'
 {{< /quiz >}}
 
 **Previous:** [Post 00a: The Least-Squares Problem, Words and Cost](../post00a-the-least-squares-problem/)

@@ -72,7 +72,7 @@ Same graph, \(\sigma_\theta = 5°\). The odometry now drifts by 2.2 m and 19° R
 
 We expected this case to show GN failing and LM saving the day. **It did not.** GN still converged, in 8 iterations, to the same optimum as LM and SciPy, and LM needed 14. On this problem, from this start, the extra safety of LM only cost time. The cost plot shows GN's second step making almost no progress (it nearly stalls at a cost of about \(10^4\)) before it finds its way, but it never goes up.
 
-GD, after 100 iterations, has turned the map by a large angle and is still far off (12° heading error). With 10,000 iterations, it gets close to the optimum (243.2 vs 242.4).
+GD, after 100 iterations, has barely un-turned the map: it is still rotated by about 39° (the start was off by about 43°), and its heading error is still about 12°. With 10,000 iterations, it gets close to the optimum (243.2 vs 242.4).
 
 The final costs are again close to the expected 235, and the ATE (0.106 m) is a bit larger than in the easy case, because the heading measurements are 5 times noisier.
 
@@ -87,9 +87,9 @@ easy: relative difference to scipy: GN 8.0e-15, LM 2.3e-14
 hard: relative difference to scipy: GN 9.7e-14, LM 8.2e-16
 ```
 
-The final costs agree to 13 or more digits, and so do the ATE and heading errors in the tables. The script asserts agreement to \(10^{-6}\).
+The final costs agree to 13 or more digits, and the ATE and heading errors in the tables match in every printed digit. The script asserts agreement to \(10^{-6}\).
 
-One practical note: for a sparse Jacobian, `trf` solves its inner linear problems approximately, with the iterative LSMR method. With the default LSMR tolerances, it took thousands of outer iterations here (up to about 100 s). Tightening LSMR's `atol` and `btol` to \(10^{-12}\) brought it down to 7 and 11 iterations. The SciPy timings in the tables also include the finite-difference Jacobians, so they are not comparable to our solvers.
+One practical note: for a sparse Jacobian, `trf` solves its inner linear problems approximately, with the iterative LSMR method. With the default LSMR tolerances, it took thousands of outer iterations here (up to about 100 s). Tightening LSMR's `atol` and `btol` to \(10^{-12}\) brought it down to 7 and 11 function evaluations. The SciPy timings in the tables also include the finite-difference Jacobians, so they are not comparable to our solvers.
 
 ## 11. Pushing the Noise Further
 
@@ -108,9 +108,11 @@ The hard start did not break GN. So how far can we push? The script runs a small
 | 20 | 3 | 7.99 | 500 | 2164.8 | 1.620 | 233 | 719.0 | 1.092 | 236.4 |
 | 20 | 4 | 8.19 | 500 | 932.1 | 1.108 | 195 | 1351.8 | 1.783 | 219.8 |
 
+Iteration counts can differ slightly between machines (on another run, LM needed 360 iterations instead of 358 at 10°/seed 4), and so can rounding-level numbers such as the SciPy differences above.
+
 Here the picture changes, and it is not a simple "LM wins":
 
-* **GN stops converging.** In 4 of the 8 runs, GN hit the 500-iteration limit. In the two we looked at more closely (8°/seed 4 and 20°/seed 3), GN ends up flipping between two states forever: the cost alternates 4549.4, 4324.2, 4549.4, 4324.2, ... This is the overshoot problem of post 03, at scale.
+* **GN stops converging.** In 4 of the 8 runs, GN hit the 500-iteration limit. In the two we looked at more closely, GN ends up flipping between two states forever: at 8°/seed 4 the cost alternates 4549.4, 4324.2, 4549.4, 4324.2, ..., and at 20°/seed 3 it alternates 2162.8, 2164.8, 2162.8, 2164.8, ... This is the overshoot problem of post 03, at scale.
 * **LM always stops**, and its cost never goes up. That is the seat belt working.
 * **But stopping is not the same as succeeding.** Where the good answer has a cost of 220 to 240, LM often stops at 383, 517, 719 or even 3108. It has found a **local minimum**: a wrong solution where some loops are "folded" the wrong way, and no small change can lower the cost. Damping makes the search safe, not global.
 * **Neither method is reliably better.** At 10° and 15° on seed 3, GN found the good answer and LM did not. At 15°/seed 4 and 20°/seed 3, LM ended lower than GN. On seed 4, both failed from 8° up.
@@ -143,41 +145,42 @@ It prints both tables, the sweep, the gauge and Jacobian checks, and writes the 
 {{< quiz >}}
 - q: 'On the easy start, LM needed 9 iterations to GN''s 5, without rejecting a single step. Why was it slower?'
   options:
-    - 'Its line search halved every step.'
-    - 'Its starting damping, \(\lambda_0 = 20.4\), heavily damps the weakest directions of \(H\) (eigenvalues around 0.16), exactly the ones that need the biggest correction.'
-    - 'It used a different cost function.'
+    - 'Its line search halved every step, so it needed almost twice as many steps.'
+    - 'Its starting damping, \(\lambda_0 = 20.4\), heavily damps the weakest directions of \(H\).'
+    - 'It used Marquardt''s \(\operatorname{diag}(J^\top J)\) scaling, which slows the start.'
   answer: 1
-  explain: 'It takes a few iterations of \(\lambda\) shrinking by up to 3 each time before LM behaves like GN.'
+  explain: 'Those directions have eigenvalues around 0.16, and they are exactly the ones that need the biggest correction. It takes a few iterations of \(\lambda\) shrinking by up to 3 each time before LM behaves like GN.'
 - q: 'On the easy start, GD was still almost 8% above the optimum cost after 10,000 iterations, while GN needed 5. What is the main reason?'
   options:
-    - 'The Armijo line search is implemented wrongly.'
-    - 'GD ran out of its 60 s time budget.'
-    - 'GD ignores the loop-closure edges.'
-    - 'The condition number of \(H\) is roughly \(10^5\), so GD makes only a tiny bit of progress along the weakest directions at each step.'
+    - 'The Armijo line search is implemented wrongly, so the steps are too short.'
+    - 'GD ran out of its 60 s time budget before it could reach the optimum.'
+    - 'GD ignores the loop-closure edges, so it minimizes a different cost.'
+    - 'The condition number of \(H\) is roughly \(10^5\), so GD crawls along the weak directions.'
   answer: 3
   explain: 'The largest eigenvalue of \(H\) is about \(2.6 \times 10^4\) and the smallest about 0.16. In post 02, a condition number of only 29 already cost GD 258 iterations.'
 - q: 'What happened on the hard start (\(\sigma_\theta = 5°\))?'
   options:
-    - 'GN diverged, and LM saved the day.'
-    - 'Both GN and LM stopped in a wrong local minimum.'
-    - 'GN converged in 8 iterations to the same optimum as LM (14 iterations) and SciPy.'
+    - 'GN diverged in the first steps, and LM saved the day with its damping.'
+    - 'Both GN and LM stopped in a wrong local minimum, far above 235.'
+    - 'GN converged in 8 iterations to the same optimum as LM and SciPy.'
   answer: 2
-  explain: 'We expected GN to fail, and it did not. On this problem, from this start, the extra safety of LM only cost time.'
+  explain: 'LM needed 14 iterations. We expected GN to fail, and it did not. On this problem, from this start, the extra safety of LM only cost time.'
 - q: 'How was the SciPy check kept independent of our hand-derived Jacobian?'
   options:
-    - 'Only the sparsity pattern was passed (`jac_sparsity`); SciPy computed the Jacobian with finite differences.'
-    - 'SciPy got our Jacobian, but in single precision.'
-    - 'SciPy solved a smaller graph.'
+    - 'Only the sparsity pattern was passed; SciPy computed the Jacobian by finite differences.'
+    - 'SciPy was given our Jacobian, but solved with its own method, `trf`.'
+    - 'SciPy solved a separate, smaller graph, so no Jacobian code was shared.'
   answer: 0
-  explain: 'The final costs agree to 13 or more digits. The script asserts agreement to \(10^{-6}\).'
+  explain: 'The pattern was passed as `jac_sparsity`. The final costs agree to 13 or more digits. The script asserts agreement to \(10^{-6}\).'
 - q: 'In the noise sweep, LM always stopped and its cost never went up. Does that mean LM found the good answer?'
   options:
-    - 'Yes: damping guarantees the global minimum.'
-    - 'No: it often stopped at a cost of 383, 517, 719 or even 3108, where the good answer has 220 to 240. Damping makes the search safe, not global.'
-    - 'Yes, but only on seed 4.'
+    - 'Yes: damping guarantees the global minimum, since the cost never goes up.'
+    - 'No: it often stopped at a cost far above the 220 to 240 of the good answer.'
+    - 'Yes, but only on seed 4; on seed 3 it diverged at high noise.'
   answer: 1
-  explain: 'LM landed in local minima where some loops are folded the wrong way. Real systems fix this with a better initial guess, not a better local optimizer.'
+  explain: 'It stopped at 383, 517, 719 or even 3108: local minima where some loops are folded the wrong way. Damping makes the search safe, not global. Real systems fix this with a better initial guess, not a better local optimizer.'
 {{< /quiz >}}
 
 **Previous:** [Post 05b: Sparsity, Gauge Freedom and a Fair Comparison](../post05b-sparsity-gauge-and-a-fair-comparison/)
 **Back to the start:** [Post 00a: The Least-Squares Problem, Words and Cost](../post00a-the-least-squares-problem/)
+**Next series:** [SLAM, Post 00a: What Is SLAM? The Chicken-and-Egg Problem](../../slam/post00a-what-is-slam/)

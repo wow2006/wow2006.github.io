@@ -43,7 +43,7 @@ The model, the residuals and the cost are three tiny functions that follow the d
 
 {{< code file="optimization/post00/line_fit.py" region="model" title="Model, residuals and cost" >}}
 
-We will learn how to *find* the best line in the next post. For now, the script uses `numpy.linalg.lstsq` and prints:
+We will learn how to *find* the best line in [the next post](../post01a-linear-least-squares/). For now, the script uses `numpy.linalg.lstsq` and prints:
 
 ```text {title="Output: true vs best line"}
 true x  = [0.8 1.5]
@@ -60,7 +60,7 @@ The pink segments are the residuals. Least squares picks the line that makes the
 
 *The same fit with every word labelled: if each residual is a spring that stores ½ r_i² of energy, the least-squares line is where the springs leave it at rest, at the smallest total energy F.*
 
-Try it yourself below. Move the line and watch its cost against the best line and the true line. Then add a faulty reading, and see how a weight of 1/25 ([post 00b, section 4](../post00b-weights-and-constraints/#4-trusting-some-measurements-more-the-information-matrix)) stops one bad sensor from pulling the fit.
+Try it yourself below. Move the line and watch its cost against the best line and the true line. Then add a faulty reading, and see how a weight of 1/25 ([post 00b, section 4](../post00b-weights-and-constraints/#4-trusting-some-measurements-more-the-information-matrix)) mostly stops one bad sensor from pulling the fit.
 
 <details><summary style="cursor:pointer;margin:.5em 0">Interactive: move the line, add a faulty reading, watch the cost</summary>
 
@@ -72,7 +72,7 @@ Try it yourself below. Move the line and watch its cost against the best line an
 
 One result may surprise you: the best line has a **lower** cost than the true line (2.1610 vs 2.2048). This is not a bug. The best line fits *this particular* noise as well as possible, and the true line does not care about our noise. With more data, the best line gets closer to the true one, but it fits the data it has, not the truth.
 
-The script has a few `assert` checks at the end: moving the best \(x\) a little in any direction makes the cost worse, and the residuals of a line with an intercept sum to zero.
+The script has a few `assert` checks right after the printout: moving the best \(x\) a little in any direction makes the cost worse, and the residuals of a line with an intercept sum to zero.
 
 {{< code file="optimization/post00/line_fit.py" title="Full line-fit program" >}}
 
@@ -94,10 +94,10 @@ We will use these symbols in every post:{{< sidenote >}}\(J = \partial r / \part
 | \(r_i(x) = h_i(x) - z_i\) | residual (predicted minus measured); stacked: \(r(x) \in \mathbb{R}^m\) |
 | \(\Omega_i = \Sigma_i^{-1}\) | information matrix (inverse covariance) |
 | \(F(x) = \frac{1}{2}\sum_i r_i^\top \Omega_i r_i\) | cost; \(= \frac{1}{2}\lVert r \rVert^2\) when \(\Omega = I\) |
-| \(J = \partial r / \partial x\) | Jacobian, an \(m \times n\) matrix (post 01b) |
-| \(g = J^\top \Omega r\) | gradient of \(F\) (post 02) |
-| \(H = J^\top \Omega J\) | Gauss-Newton approximation of the Hessian (post 03) |
-| \(x \leftarrow x + \delta\) | update step; for poses \(x \leftarrow x \boxplus \delta\), with angle wrapping (post 05) |
+| \(J = \partial r / \partial x\) | Jacobian, an \(m \times n\) matrix ([post 01b](../post01b-nonlinear-least-squares/)) |
+| \(g = J^\top \Omega r\) | gradient of \(F\) ([post 02](../post02a-gradient-descent/)) |
+| \(H = J^\top \Omega J\) | Gauss-Newton approximation of the Hessian ([post 03](../post03a-gauss-newton-derived/)) |
+| \(x \leftarrow x + \delta\) | update step; for poses \(x \leftarrow x \boxplus \delta\), with angle wrapping ([post 05](../post05a-pose-graph-residuals-and-jacobians/)) |
 
 ## Key Takeaways
 
@@ -108,32 +108,32 @@ We will use these symbols in every post:{{< sidenote >}}\(J = \partial r / \part
 {{< quiz >}}
 - q: 'In the line fit, what is the state \(x\), and what are the \(t_i\)?'
   options:
-    - '\(x = (a, b)\), the slope and the intercept; the \(t_i\) are the known places where we measured, not part of the state.'
-    - '\(x = (t_1, \dots, t_{20})\), the places where we measured.'
-    - '\(x = (z_1, \dots, z_{20})\), the measurements.'
-  answer: 0
-  explain: 'The model \(h_i(x) = a\, t_i + b\) predicts what we should measure at the known place \(t_i\).'
+    - '\(x = (t_1, \dots, t_{20})\), the places where we measured; \(a\) and \(b\) are known.'
+    - '\(x = (a, b)\), the slope and the intercept; the \(t_i\) are known places.'
+    - '\(x = (z_1, \dots, z_{20})\), the measurements; the \(t_i\) are their residuals.'
+  answer: 1
+  explain: 'The \(t_i\) are where we measured: known, not part of the state. The model \(h_i(x) = a\, t_i + b\) predicts what we should measure at the known place \(t_i\).'
 - q: 'In the line fit, the best line has a lower cost than the true line (2.1610 vs 2.2048). Why?'
   options:
-    - 'A bug in `numpy.linalg.lstsq`.'
-    - 'The true line was generated with the wrong slope.'
-    - 'The best line fits this particular noise; the true line does not care about our noise.'
-  answer: 2
+    - 'The best line fits this particular noise; the true line does not care about it.'
+    - 'A small rounding bug in how `numpy.linalg.lstsq` solves the system.'
+    - 'The true line was generated with a slightly wrong slope and intercept.'
+  answer: 0
   explain: 'With noisy data, the best fit is the best explanation of the data we have, not the truth. More data brings it closer to the true line.'
 - q: 'Why are the residuals in the line fit drawn vertical, not perpendicular to the line?'
   options:
+    - 'Vertical segments are always shorter than perpendicular ones.'
+    - 'Perpendicular residuals cannot be squared and added up.'
     - 'We assume the \(t_i\) are exact and only the \(z_i\) are noisy.'
-    - 'Vertical segments are always shorter.'
-    - 'Perpendicular residuals cannot be squared.'
-  answer: 0
+  answer: 2
   explain: '\(r_i = a\, t_i + b - z_i\) only measures the error in \(z\), at the known place \(t_i\).'
 - q: 'In the notation table, what is \(H = J^\top \Omega J\)?'
   options:
-    - 'The Gauss-Newton approximation of the Hessian (post 03).'
-    - 'The information matrix of one measurement.'
-    - 'The gradient of \(F\).'
-  answer: 0
-  explain: 'The gradient is \(g = J^\top \Omega r\) (post 02), and the information matrix is \(\Omega_i = \Sigma_i^{-1}\).'
+    - 'The information matrix of one measurement, \(\Sigma_i^{-1}\).'
+    - 'The Gauss-Newton approximation of the Hessian.'
+    - 'The gradient of \(F\), with the weights \(\Omega\).'
+  answer: 1
+  explain: 'It is the Hessian approximation of [post 03](../post03a-gauss-newton-derived/). The gradient is \(g = J^\top \Omega r\) ([post 02](../post02a-gradient-descent/)), and the information matrix is \(\Omega_i = \Sigma_i^{-1}\).'
 {{< /quiz >}}
 
 **Previous:** [Post 00b: Weights and Constraints](../post00b-weights-and-constraints/)

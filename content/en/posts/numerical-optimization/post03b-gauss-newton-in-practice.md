@@ -78,7 +78,7 @@ The error is multiplied by 0.084 per step, so the cost gap (which is quadratic i
 
 Pure GN has no safety net. Here are the ways it breaks.
 
-**1. \(J^\top J\) is singular or nearly singular.** Then \(H\delta = -g\) has no unique solution, or a huge one. This happens when the measurements do not pin down all the variables. Examples: too few beacons; a robot sitting exactly on a beacon (the unit vector is undefined); and, in every pose graph, the freedom to move the whole map (post 05). A nearly singular \(J^\top J\) is worse than an exactly singular one, because the solver does not complain. It just returns an enormous step.
+**1. \(J^\top J\) is singular or nearly singular.** Then \(H\delta = -g\) has no unique solution, or a huge one. This happens when the measurements do not pin down all the variables. Examples: too few beacons, and, in every pose graph, the freedom to move the whole map (post 05). (A robot exactly on a beacon is a different problem: the unit vector is undefined there, so \(J\) itself is undefined.) A nearly singular \(J^\top J\) is worse than an exactly singular one, because the solver does not complain. It just returns an enormous step.
 
 **2. Overshoot from a far start.** The linear model is only good for small steps (post 01b showed its error grows like \(\lVert\delta\rVert^2\)). Far from the minimum, GN may take a step that the linear model loves and the real cost hates. We saw it in case A: the cost went from 7.60 to 33.46 in the first step. Here GN was lucky and recovered. Nothing guarantees that.
 
@@ -118,36 +118,36 @@ python3 gauss_newton.py .
 {{< quiz >}}
 - q: 'In case A, the cost went up from 7.60 to 33.46 in the first step. Why did GN accept that step?'
   options:
-    - 'It has a bug in its Jacobian.'
-    - 'Pure GN has no step size and no line search: it trusts its linear model and takes the full step, even if the cost goes up.'
-    - 'The cost always goes up in the first step of any method.'
+    - 'Its Jacobian had a bug, so the linear model pointed the wrong way.'
+    - 'Pure GN never checks the cost: it takes the full step its linear model gives.'
+    - 'Its line search allowed one uphill step to escape the starting valley.'
   answer: 1
-  explain: 'Here GN was lucky and recovered, converging in 10 iterations. Nothing guarantees that. Trusting the model only where it has proved itself is Levenberg-Marquardt, next.'
+  explain: 'Pure GN has no step size and no line search: it trusts its linear model and takes the full step, even if the cost goes up. Here GN was lucky and recovered, converging in 10 iterations. Nothing guarantees that. Trusting the model only where it has proved itself is Levenberg-Marquardt, next.'
 - q: 'Near the minimum, one GN step gives \(e_{k+1} \approx -(J^\top J)^{-1} S\, e_k\). If the residuals at the solution are zero (a perfect fit), how does GN converge?'
   options: ['It does not converge', 'Linearly, with a factor close to 1', 'In exactly one step, from any start', 'Quadratically, like Newton']
   answer: 3
   explain: 'Zero residuals make \(S = 0\). In case A, \(S\) was small but not zero: the local rate was 0.084, so the cost gap dropped by about two orders of magnitude per iteration.'
 - q: 'Why is a nearly singular \(J^\top J\) worse than an exactly singular one?'
   options:
-    - 'It makes the cost go up.'
-    - 'The solver does not complain: it just returns an enormous step.'
-    - 'It can only happen in pose graphs.'
+    - 'It always makes the cost go up, while a singular one leaves it unchanged.'
+    - 'The solver does not complain: it quietly returns an enormous step.'
+    - 'It only happens in pose graphs, where it is much harder to detect.'
   answer: 1
-  explain: 'It happens when the measurements do not pin down all the variables: too few beacons, a robot sitting exactly on a beacon, or the freedom to move a whole pose graph (post 05).'
+  explain: 'It happens when the measurements do not pin down all the variables: too few beacons, or the freedom to move a whole pose graph (post 05).'
 - q: 'In case B (one range 4 m too long), \(\lVert S \rVert = 0.105\) looks small next to the large eigenvalue 3.9 of \(J^\top J\). Why does GN still run away?'
   options:
-    - 'Because SciPy found a different minimum.'
-    - 'Because the start \((-2, 8)\) is far from the minimum.'
-    - 'Because in the weak direction \(J^\top J\) has eigenvalue 0.101, as small as \(S\), so the local rate becomes 1.039.'
+    - 'Because the bad range leaves no minimum near the start for GN to converge to.'
+    - 'Because the start \((-2, 8)\) is too far from the minimum for the linear model to hold.'
+    - 'Because in the weak direction \(J^\top J\) has eigenvalue 0.101, as small as \(S\) itself.'
   answer: 2
-  explain: 'A rate above 1 means GN is not even locally convergent: started a millimeter from the minimum, it would still drift away, flipping sides at each step.'
+  explain: 'In that direction, dropping \(S\) is a big error, and the local rate becomes 1.039. A rate above 1 means GN is not even locally convergent: started a millimeter from the minimum, it would still drift away, flipping sides at each step.'
 - q: 'With the two-beacon problem of post 01b, GN started below the beacons converges to the mirror solution. Which failure is this?'
   options:
-    - 'A wrong basin: GN converges to the minimum of the basin it lands in.'
-    - 'A singular \(J^\top J\).'
-    - 'A large-residual problem.'
+    - 'A wrong basin: GN converges to the minimum of the valley it lands in.'
+    - 'A singular \(J^\top J\): the solver returns a huge step that lands on the mirror.'
+    - 'A large-residual problem: \(S\) is large there, so GN settles at the wrong point.'
   answer: 0
-  explain: 'This is true for every local method, not just GN.'
+  explain: 'Even when GN converges, it converges to the minimum of the basin it lands in. This is true for every local method, not just GN.'
 {{< /quiz >}}
 
 **Previous:** [Post 03a: Gauss-Newton, Derived](../post03a-gauss-newton-derived/)

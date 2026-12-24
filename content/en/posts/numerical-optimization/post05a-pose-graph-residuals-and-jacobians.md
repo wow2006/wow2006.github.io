@@ -34,7 +34,7 @@ So far, our test problem had two unknowns. Real SLAM problems have thousands. In
 
 ## 1. The Pose Graph
 
-A **pose** is where the robot is and which way it faces: \(x_k = (x_k, y_k, \theta_k)\) for pose \(k\). In 2D, the set of all such poses is called **SE(2)**, the special Euclidean group: all rotations and translations of the plane. The state is all poses stacked: with 400 poses, \(x \in \mathbb{R}^{1200}\).{{< sidenote >}}\(x \in \mathbb{R}^{1200}\) reads "\(x\) is a list of 1200 real numbers": 3 numbers for each of the 400 poses. The small \(k\) in \(x_k\) is just a counter.{{< /sidenote >}}
+A **pose** is where the robot is and which way it faces: \(x_k = (x_k, y_k, \theta_k)\) for pose \(k\). (The letter does double duty: on the left, \(x_k\) is the whole pose; inside the brackets, it is only the pose's \(x\)-coordinate. The context always tells which.) In 2D, the set of all such poses is called **SE(2)**, the special Euclidean group: all rotations and translations of the plane. The state is all poses stacked: with 400 poses, \(x \in \mathbb{R}^{1200}\).{{< sidenote >}}\(x \in \mathbb{R}^{1200}\) reads "\(x\) is a list of 1200 real numbers": 3 numbers for each of the 400 poses. The small \(k\) in \(x_k\) is just a counter.{{< /sidenote >}}
 
 The robot never measures where it *is*. It measures where it moved *relative to where it was*. Each such measurement links two poses \(i\) and \(j\), so we draw it as an **edge** in a graph whose nodes are poses. Two kinds of edges:
 
@@ -144,45 +144,45 @@ In [post 05b](../post05b-sparsity-gauge-and-a-fair-comparison/), we put these bl
 ## Key Takeaways
 
 * The initial guess is the chained noisy odometry: what the robot would believe without loop closures, visibly drifted.
-* A 2D pose graph has one residual per edge: the measured relative pose minus the predicted one, with the angle wrapped to \((-\pi, \pi]\). Each edge's Jacobian has two \(3 \times 3\) blocks, \(A_{ij}\) and \(B_{ij}\), which we derived and checked against finite differences.
+* A 2D pose graph has one residual per edge: the predicted relative pose minus the measured one, with the angle wrapped to \((-\pi, \pi]\). Each edge's Jacobian has two \(3 \times 3\) blocks, \(A_{ij}\) and \(B_{ij}\), which we derived and checked against finite differences.
 * Whitening each residual and each Jacobian row with \(\Omega^{1/2}\) lets every formula from posts 02 to 04 apply unchanged, with \(\Omega = I\).
 
 {{< quiz >}}
 - q: 'What is the initial guess for the solvers?'
   options:
-    - 'The ground truth, plus a little noise.'
-    - 'The noisy odometry chained from the true first pose: what the robot would believe without loop closures.'
-    - 'All 400 poses at the origin.'
+    - 'The ground truth plus a little noise, so every solver starts close.'
+    - 'The noisy odometry chained from the true first pose, with no loop closures.'
+    - 'All 400 poses at the origin, so no solver gets a head start.'
   answer: 1
-  explain: 'It is visibly drifted. The easy and the hard case use the same trajectory, the same edges and the same random draws; only the heading noise is 5 times larger in the hard case.'
+  explain: 'It is what the robot would believe without loop closures, and it is visibly drifted. The easy and the hard case use the same trajectory, the same edges and the same random draws; only the heading noise is 5 times larger in the hard case.'
 - q: 'Why is the angle part of every residual wrapped to \((-\pi, \pi]\)?'
   options:
-    - 'Because \(179°\) and \(-179°\) are only \(2°\) apart: without wrapping, a small error looks enormous and the optimizer tries to unwind it with a full turn.'
-    - 'Because SciPy cannot handle angles larger than \(\pi\).'
-    - 'Because wrapping makes \(H\) sparse.'
+    - 'Because \(179°\) and \(-179°\) are only \(2°\) apart, not \(358°\).'
+    - 'Because SciPy cannot handle angles larger than \(\pi\) in a residual.'
+    - 'Because wrapping makes \(H\) sparse, so a sparse solver can be used.'
   answer: 0
-  explain: 'For the same reason, the update is \(x \boxplus \delta\): add the step, then wrap every heading.'
+  explain: 'Without wrapping, a small error looks enormous and the optimizer tries to unwind it with a full turn. For the same reason, the update is \(x \boxplus \delta\): add the step, then wrap every heading.'
 - q: 'The residual \(r_{ij}\) of one edge depends on which variables?'
   options:
-    - 'On all 400 poses.'
-    - 'Only on poses \(i\) and \(j\), so its Jacobian has just two non-zero \(3 \times 3\) blocks, \(A_{ij}\) and \(B_{ij}\).'
-    - 'Only on pose \(j\).'
+    - 'On all 400 poses, because the odometry chains every pose to the one before.'
+    - 'Only on poses \(i\) and \(j\), so its Jacobian has just two non-zero blocks.'
+    - 'Only on pose \(j\), because pose \(i\) is held fixed as the reference.'
   answer: 1
-  explain: 'That is why \(J\) has only 0.50% non-zeros, and why \(H\) has the pattern of the graph itself.'
+  explain: 'The two blocks are \(3 \times 3\): \(A_{ij}\) and \(B_{ij}\). That is why only 0.33% of the entries of \(J\) are non-zero, and why \(H\) has the pattern of the graph itself.'
 - q: 'How does the script check the hand-derived Jacobians?'
   options:
-    - 'It compares the full Jacobian with central finite differences at the initial guess: the largest difference, relative to the largest entry, is below \(10^{-9}\).'
-    - 'It does not: the derivation is trusted.'
-    - 'It only checks that the final cost matches SciPy.'
+    - 'It compares the full Jacobian with central finite differences at the initial guess.'
+    - 'It does not: the derivation in the post is checked by hand instead.'
+    - 'It only checks that the final cost agrees with SciPy''s to many digits.'
   answer: 0
-  explain: 'The largest relative difference is \(7.5 \times 10^{-10}\) (easy) and \(2.2 \times 10^{-10}\) (hard). Hand-derived Jacobians are the most common source of bugs in this kind of code.'
+  explain: 'The largest difference, relative to the largest entry, is below \(10^{-9}\): \(7.5 \times 10^{-10}\) (easy) and \(2.2 \times 10^{-10}\) (hard). Hand-derived Jacobians are the most common source of bugs in this kind of code.'
 - q: 'What does whitening do?'
   options:
-    - 'It removes the loop-closure edges with large residuals.'
-    - 'It wraps every angle to \((-\pi, \pi]\).'
-    - 'It multiplies each residual and each Jacobian row by \(\Omega^{1/2}\), so that all formulas from posts 02 to 04 apply unchanged, with \(\Omega = I\).'
+    - 'It removes the loop-closure edges whose residuals are too large to trust.'
+    - 'It wraps every angle to \((-\pi, \pi]\) before the residual is formed.'
+    - 'It multiplies each residual and each Jacobian row by \(\Omega^{1/2}\).'
   answer: 2
-  explain: 'The cost does not change: \(\frac{1}{2}\lVert \Omega^{1/2} r \rVert^2 = \frac{1}{2} r^\top \Omega r\).'
+  explain: 'Then all formulas from posts 02 to 04 apply unchanged, with \(\Omega = I\). The cost does not change: \(\frac{1}{2}\lVert \Omega^{1/2} r \rVert^2 = \frac{1}{2} r^\top \Omega r\).'
 {{< /quiz >}}
 
 **Previous:** [Post 04b: Levenberg-Marquardt in Practice](../post04b-levenberg-marquardt-in-practice/)

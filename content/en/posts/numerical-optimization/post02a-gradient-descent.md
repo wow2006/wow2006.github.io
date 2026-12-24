@@ -53,11 +53,11 @@ $$
 \boxed{g = \nabla F(x) = J^\top r}
 $$
 
-With an information matrix, the cost is \(\frac{1}{2} \sum_i r_i^\top \Omega_i r_i\), and the same steps give \(g = J^\top \Omega\, r\) (where \(\Omega\) is block-diagonal with the \(\Omega_i\) on its diagonal). In code, we usually *whiten* the problem instead: multiply each residual and its Jacobian rows by \(\Omega_i^{1/2}\). Then \(\Omega\) disappears and every formula looks like the \(\Omega = I\) case. We will do that in post 05.
+With an information matrix, the cost is \(\frac{1}{2} \sum_i r_i^\top \Omega_i r_i\), and the same steps give \(g = J^\top \Omega\, r\) (where \(\Omega\) is block-diagonal with the \(\Omega_i\) on its diagonal). In code, we usually *whiten* the problem instead: multiply each residual and its Jacobian rows by \(\Omega_i^{1/2}\). Then \(\Omega\) disappears and every formula looks like the \(\Omega = I\) case. We will do that in [post 05](../post05a-pose-graph-residuals-and-jacobians/).
 
 Notice what we need: only the residuals and the Jacobian. We already have both from post 01b. For our range-only problem, the gradient is one line:
 
-{{< code file="optimization/post02/gradient_descent.py" region="gradient" >}}
+{{< code file="optimization/post02/gradient_descent.py" region="gradient" title="Gradient of the range-only cost" >}}
 
 The script checks it against finite differences of \(F\).
 
@@ -106,7 +106,7 @@ One small trick: at each iteration, we start from twice the last accepted step, 
 
 {{< code file="optimization/post02/gradient_descent.py" region="gd" title="Gradient descent with backtracking" >}}
 
-Stopping rules: we stop when the gradient is tiny (\(\lVert g \rVert_\infty < 10^{-8}\)), when the step is tiny (\(< 10^{-10}\)), or after 1000 iterations.{{< sidenote >}}\(\lVert g \rVert_\infty\) is the largest entry of \(g\), ignoring its sign.{{< /sidenote >}} We will use the same rules for Gauss-Newton and Levenberg-Marquardt, so the comparison in post 04 is fair.
+Stopping rules: we stop when the gradient is tiny (\(\lVert g \rVert_\infty < 10^{-8}\)), when the step is tiny (\(< 10^{-10}\)), or after 1000 iterations.{{< sidenote >}}\(\lVert g \rVert_\infty\) is the largest entry of \(g\), ignoring its sign.{{< /sidenote >}} We will use the same rules for Gauss-Newton and Levenberg-Marquardt (which adds one more, see [post 04a](../post04a-levenberg-marquardt/#6-the-algorithm)), so the comparison in [post 04](../post04b-levenberg-marquardt-in-practice/#8-three-methods-one-problem) is fair.
 
 ## 4. GD on the Range-Only Problem
 
@@ -146,29 +146,29 @@ Why GD zig-zags, and what sets that factor, is the topic of [post 02b](../post02
 
 {{< quiz >}}
 - q: 'What is the gradient of the least-squares cost \(F(x) = \frac{1}{2} \sum_i r_i(x)^2\)?'
-  options: ['\(J r\)', '\(J^\top J\)', '\(J^\top r\)']
-  answer: 2
+  options: ['\(J r\)', '\(J^\top r\)', '\(J^\top J\)']
+  answer: 1
   explain: 'By the chain rule, \(\partial F / \partial x_j = \sum_i J_{ij} r_i\), which is entry \(j\) of \(J^\top r\). With an information matrix, it becomes \(J^\top \Omega r\).'
 - q: 'Why does gradient descent step along \(-g\)?'
   options:
-    - 'It is the direction of steepest descent: \(g^\top d\) is most negative when \(d\) points opposite to \(g\).'
-    - 'It always points straight at the minimum.'
-    - 'It is the only direction in which the cost goes down.'
-  answer: 0
-  explain: 'It points almost straight at the minimum only on a round bowl. In a narrow valley, it points mostly across the valley.'
+    - 'Because it always points straight at the minimum of the cost.'
+    - 'Because it is the only direction in which the cost goes down.'
+    - 'Because \(g^\top d\) is most negative when \(d\) points opposite to \(g\).'
+  answer: 2
+  explain: 'That makes \(-g\) the direction of steepest descent. It points almost straight at the minimum only on a round bowl; in a narrow valley, it points mostly across the valley.'
 - q: 'What does the Armijo condition ask of a step size \(\alpha\)?'
   options:
-    - 'Only that the cost goes down, by any amount.'
-    - 'That the cost drops by at least a small fraction \(c\) of the drop \(\alpha \lVert g \rVert^2\) that the linear model predicts.'
-    - 'That the gradient at the new point is zero.'
-  answer: 1
+    - 'That the cost drops by at least a fraction \(c\) of the predicted drop \(\alpha \lVert g \rVert^2\).'
+    - 'Only that the cost goes down, \(F(x - \alpha g) < F(x)\), by any amount at all.'
+    - 'That the gradient at the new point \(x - \alpha g\) is exactly zero.'
+  answer: 0
   explain: 'With \(c = 10^{-4}\), we ask for at least 0.01% of the predicted drop. Backtracking halves \(\alpha\) until the condition holds.'
 - q: 'Why does GD zig-zag down the curved valley of the range-only problem?'
   options:
-    - 'Because the line search halves the step too often.'
-    - 'Because the step size is fixed at 1.'
-    - 'Because at each point the steepest direction points mostly across the valley, toward the nearest wall, not along it.'
-  answer: 2
+    - 'Because the line search halves the step too often, so steps stay too short.'
+    - 'Because the steepest direction points mostly across the valley, not along it.'
+    - 'Because the step size is fixed at 1, so every step overshoots the floor.'
+  answer: 1
   explain: 'It steps across, overshoots a bit, and the next gradient points back across. Each step makes only a little progress along the valley floor.'
 {{< /quiz >}}
 

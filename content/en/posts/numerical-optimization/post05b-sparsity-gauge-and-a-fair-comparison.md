@@ -32,9 +32,9 @@ This is part two of post 05. In [post 05a](../post05a-pose-graph-residuals-and-j
 
 ## 5. Sparse Matrices
 
-The stacked Jacobian \(J\) has \(3 \times 556 = 1668\) rows (one per residual number) and 1197 columns (3 per pose, for the 399 poses we optimize; section 6 explains why not 400). But each row block touches only 2 poses. The script counts: \(J\) has 9990 non-zeros, 0.50% of its entries.
+The stacked Jacobian \(J\) has \(3 \times 556 = 1668\) rows (one per residual number) and 1197 columns (3 per pose, for the 399 poses we optimize; section 6 explains why not 400). But each row block touches only 2 poses. The script counts: \(J\) stores 9990 entries (0.50% of the total), and 6654 of them are actually non-zero (0.33%); the rest are entries that are always zero, such as the 0s in \(A_{ij}\) and \(B_{ij}\).
 
-The same holds for \(H = J^\top \Omega J\): 8329 non-zeros, 0.58%. Its block \((k, l)\) is non-zero only if poses \(k\) and \(l\) share an edge (or \(k = l\)). The pattern of \(H\) is the pattern of the graph itself. Storing it as a dense \(1200 \times 1200\) matrix and solving with dense Cholesky would cost \(O(n^3)\); for a city-sized map with \(10^6\) poses, that is impossible.{{< sidenote >}}\(O(n^3)\) means the work grows like the cube of the size: twice as many poses, about eight times the work.{{< /sidenote >}} Sparse solvers only store and touch the non-zeros.
+The same holds for \(H = J^\top \Omega J\): 8329 non-zeros, 0.58%. Its block \((k, l)\) is non-zero only if poses \(k\) and \(l\) share an edge (or \(k = l\)). The pattern of \(H\) is the pattern of the graph itself. Storing it as a dense \(1197 \times 1197\) matrix and solving with dense Cholesky would cost \(O(n^3)\); for a city-sized map with \(10^6\) poses, that is impossible.{{< sidenote >}}\(O(n^3)\) means the work grows like the cube of the size: twice as many poses, about eight times the work.{{< /sidenote >}} Sparse solvers only store and touch the non-zeros.
 
 We build \(J\) as a `scipy.sparse` matrix (the row and column indices are computed once, only the values change per iteration), form \(H = J^\top J\) as a sparse product, and solve \(H\delta = -g\) with `scipy.sparse.linalg.spsolve`.{{< sidenote >}}\(g = J^\top \Omega r\) is the gradient: the slope of the cost, pointing uphill.{{< /sidenote >}} SciPy uses SuperLU here, a sparse LU factorization, with a COLAMD *fill-reducing ordering*: it reorders the variables so that the factors stay sparse. Real SLAM libraries do the same with sparse Cholesky (CHOLMOD, or Eigen's), and the choice of variable ordering matters a lot for their speed.
 
@@ -70,7 +70,7 @@ All three methods get exactly the same conditions:
 {{< code file="optimization/post05/pose_graph.py" region="stopping" title="Shared stopping rules" >}}
 
 * **GD** uses the backtracking Armijo line search of post 02. **GN** takes the full step, as in post 03. **LM** uses \(\lambda I\) damping with Nielsen's rule and \(\tau = 10^{-3}\), as in post 04.{{< sidenote >}}\(\tau\) (tau) sets LM's starting damping, relative to the size of \(H\).{{< /sidenote >}} A rejected LM step counts as an iteration.
-* Each solver runs 5 times; the table shows the median wall time.
+* GD, GN and LM each run 5 times; the table shows the median wall time. The "GD, 10000 iter" and "scipy trf" rows are single runs, and for SciPy the iterations column counts function evaluations (`nfev`).
 
 {{< code file="optimization/post05/pose_graph.py" region="solvers" title="GD, GN and LM solvers" >}}
 
@@ -81,7 +81,7 @@ All three methods get exactly the same conditions:
 
 {{< code file="optimization/post05/pose_graph.py" region="metrics" title="Align and measure errors" >}}
 
-**What is a good final cost?** At the true optimum of a correct model, \(2F\) behaves like a chi-squared variable with (residuals − variables) degrees of freedom: \(1668 - 1197 = 471\). So we expect \(F\) around 235. A much larger final cost means the solver is not at the global optimum.
+**What is a good final cost?** At the true optimum of a correct model, \(2F\) behaves like a chi-squared variable with (residuals − variables) degrees of freedom: \(1668 - 1197 = 471\).{{< sidenote >}}Add up the squares of \(k\) independent random numbers, each with the standard bell-curve noise: the sum is a *chi-squared* variable with \(k\) *degrees of freedom*, and its average is \(k\). Our whitened residuals are such noise, but the solver uses its 1197 variables to soak up part of it, so only 471 of the 1668 squares are really free to vary.{{< /sidenote >}} So we expect \(F\) around 235. A much larger final cost means the solver is not at the global optimum.
 
 With the rules set, [post 05c](../post05c-pose-graph-benchmark-gd-gn-lm/) runs all three methods.
 
@@ -94,32 +94,32 @@ With the rules set, [post 05c](../post05c-pose-graph-benchmark-gd-gn-lm/) runs a
 {{< quiz >}}
 - q: 'When is block \((k, l)\) of \(H = J^\top \Omega J\) non-zero?'
   options:
-    - 'Always: \(H\) is dense.'
-    - 'Only if poses \(k\) and \(l\) share an edge (or \(k = l\)): the pattern of \(H\) is the pattern of the graph itself.'
-    - 'Only on the diagonal.'
+    - 'Always: the odometry chain links every pose to every other one.'
+    - 'Only if poses \(k\) and \(l\) share an edge, or if \(k = l\).'
+    - 'Only on the diagonal, because each residual is whitened on its own.'
   answer: 1
-  explain: '\(H\) has 8329 non-zeros, 0.58% of its entries. Sparse solvers only store and touch the non-zeros.'
+  explain: 'So the pattern of \(H\) is the pattern of the graph itself. \(H\) has 8329 non-zeros, 0.58% of its entries. Sparse solvers only store and touch the non-zeros.'
 - q: 'SciPy solves \(H\delta = -g\) with SuperLU and a COLAMD ordering. What is the ordering for?'
   options:
     - 'It reorders the variables so that the factors stay sparse.'
-    - 'It sorts the poses by time.'
-    - 'It makes \(H\) invertible.'
+    - 'It sorts the poses by time, so that the odometry edges come first.'
+    - 'It makes \(H\) invertible, so the gauge does not need fixing.'
   answer: 0
   explain: 'Real SLAM libraries do the same with sparse Cholesky (CHOLMOD, or Eigen''s), and the choice of variable ordering matters a lot for their speed.'
 - q: 'With all 400 poses free, \(H = J^\top \Omega J\) has 3 zero eigenvalues. Why?'
   options:
-    - 'Because the loop closures disagree with the odometry.'
-    - 'Because angle wrapping makes the Jacobian discontinuous.'
-    - 'Because every edge measures a relative pose: shifting the whole map in \(x\) or \(y\), or rotating it, leaves every residual unchanged.'
+    - 'Because the 157 loop closures disagree with the odometry and cancel out.'
+    - 'Because angle wrapping makes the Jacobian discontinuous at \(\pm\pi\).'
+    - 'Because edges measure relative poses, so moving the whole map changes nothing.'
   answer: 2
-  explain: 'This is gauge freedom. Fixing the first pose (dropping its 3 columns from \(J\)) removes it: the smallest eigenvalue becomes 0.164.'
+  explain: 'Shifting the whole map in \(x\) or \(y\), or rotating it, leaves every residual unchanged. This is gauge freedom. Fixing the first pose (dropping its 3 columns from \(J\)) removes it: the smallest eigenvalue becomes 0.164.'
 - q: 'LM''s \(\lambda I\) would also make \(H\) invertible. Why fix the first pose anyway?'
   options:
-    - 'Because LM cannot run on a pose graph.'
-    - 'Because fixing the pose makes \(H\) dense.'
-    - 'Because GN would still fail, and where the map ends up would depend on the damping rather than on a clear rule.'
+    - 'Because LM cannot run on a pose graph until the first pose is pinned down.'
+    - 'Because fixing a pose makes \(H\) dense, and a dense \(H\) is faster to solve.'
+    - 'Because GN would still fail, and the final map position would depend on the damping.'
   answer: 2
-  explain: 'Fixing the gauge, by dropping the 3 columns of pose 0 from \(J\), is the clean solution. Then the smallest eigenvalue is 0.164.'
+  explain: 'The map would end up wherever the damping put it, not where a clear rule puts it. Fixing the gauge, by dropping the 3 columns of pose 0 from \(J\), is the clean solution. Then the smallest eigenvalue is 0.164.'
 - q: 'With 1668 residual numbers and 1197 variables, what final cost \(F\) do we expect at the true optimum?'
   options: ['About 0', 'About 235', 'About 1668']
   answer: 1

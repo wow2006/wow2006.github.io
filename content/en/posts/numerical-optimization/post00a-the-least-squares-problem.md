@@ -15,7 +15,7 @@ tags:
 
 A robot drives around and measures things: how far it moved, how far away a beacon is, which way it turned. Every measurement is a little bit wrong. From all these wrong numbers, we want one good answer: where the robot really is, and where it has been. Almost every method that does this, from fitting a line in a spreadsheet to SLAM (Simultaneous Localization and Mapping) in a self-driving car, is the same idea: **least squares**.
 
-This series builds that idea from the ground up. We start with the words and the cost function (this post), solve the easy linear case in one shot (post 01a), see why the nonlinear case has no formula (post 01b), then build three iterative methods for the hard nonlinear case: Gradient Descent (post 02), Gauss-Newton (post 03) and Levenberg-Marquardt (post 04). In post 05, we run all three on a 2D pose graph with 400 robot poses and compare them on speed and accuracy.
+This series builds that idea from the ground up. We start with the words and the cost function (this post), solve the easy linear case in one shot ([post 01a](../post01a-linear-least-squares/)), see why the nonlinear case has no formula ([post 01b](../post01b-nonlinear-least-squares/)), then build three iterative methods for the hard nonlinear case: Gradient Descent ([post 02](../post02a-gradient-descent/)), Gauss-Newton ([post 03](../post03a-gauss-newton-derived/)) and Levenberg-Marquardt ([post 04](../post04a-levenberg-marquardt/)). In [post 05](../post05a-pose-graph-residuals-and-jacobians/), we run all three on a 2D pose graph with 400 robot poses and compare them on speed and accuracy.
 
 All code is plain Python with NumPy, SciPy and Matplotlib. Every number in the series comes from running these scripts.
 
@@ -59,9 +59,9 @@ Now we make a guess \(x\) for the pose. For each beacon, the model \(h_i(x)\) sa
 
 <img src="/images/numerical-optimization/post00/robot_predict_residual.svg" alt="A guessed robot pose in blue with dashed blue lines to the beacons (predicted), orange lines drawn with the measured range and bearing ending near each beacon, and short red segments r1, r2, r3 between the orange tips and the beacons" class="center">
 
-*Predict, measure, residual. Blue dashed: what the guess predicts. Orange: what the sensor measured, drawn from the guess. Red: the gaps, the residuals \(r_i = h_i(x) - z_i\).*
+*Predict, measure, residual. Blue dashed: what the guess predicts. Orange: what the sensor measured, drawn from the guess. Red: the gaps, the residuals \(r_i = h_i(x) - z_i\) (here \(z_i\) is the measured range and bearing together).*
 
-Refining the pose means moving \(x, y\) *and* turning \(\theta\) until the red gaps are as small as possible together. Moving the robot changes the ranges; turning it changes every bearing. Post 03 shows the step that does this (Gauss-Newton). Here is what it looks like on this example: the cost \(F\) falls from 348.9 to 1.3 in one step and to 0.8 in two (the position and heading errors are in the panels; the rest is measurement noise):
+Refining the pose means moving \(x, y\) *and* turning \(\theta\) until the red gaps are as small as possible together. Moving the robot changes the ranges; turning it changes every bearing. [Post 03](../post03a-gauss-newton-derived/) shows the step that does this (Gauss-Newton). Here is what it looks like on this example: the cost \(F\) (each residual is divided by its sensor's noise level; [post 00b](../post00b-weights-and-constraints/) explains why) falls from 348.9 to 1.3 in one step and to 0.8 in two (the position and heading errors are in the panels; the rest is measurement noise):
 
 <img src="/images/numerical-optimization/post00/robot_refine.svg" alt="Three panels of the same scene at iterations 0, 1 and 2: the blue robot starts away from the grey true pose with long red gaps, then moves and turns until the orange lines hit the beacons and the red gaps vanish" class="center">
 
@@ -109,23 +109,23 @@ The \(\frac{1}{2}\) in front is only there to make the derivative cleaner (the 2
 ## Key Takeaways
 
 * Least squares finds the state \(x\) whose predictions \(h_i(x)\) agree best with the measurements \(z_i\).
-* A residual is predicted minus measured. The cost is half the sum of the squared residuals, each measured with its information matrix \(\Omega_i = \Sigma_i^{-1}\): \(F = \frac{1}{2}\sum_i r_i^\top \Omega_i r_i\).
+* A residual is predicted minus measured. The cost is half the sum of the squared residuals, \(F = \frac{1}{2} \lVert r \rVert^2\). [Post 00b](../post00b-weights-and-constraints/) adds weights.
 
 {{< quiz >}}
 - q: 'What is the residual \(r_i(x)\)?'
   options:
     - 'Measured minus true: \(z_i - x\).'
-    - 'The noise that sensor \(i\) added.'
+    - 'The noise that sensor \(i\) added to its reading.'
     - 'Predicted minus measured: \(h_i(x) - z_i\).'
-    - 'The distance from the robot to beacon \(i\).'
+    - 'The distance from the robot to beacon \(i\), \(\lVert p - b \rVert\).'
   answer: 2
   explain: 'The model \(h_i(x)\) says what sensor \(i\) would read if the state were \(x\). The residual is how far that is from what the sensor really read, \(z_i\).'
 - q: 'Why can we usually not make every residual zero at once?'
   options:
-    - 'We have more measurements than unknowns (\(m > n\)), and they are noisy, so they disagree with each other.'
-    - 'The measurement model \(h_i(x)\) has noise in it.'
-    - 'The \(\frac{1}{2}\) in the cost keeps it above zero.'
-  answer: 0
+    - 'The measurement model \(h_i(x)\) has noise in it, so no prediction is exact.'
+    - 'There are more measurements than unknowns (\(m > n\)), and noisy ones disagree.'
+    - 'The \(\frac{1}{2}\) in front of the cost keeps every residual away from zero.'
+  answer: 1
   explain: 'The model is noise-free; the measurements are not. Many noisy measurements of the same thing cannot all be matched exactly, so we look for the \(x\) that makes them all small together.'
 - q: 'In \(F(x) = \frac{1}{2} \sum_i r_i^2\), how many times as much does a residual of 3 cost as a residual of 1?'
   options: ["3", "9", "6", "The same"]
@@ -133,17 +133,18 @@ The \(\frac{1}{2}\) in front is only there to make the derivative cleaner (the 2
   explain: '\(3^2 = 9\) and \(1^2 = 1\). Squaring punishes large errors much more than small ones.'
 - q: 'Why is there a \(\frac{1}{2}\) in front of the cost?'
   options:
-    - 'It moves the minimum closer to the true state.'
-    - 'It averages the residuals.'
-    - 'It cancels the 2 from the derivative of the square. It does not change where the minimum is.'
-  answer: 2
+    - 'It cancels the 2 that comes from the derivative of the square.'
+    - 'It moves the minimum closer to the true state of the robot.'
+    - 'It turns the sum of squares into an average of the residuals.'
+  answer: 0
+  explain: 'It only makes the derivative cleaner. It does not change where the minimum is.'
 - q: 'What is the real reason least squares is used everywhere?'
   options:
-    - 'It is the only cost that has a minimum.'
-    - 'If the noise is Gaussian, the least-squares answer is also the most likely answer.'
-    - 'It always finds the true state exactly.'
-  answer: 1
-  explain: 'Smoothness and "no cancelling" help too, but the link to Gaussian noise is why it is the default choice.'
+    - 'Squares are smooth, so every method in the series can use derivatives.'
+    - 'It always finds the true state exactly, even when the data are noisy.'
+    - 'If the noise is Gaussian, its answer is also the most likely answer.'
+  answer: 2
+  explain: 'Smoothness and "no cancelling" help too, but the link to Gaussian noise is why it is the default choice. With noisy data, no method finds the true state exactly.'
 {{< /quiz >}}
 
 **Next:** [Post 00b: Weights and Constraints](../post00b-weights-and-constraints/)

@@ -22,14 +22,14 @@ This is part two of post 01. In [post 01a](../post01a-linear-least-squares/), we
 
 ## Table of Contents
 
-4. A Nonlinear Problem: Range-Only Localization.
-5. Why There Is No Formula.
-6. Pictures: a Bowl vs a Curved Valley.
-7. The Bridge: Linearize, Then Solve.
+5. A Nonlinear Problem: Range-Only Localization.
+6. Why There Is No Formula.
+7. Pictures: a Bowl vs a Curved Valley.
+8. The Bridge: Linearize, Then Solve.
 
 ---
 
-## 4. A Nonlinear Problem: Range-Only Localization
+## 5. A Nonlinear Problem: Range-Only Localization
 
 Now a robotics problem. A robot is somewhere in a room. Four radio beacons are at known positions. Each beacon measures its distance to the robot, with about 0.3 m of noise. Where is the robot?
 
@@ -51,7 +51,7 @@ The beacons sit close together in one corner (between 0 and 3 m), and the true r
 
 <small>Image: Rossi (original PNG) and Braindrain0000 (SVG), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Trilateration.svg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Modified: no.</small>
 
-## 5. Why There Is No Formula
+## 6. Why There Is No Formula
 
 Let us try what worked before: set the gradient to zero. We need the derivative of a distance. For \(d(p) = \lVert p - b \rVert\):
 
@@ -67,9 +67,9 @@ $$
 
 These are two equations in two unknowns, but \(p\) appears inside square roots, in denominators, and multiplied with itself. There is no way to isolate \(p\) on one side. (There are algebraic tricks for trilateration that subtract squared ranges to get a linear system, but they minimize a *different* cost and weight the noise wrongly. They are good for a first guess, not for the least-squares answer.)
 
-So we cannot jump to the answer. We must **search** for it: start from a guess and improve it step by step. Every method in posts 02 to 04 is such a search.
+So we cannot jump to the answer. We must **search** for it: start from a guess and improve it step by step. Every method in [posts 02 to 04](../post02a-gradient-descent/) is such a search.
 
-## 6. Pictures: a Bowl vs a Curved Valley
+## 7. Pictures: a Bowl vs a Curved Valley
 
 The best way to feel the difference is to draw \(F\) as a contour map, like a hiking map where each line connects points of equal cost.
 
@@ -81,7 +81,7 @@ The best way to feel the difference is to draw \(F\) as a contour map, like a hi
 
 **(c) Nonlinear, only 2 beacons.** Two circles cross at two points, so there are two positions that fit both ranges perfectly: \((6.81, 5.26)\) and its mirror image \((6.81, -5.26)\). The cost has **two minima**, and which one we find depends on where we start. A linear problem can never do this: a bowl has one bottom.
 
-Try it yourself: drag the robot and the beacons, switch between 4 and 2 beacons, and show the rows of the Jacobian (section 7) to see why the valley is flat sideways.
+Try it yourself: drag the robot and the beacons, switch between 4 and 2 beacons, and show the rows of the Jacobian (section 8) to see why the valley is flat sideways.
 
 <details><summary style="cursor:pointer;margin:.5em 0">Interactive: range-only localization, live</summary>
 
@@ -99,7 +99,7 @@ In short, nonlinear least squares can have curved valleys, flat regions, and sev
 
 <small>Image: Ilya Loshchilov, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rosenbrock2D.png), public domain. Modified: scaled down to 1200 px wide.</small>
 
-## 7. The Bridge: Linearize, Then Solve
+## 8. The Bridge: Linearize, Then Solve
 
 We cannot solve the nonlinear problem directly, but we *can* solve linear ones ([post 01a](../post01a-linear-least-squares/)). So here is the plan: near the current guess \(x\), pretend the problem is linear.
 
@@ -109,7 +109,7 @@ $$
 J = \frac{\partial r}{\partial x}, \qquad J_{ij} = \frac{\partial r_i}{\partial x_j}, \qquad J \in \mathbb{R}^{m \times n}.
 $$
 
-Row \(i\) says how residual \(i\) changes when we nudge each variable.{{< sidenote >}}\(J \in \mathbb{R}^{m \times n}\) reads "\(J\) is a table of real numbers with \(m\) rows and \(n\) columns". \(J_{ij}\) is the entry in row \(i\), column \(j\).{{< /sidenote >}} For range-only localization, we already computed it in section 5: row \(i\) is the unit vector \((p - b_i)^\top / \lVert p - b_i \rVert\). The script checks this against finite differences.
+Row \(i\) says how residual \(i\) changes when we nudge each variable.{{< sidenote >}}\(J \in \mathbb{R}^{m \times n}\) reads "\(J\) is a table of real numbers with \(m\) rows and \(n\) columns". \(J_{ij}\) is the entry in row \(i\), column \(j\).{{< /sidenote >}} For range-only localization, we already computed it in section 6: row \(i\) is the unit vector \((p - b_i)^\top / \lVert p - b_i \rVert\). The script checks this against finite differences.
 
 With \(J\), the first-order Taylor expansion says that for a small step \(\delta\):
 
@@ -141,7 +141,7 @@ $$
 F(x + \delta) \approx \frac{1}{2} \lVert r(x) + J\delta \rVert^2 .
 $$
 
-Look closely: this is a **linear least-squares problem in \(\delta\)**, with \(A = J\) and \(b = -r(x)\). We already know how to solve it in one shot. So we can: linearize at \(x\), solve for the best \(\delta\), move to \(x + \delta\), linearize again, and repeat. That is the Gauss-Newton method of post 03. Before that, post 02 looks at the simplest idea of all: just walk downhill.
+Look closely: this is a **linear least-squares problem in \(\delta\)**, with \(A = J\) and \(b = -r(x)\). We already know how to solve it in one shot. So we can: linearize at \(x\), solve for the best \(\delta\), move to \(x + \delta\), linearize again, and repeat. That is the Gauss-Newton method of [post 03](../post03a-gauss-newton-derived/). Before that, [post 02](../post02a-gradient-descent/) looks at the simplest idea of all: just walk downhill.
 
 Both halves of this section, live: shrink the step and watch the gap fall like \(\lVert\delta\rVert^2\), then let the linear model choose a step, and see it overshoot from a far start.
 
@@ -163,29 +163,30 @@ The full program for both parts of post 01 is at the end of [post 01a](../post01
 {{< quiz >}}
 - q: 'Why is the range residual \(r_i(p) = \lVert p - b_i \rVert - z_i\) nonlinear in \(p\)?'
   options:
-    - 'Because the beacon positions \(b_i\) are noisy.'
-    - 'Because the unknowns \(p_x, p_y\) are inside a square root, so it cannot be written as \(Ap - b\).'
-    - 'Because there are four beacons.'
-  answer: 1
+    - 'Because the beacon positions \(b_i\) are noisy, not known exactly.'
+    - 'Because there are four beacons, more than the two unknowns.'
+    - 'Because the unknowns \(p_x, p_y\) sit inside a square root.'
+  answer: 2
+  explain: 'So it cannot be written as \(Ap - b\). The beacon positions are known, and the number of beacons does not matter.'
 - q: 'What is row \(i\) of the Jacobian for range-only localization?'
   options:
-    - 'The unit vector \((p - b_i)^\top / \lVert p - b_i \rVert\), pointing from beacon \(i\) to the robot.'
-    - 'The beacon position \(b_i\).'
-    - 'The measured distance \(z_i\).'
-  answer: 0
+    - 'The beacon position \(b_i\), the point the distance is measured from.'
+    - 'The unit vector \((p - b_i)^\top / \lVert p - b_i \rVert\), from beacon to robot.'
+    - 'The measured distance over the predicted one, \(z_i / \lVert p - b_i \rVert\).'
+  answer: 1
   explain: 'Moving the robot along this direction changes the distance fastest; moving it sideways barely changes it.'
 - q: 'Why is the 4-beacon cost a long, curved valley instead of a round bowl?'
   options:
-    - 'Because the noise is too large.'
-    - 'Because the beacons are all far away in one direction: moving sideways, along a circle around them, barely changes any distance.'
-    - 'Because the robot is outside the room.'
-  answer: 1
+    - 'The beacons are far away in one direction, so sideways moves barely change any distance.'
+    - 'The range noise is large, so it smears the round bowl into a long, bent shape.'
+    - 'The residual has a square root, and a square root always makes a curved valley.'
+  answer: 0
   explain: 'Toward or away from the beacons, all distances change and the cost rises fast. The valley bends because the circle bends.'
 - q: 'With only 2 beacons, the cost has two minima. Which one does a search find?'
   options:
-    - 'Always the true robot position.'
-    - 'Always the one with the lower cost.'
-    - 'It depends on where the search starts.'
+    - 'Always the true robot position, since the data come from it.'
+    - 'Always the one with the lower cost, since it fits the data best.'
+    - 'The one whose valley holds the point where the search starts.'
   answer: 2
   explain: 'Our methods only promise a *local* minimum, the bottom of the valley we start in. A linear problem can never do this: a bowl has one bottom.'
 - q: 'Halving the step \(\lVert\delta\rVert\) shrinks the linearization error \(\lVert r(x+\delta) - (r(x) + J\delta) \rVert\) by about how much?'
@@ -194,17 +195,18 @@ The full program for both parts of post 01 is at the end of [post 01a](../post01
   explain: 'The error shrinks like \(\lVert\delta\rVert^2\). In the script, 10 times smaller steps gave 100 times smaller errors.'
 - q: 'Putting the linear model into the cost gives \(\frac{1}{2}\lVert r(x) + J\delta \rVert^2\). What kind of problem is this in \(\delta\)?'
   options:
-    - 'Nonlinear least squares, as hard as before.'
-    - 'Linear least squares, with \(A = J\) and \(b = -r(x)\), solvable in one step.'
-    - 'A problem with no minimum.'
-  answer: 1
-  explain: 'Linearize, solve for \(\delta\), step, and repeat: that is Gauss-Newton (post 03).'
+    - 'Linear least squares in \(\delta\), with \(A = J\) and \(b = -r(x)\).'
+    - 'Nonlinear least squares in \(\delta\), just as hard as before.'
+    - 'A problem with no minimum, since a linear model has no bottom.'
+  answer: 0
+  explain: 'We already know how to solve it in one shot. Linearize, solve for \(\delta\), step, and repeat: that is Gauss-Newton ([post 03](../post03a-gauss-newton-derived/)).'
 - q: 'Why not use the classic trilateration trick (subtract squared ranges to get a linear system) as the final answer?'
   options:
-    - 'It only works in 3D.'
-    - 'It minimizes a different cost and weights the noise wrongly; it is good only as a first guess.'
-    - 'It needs at least 10 beacons.'
-  answer: 1
+    - 'It only works in 3D, and our robot moves on a flat 2D floor.'
+    - 'It needs at least 10 beacons, and we have only four.'
+    - 'It minimizes a different cost and weights the noise wrongly.'
+  answer: 2
+  explain: 'It is good for a first guess, not for the least-squares answer.'
 {{< /quiz >}}
 
 **Previous:** [Post 01a: Linear Least Squares and the Normal Equations](../post01a-linear-least-squares/)
