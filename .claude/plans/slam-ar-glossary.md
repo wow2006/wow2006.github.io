@@ -380,3 +380,28 @@ Added 2026-12-24 with posts 07a to 07d. "bag of words", "place recognition", "re
 | brute force | القوة الغاشمة | 07d |
 | epipolar line (from ground-truth poses) | الخط القطبي (already above) | 07d |
 | vector (BoW) | متجه | 07b |
+
+## Local mapping (SLAM post 08a to 08f)
+
+Added 2026-12-24 with posts 08a to 08f. "keyframe", "covisibility graph", "map point", "bundle adjustment", "parallax", "epipolar line", "epipole", "reprojection error", "inlier / outlier", "ratio test", "Hamming distance", "Levenberg-Marquardt", "normal equations (المعادلات الناظمية)", "block-diagonal", "Huber", "chi-squared", "triangulation" (التثليث, 00a) are in the tables above. Part letters in titles: أ ب ج د هـ و (08أ to 08و).
+
+| English | Arabic | First used |
+|---|---|---|
+| local mapping (the thread) | رسم الخرائط المحلي | 00a, 08a |
+| culling (map points, keyframes) | التنقية / تُنقّى (a point or keyframe is removed); "استُبعدت" for culled points in prose | 08a |
+| recent (map) points | النقاط الحديثة | 08a |
+| found ratio / visible / found | نسبة العثور / مرئية / معثور عليها | 08a |
+| weighted observations | مشاهدات موزونة | 08a |
+| normal (of a map point) | الناظم | 08a |
+| fusion / fuse (duplicate points) | الدمج / يدمج; duplicates = نقاط مكرّرة | 08d |
+| target keyframes | إطارات مفتاحية هدف | 08d |
+| local / fixed / free keyframes | إطارات مفتاحية محلية / ثابتة / حرة | 08d |
+| gate (chi-square gating) | الفرز بكاي تربيع (as in 06b) | 08d |
+| epipolar search | البحث القطبي | 08b |
+| scale consistency | اتساق المقياس | 08c |
+| DLT (direct linear transform) | التحويل الخطي المباشر `{{< en >}}(DLT, direct linear transform){{< /en >}}` at first use, DLT in `en` after | 08c |
+| Schur complement | مكمّل شور | 08e |
+| gauge (in BA) | حرية المعايرة `{{< en >}}(gauge){{< /en >}}` (see Open conflicts: المعايرة) | 08d |
+| ablation (stages switched on and off) | تجارب الإيقاف / `{{< en >}}(ablation){{< /en >}}` at first use | 08a, 08f |
+| redundant (keyframe) | زائد | 08f |
+| start frame | إطار بداية | 08f |

@@ -1,10 +1,9 @@
-"""Post 08: what local mapping does with two or more keyframes, in Python.
+"""Post 08: the numerical parts of local mapping, vectorised with numpy.
 
-  1. search_for_triangulation: match keypoints that have NO map point yet, with the epipolar constraint
-  2. triangulate: linear (DLT) triangulation and the original's acceptance checks
-  3. local_ba: bundle adjustment of a few keyframes and their points, with the Schur complement
-
-The same camera model, residuals and Jacobian as post 06; only the unknowns grow from one pose to many poses and points.
+  * `hamming`, projection helpers and the reprojection residual with its Jacobians (same camera model as post 06)
+  * `optimize_pose`: motion-only bundle adjustment of one pose (post 06, without the per-observation Python loops)
+  * `search_for_triangulation`, `triangulate_dlt`, `triangulate_pair`: new map points from two keyframes
+  * `local_ba`: bundle adjustment of several keyframes and their points with the Schur complement
 """
 import sys
 from pathlib import Path
@@ -19,14 +18,118 @@ from lie import exp_se3
 
 FX, FY, CX, CY, BF = tc.FX, tc.FY, tc.CX, tc.CY, tc.BF
 K = np.array([[FX, 0, CX], [0, FY, CY], [0, 0, 1.0]])
-SCALES = tc.SCALES
-TH_LOW = 50                                  # Hamming limit of SearchForTriangulation
+BASELINE = BF / FX                                      # 0.11 m
+TH_DEPTH = 35 * BASELINE                                # "close" points: 3.853 m (post 03b)
+SCALE_FACTOR = tc.orb.SCALE_FACTOR
+SCALES = tc.SCALES                                      # 1.2^level
+SIGMA2 = SCALES ** 2
+N_LEVELS = len(SCALES)
+IMG_W, IMG_H = 752, 480
+TH_LOW, TH_HIGH = 50, 100                               # Hamming limits of the original
+CHI2_MONO, CHI2_STEREO = tc.CHI2_MONO, tc.CHI2_STEREO   # 5.991, 7.815 (95 %, 2 and 3 degrees of freedom)
+
+POPCOUNT = np.array([bin(i).count("1") for i in range(256)], dtype=np.uint8)
+
+
+def hamming(a, b):
+    """Hamming distance between descriptors a (32,) or (n, 32) and b (n, 32) (broadcast)."""
+    return POPCOUNT[a ^ b].sum(axis=-1, dtype=np.int32)
 
 
 def skew(v):
     return np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
 
 
+def camera_center(T):
+    return -T[:3, :3].T @ T[:3, 3]
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Reprojection residual and Jacobians for many observations at once (the same formulas as `linearize` of post 06)
+# ---------------------------------------------------------------------------------------------------------------------
+def residuals(R, t, X, uv, ur):
+    """Residual r = measurement - prediction (u, v and, for a stereo keypoint, u_right), one row per observation.
+    R (n, 3, 3), t (n, 3): world -> camera of each observation's keyframe; X (n, 3): its point. Returns r (n, 3), the
+    camera-frame points pc (n, 3) and a mask of the observations whose point is in front of the camera."""
+    pc = np.einsum("nij,nj->ni", R, X) + t
+    ok = pc[:, 2] > 1e-6
+    iz = 1.0 / np.where(ok, pc[:, 2], 1.0)
+    u, v = FX * pc[:, 0] * iz + CX, FY * pc[:, 1] * iz + CY
+    stereo = ~np.isnan(ur)
+    r = np.stack([uv[:, 0] - u, uv[:, 1] - v, np.where(stereo, ur - (u - BF * iz), 0.0)], axis=1)
+    return np.where(ok[:, None], r, 0.0), pc, ok
+
+
+def jacobians(R, pc, stereo):
+    """d r / d (pose perturbation, left, 6 numbers as in post 01d) and d r / d (world point), per observation."""
+    n = len(pc)
+    x, y, z = pc[:, 0], pc[:, 1], np.maximum(pc[:, 2], 1e-6)
+    iz = 1.0 / z
+    dh = np.zeros((n, 3, 3))
+    dh[:, 0, 0], dh[:, 0, 2] = FX * iz, -FX * x * iz * iz
+    dh[:, 1, 1], dh[:, 1, 2] = FY * iz, -FY * y * iz * iz
+    dh[:, 2, 0], dh[:, 2, 2] = FX * iz, -FX * x * iz * iz + BF * iz * iz
+    dh[~stereo, 2, :] = 0.0                                   # a mono keypoint has no u_right residual
+    dpc = np.zeros((n, 3, 6))
+    dpc[:, 0, 0] = dpc[:, 1, 1] = dpc[:, 2, 2] = 1.0
+    dpc[:, 0, 4], dpc[:, 0, 5] = z, -y                        # [I | -[pc]x]
+    dpc[:, 1, 3], dpc[:, 1, 5] = -z, x
+    dpc[:, 2, 3], dpc[:, 2, 4] = y, -x
+    return -dh @ dpc, -dh @ R
+
+
+def huber_weight(chi2, stereo):
+    """IRLS weight of the Huber kernel with the thresholds of the original (sqrt of the chi-square limits)."""
+    delta = np.where(stereo, np.sqrt(CHI2_STEREO), np.sqrt(CHI2_MONO))
+    e = np.sqrt(chi2)
+    return np.where(e <= delta, 1.0, delta / np.maximum(e, 1e-12))
+
+
+def huber_cost(chi2, stereo):
+    delta = np.where(stereo, np.sqrt(CHI2_STEREO), np.sqrt(CHI2_MONO))
+    e = np.sqrt(chi2)
+    return np.where(e <= delta, chi2, 2 * delta * e - delta ** 2)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Motion-only bundle adjustment (post 06): one pose, the points are fixed
+# ---------------------------------------------------------------------------------------------------------------------
+def optimize_pose(T0, X, uv, ur, inv_sigma2, rounds=4, iters=10, huber_rounds=3):
+    """Same algorithm as `track_common.optimize_pose`: `rounds` rounds of Gauss-Newton, Huber in the first
+    `huber_rounds`, then every observation is classified again with its chi-square limit. Returns the pose and
+    the inlier mask."""
+    n = len(X)
+    stereo = ~np.isnan(ur)
+    limit = np.where(stereo, CHI2_STEREO, CHI2_MONO)
+    active = np.ones(n, bool)
+    T = T0.copy()
+    for rnd in range(rounds):
+        for _ in range(iters):
+            R, t = np.broadcast_to(T[:3, :3], (n, 3, 3)), np.broadcast_to(T[:3, 3], (n, 3))
+            r, pc, ok = residuals(R, t, X, uv, ur)
+            use = active & ok
+            w = inv_sigma2 * use
+            if rnd < huber_rounds:
+                w = w * huber_weight(inv_sigma2 * (r * r).sum(1), stereo)
+            Jp, _ = jacobians(R, pc, stereo)
+            H = np.einsum("n,nia,nib->ab", w, Jp, Jp)
+            g = np.einsum("n,nia,ni->a", w, Jp, r)
+            try:
+                step = np.linalg.solve(H, -g)
+            except np.linalg.LinAlgError:
+                break
+            T = exp_se3(step) @ T
+            if np.linalg.norm(step) < 1e-10:
+                break
+        R, t = np.broadcast_to(T[:3, :3], (n, 3, 3)), np.broadcast_to(T[:3, 3], (n, 3))
+        r, pc, ok = residuals(R, t, X, uv, ur)
+        active = ok & (inv_sigma2 * (r * r).sum(1) <= limit)
+    return T, active
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# New map points: epipolar search and triangulation (CreateNewMapPoints)
+# ---------------------------------------------------------------------------------------------------------------------
 # #region triangulation_search
 def fundamental(T_21):
     """F such that x2' F x1 = 0 for pixels x1 of camera 1 and x2 of camera 2; T_21 maps camera 1 -> camera 2."""
@@ -35,34 +138,45 @@ def fundamental(T_21):
     return Ki.T @ E @ Ki
 
 
-def search_for_triangulation(f1, f2, T_21, free1, free2):
-    """Match the keypoints `free1` of frame 1 (no map point yet) to the keypoints `free2` of frame 2, by Hamming distance
-    (<= 50) and distance to the epipolar line (squared < 3.84 * sigma^2 of the level). Returns (i1, i2) pairs.
-    The original compares only descriptors that fall into the same vocabulary node; we compare all of them."""
+def search_for_triangulation(f1, f2, T1, T2, free1, free2, orientation=False):
+    """Match the keypoints `free1` of frame 1 to the keypoints `free2` of frame 2 (both without a map point yet).
+    A pair needs: distance to the epipolar line of x1 below sqrt(3.84) sigma of the level of x2, Hamming distance
+    <= 50, and (if neither keypoint has a stereo depth) a keypoint not near the epipole. Every keypoint of frame 1
+    takes its closest descriptor. The original calls this search with the orientation check OFF (`ORBmatcher
+    matcher(0.6, false)` in LocalMapping.cc); with orientation=True the pairs are filtered like in post 06a (the
+    three fullest bins of the angle differences, the second and third only with 10 % of the first), as our C++ does.
+    T1, T2: world -> camera. Returns an (n, 2) array of indices."""
+    T_21 = T2 @ np.linalg.inv(T1)
     F = fundamental(T_21)
     x1 = np.hstack([f1.kps[free1, :2], np.ones((len(free1), 1))])
-    lines = x1 @ F.T                                                    # epipolar line a x + b y + c = 0 in image 2
-    pairs, taken = [], set()
     x2 = f2.kps[free2, :2]
-    sigma2 = SCALES[f2.kps[free2, 2].astype(int)] ** 2
-    for n, i1 in enumerate(free1):
-        a, b, c = lines[n]
-        dsqr = (a * x2[:, 0] + b * x2[:, 1] + c) ** 2 / (a * a + b * b)
-        ok = dsqr < 3.84 * sigma2
-        cand = np.flatnonzero(ok)
-        if len(cand) == 0:
-            continue
-        dist = np.unpackbits(f2.desc[free2[cand]] ^ f1.desc[i1], axis=1).sum(axis=1)
-        j = int(np.argmin(dist))
-        if dist[j] <= TH_LOW and free2[cand[j]] not in taken:
-            pairs.append((i1, free2[cand[j]]))
-            taken.add(free2[cand[j]])
-    pairs = np.array(pairs, dtype=np.int64).reshape(-1, 2)
-    if len(pairs):                                                      # orientation histogram, keep the top 3 bins
+    lines = x1 @ F.T                                                    # epipolar line a x + b y + c = 0 in image 2
+    num = lines[:, :2] @ x2.T + lines[:, 2:3]
+    dsq = num ** 2 / np.maximum((lines[:, :2] ** 2).sum(1), 1e-12)[:, None]
+    ok = dsq < 3.84 * SIGMA2[f2.kps[free2, 2].astype(int)][None, :]
+    stereo1, stereo2 = ~np.isnan(f1.u_right[free1]), ~np.isnan(f2.u_right[free2])
+    c2 = T2[:3, :3] @ camera_center(T1) + T2[:3, 3]                     # epipole: the camera 1 centre seen in image 2
+    if c2[2] > 0:
+        ex, ey = FX * c2[0] / c2[2] + CX, FY * c2[1] / c2[2] + CY
+        near = (ex - x2[:, 0]) ** 2 + (ey - x2[:, 1]) ** 2 < 100 * SCALES[f2.kps[free2, 2].astype(int)]
+        ok &= ~(~stereo1[:, None] & ~stereo2[None, :] & near[None, :])
+    ii, jj = np.nonzero(ok)
+    d = hamming(f1.desc[free1[ii]], f2.desc[free2[jj]])
+    keep = d <= TH_LOW
+    ii, jj, d = ii[keep], jj[keep], d[keep]
+    if len(ii) == 0:
+        return np.zeros((0, 2), dtype=int)
+    order = np.lexsort((d, ii))                                         # per keypoint of frame 1: smallest distance first
+    ii, jj = ii[order], jj[order]
+    first = np.r_[True, ii[1:] != ii[:-1]]
+    pairs = np.stack([free1[ii[first]], free2[jj[first]]], axis=1)
+    if orientation and len(pairs):
         rot = (f1.kps[pairs[:, 0], 3] - f2.kps[pairs[:, 1], 3]) % 360.0
         bins = np.rint(rot * 30 / 360).astype(int) % 30
-        top3 = np.argsort(-np.bincount(bins, minlength=30), kind="stable")[:3]
-        pairs = pairs[np.isin(bins, top3)]
+        count = np.bincount(bins, minlength=30)
+        top = np.argsort(-count, kind="stable")[:3]
+        top = [b for rank, b in enumerate(top) if rank == 0 or count[b] >= 0.1 * count[top[0]]]
+        pairs = pairs[np.isin(bins, top)]
     return pairs
 # #endregion triangulation_search
 
@@ -73,30 +187,31 @@ def triangulate_dlt(x1, x2, T1, T2):
     T1, T2: 3 x 4 (or 4 x 4) world -> camera matrices. Returns the world point."""
     A = np.stack([x1[0] * T1[2] - T1[0], x1[1] * T1[2] - T1[1], x2[0] * T2[2] - T2[0], x2[1] * T2[2] - T2[1]])
     X = np.linalg.svd(A)[2][-1]
-    return X[:3] / X[3]
+    return X[:3] / X[3] if X[3] != 0 else None
 
 
 def reprojection_ok(R, t, X, kp, u_right):
-    """The reprojection check of CreateNewMapPoints: chi-square limit 5.991 (mono) or 7.8 (stereo) times sigma^2."""
+    """The reprojection check of CreateNewMapPoints: limit 5.991 (mono) or 7.8 (stereo) times sigma^2 of the level."""
     p = R @ X + t
     u, v = FX * p[0] / p[2] + CX, FY * p[1] / p[2] + CY
     err = (u - kp[0]) ** 2 + (v - kp[1]) ** 2
     if np.isnan(u_right):
-        return err <= 5.991 * SCALES[int(kp[2])] ** 2
-    return err + (u - BF / p[2] - u_right) ** 2 <= 7.8 * SCALES[int(kp[2])] ** 2
+        return err <= 5.991 * SIGMA2[int(kp[2])]
+    return err + (u - BF / p[2] - u_right) ** 2 <= 7.8 * SIGMA2[int(kp[2])]
 
 
 def triangulate_pair(f1, f2, T1, T2, pairs):
     """The point-creation step of CreateNewMapPoints for matched pairs (T1, T2: world -> camera, 4 x 4).
-    A pair is triangulated from the two views if their rays are further apart than the left and right camera of
-    a stereo point would be (and by at least ~1.15 degrees when neither keypoint has a stereo depth); otherwise a stereo
-    depth, if there is one, gives the point. Returns the world points, their pair indices, how each was made
-    ('dlt' or 'stereo'), and the count of rejections per reason."""
+    The two rays give the point if their angle is larger than what the stereo depth of a stereo keypoint gives
+    (and larger than 1.15 degrees if neither keypoint has a stereo depth); otherwise a stereo depth, if there is
+    one, gives the point. Then: positive depth in both views, reprojection error, scale consistency.
+    Returns the world points, the indices into `pairs` that were kept, how each point was made ('dlt' or 'stereo'),
+    the parallax angle of every pair [deg], and the count of rejections per reason."""
     R1, t1, R2, t2 = T1[:3, :3], T1[:3, 3], T2[:3, :3], T2[:3, 3]
-    O1, O2 = -R1.T @ t1, -R2.T @ t2
-    baseline = BF / FX
+    O1, O2 = camera_center(T1), camera_center(T2)
     pts, keep, how = [], [], []
     why = {"no parallax": 0, "behind a camera": 0, "reprojection": 0, "scale": 0}
+    angles = []
     for n, (i1, i2) in enumerate(pairs):
         k1, k2 = f1.kps[i1], f2.kps[i2]
         s1, s2 = not np.isnan(f1.u_right[i1]), not np.isnan(f2.u_right[i2])
@@ -104,11 +219,14 @@ def triangulate_pair(f1, f2, T1, T2, pairs):
         xn2 = np.array([(k2[0] - CX) / FX, (k2[1] - CY) / FY, 1.0])
         ray1, ray2 = R1.T @ xn1, R2.T @ xn2
         cos_rays = ray1 @ ray2 / (np.linalg.norm(ray1) * np.linalg.norm(ray2))
-        cos_st1 = np.cos(2 * np.arctan2(baseline / 2, f1.depth[i1])) if s1 else cos_rays + 1
-        cos_st2 = np.cos(2 * np.arctan2(baseline / 2, f2.depth[i2])) if (s2 and not s1) else cos_rays + 1
+        angles.append(np.degrees(np.arccos(np.clip(cos_rays, -1, 1))))
+        cos_st1 = np.cos(2 * np.arctan2(BASELINE / 2, f1.depth[i1])) if s1 else cos_rays + 1
+        cos_st2 = np.cos(2 * np.arctan2(BASELINE / 2, f2.depth[i2])) if (s2 and not s1) else cos_rays + 1
         cos_st = min(cos_st1, cos_st2)
         if 0 < cos_rays < cos_st and (s1 or s2 or cos_rays < 0.9998):
             X, kind = triangulate_dlt(xn1, xn2, T1[:3], T2[:3]), "dlt"
+            if X is None:
+                continue
         elif s1 and cos_st1 < cos_st2:
             z = f1.depth[i1]
             X, kind = R1.T @ (np.array([xn1[0] * z, xn1[1] * z, z]) - t1), "stereo"
@@ -125,96 +243,131 @@ def triangulate_pair(f1, f2, T1, T2, pairs):
         if not (reprojection_ok(R1, t1, X, k1, f1.u_right[i1]) and reprojection_ok(R2, t2, X, k2, f2.u_right[i2])):
             why["reprojection"] += 1
             continue
-        d1, d2 = np.linalg.norm(X - O1), np.linalg.norm(X - O2)          # distance ratio must match the scale ratio
+        d1, d2 = np.linalg.norm(X - O1), np.linalg.norm(X - O2)          # the distance ratio must match the scale ratio
         ratio_octave = SCALES[int(k1[2])] / SCALES[int(k2[2])]
-        factor = 1.5 * tc.orb.SCALE_FACTOR
+        factor = 1.5 * SCALE_FACTOR
         if d2 / d1 * factor < ratio_octave or d2 / d1 > ratio_octave * factor:
             why["scale"] += 1
             continue
         pts.append(X)
         keep.append(n)
         how.append(kind)
-    return np.array(pts).reshape(-1, 3), np.array(keep, dtype=int), np.array(how), why
+    return np.array(pts).reshape(-1, 3), np.array(keep, dtype=int), np.array(how), np.array(angles), why
 # #endregion triangulate
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Local bundle adjustment
+# ---------------------------------------------------------------------------------------------------------------------
+# #region normal_equations
+def normal_equations(T, fixed, X, ki, ji, uv, ur, w, robust):
+    """Build the blocks of the normal equations H dx = -g of a bundle adjustment.
+
+    The unknowns are one 6-number update per free keyframe and one 3-number update per point. The matrix has four kinds
+    of blocks: Hpp (keyframe-keyframe, 6 x 6 per keyframe, small), Hll (point-point, 3 x 3 per point and nothing between
+    two points: they never share an observation), Hpl (keyframe-point, only where the keyframe sees the point).
+    ki, ji: keyframe and point index of every observation; w: inverse variance of its keypoint level.
+    Returns the blocks, the gradient parts and the chi-square of every observation."""
+    n_pts, n_kf = len(X), len(T)
+    free = np.flatnonzero(~fixed)
+    slot = np.full(n_kf, -1)
+    slot[free] = np.arange(len(free))
+    R, t = T[ki, :3, :3], T[ki, :3, 3]
+    r, pc, ok = residuals(R, t, X[ji], uv, ur)
+    stereo = ~np.isnan(ur)
+    chi2 = w * (r * r).sum(1)
+    wt = w * ok * (huber_weight(chi2, stereo) if robust else 1.0)
+    Jp, Jx = jacobians(R, pc, stereo)
+    Hll, gl = np.zeros((n_pts, 3, 3)), np.zeros((n_pts, 3))
+    np.add.at(Hll, ji, wt[:, None, None] * Jx.transpose(0, 2, 1) @ Jx)
+    np.add.at(gl, ji, wt[:, None] * np.einsum("nij,ni->nj", Jx, r))
+    f = slot[ki]
+    sel = np.flatnonzero(f >= 0)
+    Hpp, gp = np.zeros((len(free), 6, 6)), np.zeros((len(free), 6))
+    Hpl = np.zeros((len(free), n_pts, 6, 3))
+    np.add.at(Hpp, f[sel], wt[sel, None, None] * Jp[sel].transpose(0, 2, 1) @ Jp[sel])
+    np.add.at(gp, f[sel], wt[sel, None] * np.einsum("nij,ni->nj", Jp[sel], r[sel]))
+    np.add.at(Hpl, (f[sel], ji[sel]), wt[sel, None, None] * Jp[sel].transpose(0, 2, 1) @ Jx[sel])
+    return Hpp, Hll, Hpl, gp, gl, chi2, ok, free
+# #endregion normal_equations
+
+
+# #region schur
+def solve_schur(Hpp, Hll, Hpl, gp, gl, lam):
+    """Solve the damped normal equations by the Schur complement: eliminate the points first (each 3 x 3 block on
+    its own), solve the small system of the keyframes, then back-substitute the points."""
+    n_free = len(Hpp)
+    Hll_d = Hll + lam * np.einsum("nii->ni", Hll)[:, :, None] * np.eye(3) + 1e-9 * np.eye(3)
+    Hll_inv = np.linalg.inv(Hll_d)                                          # n_pts small inversions
+    Hpp_d = Hpp + lam * np.einsum("fii->fi", Hpp)[:, :, None] * np.eye(6)
+    Y = np.einsum("fnac,ncd->fnad", Hpl, Hll_inv, optimize=True)            # Hpl Hll^-1
+    S = np.zeros((n_free, 6, n_free, 6))
+    for f in range(n_free):
+        S[f, :, f, :] = Hpp_d[f]
+    S -= np.einsum("fnad,gnbd->fagb", Y, Hpl, optimize=True)                # the reduced system: keyframes only
+    b = -(gp - np.einsum("fnad,nd->fa", Y, gl, optimize=True))
+    dp = np.linalg.solve(S.reshape(6 * n_free, 6 * n_free) + 1e-9 * np.eye(6 * n_free), b.reshape(-1)).reshape(n_free, 6)
+    dl = -np.einsum("nij,nj->ni", Hll_inv, gl + np.einsum("fnac,fa->nc", Hpl, dp))   # back-substitute the points
+    return dp, dl, S
+# #endregion schur
+
+
+def _cost(T, X, ki, ji, uv, ur, w, use, robust):
+    r, _, ok = residuals(T[ki, :3, :3], T[ki, :3, 3], X[ji], uv, ur)
+    chi2 = w * (r * r).sum(1)
+    c = huber_cost(chi2, ~np.isnan(ur)) if robust else chi2
+    return float((c * use * ok).sum()), chi2, ok
+
+
+def _levenberg_marquardt(T, fixed, X, ki, ji, uv, ur, w, use, robust, iters, points_free=True):
+    """Levenberg-Marquardt on the observations `use`: damping lam grows after a rejected step and shrinks after an
+    accepted one."""
+    T, X = T.copy(), X.copy()
+    lam = 1e-4
+    cost = _cost(T, X, ki, ji, uv, ur, w, use, robust)[0]
+    for _ in range(iters):
+        Hpp, Hll, Hpl, gp, gl, _, _, free = normal_equations(T, fixed, X, ki[use], ji[use], uv[use], ur[use], w[use], robust)
+        for _try in range(8):
+            dp, dl, _ = solve_schur(Hpp, Hll, Hpl, gp, gl, lam)
+            T2, X2 = T.copy(), (X + dl if points_free else X)
+            for s, k in enumerate(free):
+                T2[k] = exp_se3(dp[s]) @ T[k]
+            c2 = _cost(T2, X2, ki, ji, uv, ur, w, use, robust)[0]
+            if c2 < cost:
+                done = cost - c2 < 1e-7 * cost
+                T, X, cost, lam = T2, X2, c2, max(lam / 3, 1e-9)
+                break
+            lam *= 4
+        else:
+            break
+        if done:
+            break
+    return T, X
+
+
 # #region local_ba
-def local_ba(poses, fixed, points, obs, huber_delta=np.sqrt(7.815)):
-    """Local bundle adjustment with the Schur complement, in the two stages of ORB-SLAM2: 5 iterations with the Huber
-    kernel, then every observation whose chi-square error is too large is removed, then 10 more iterations without it.
+def local_ba(T, fixed, X, ki, ji, uv, ur, w, iters=(5, 10), points_free=True):
+    """Local bundle adjustment in the two stages of ORB-SLAM2's `LocalBundleAdjustment`: 5 iterations with the Huber
+    kernel on all observations; then every observation whose chi-square error is too large (or whose point is behind
+    the camera) is dropped, the kernel is removed, and 10 more iterations run on the rest.
 
-    poses:  list of world -> camera 4 x 4 matrices (copied, then refined)
-    fixed:  list of bool, True = this keyframe keeps its pose
-    points: (N, 3) world points
-    obs:    list of (keyframe index, point index, u, v, u_right or NaN, inverse variance)
-    Returns the refined poses and points, the number of removed observations, and the reprojection RMSE [px]
-    of the observations that were kept, before (from the start values) and after.
-    """
-    poses = [T.copy() for T in poses]
-    points = points.copy()
-    free = [k for k in range(len(poses)) if not fixed[k]]
-    col = {k: 6 * n for n, k in enumerate(free)}                          # first column of each free pose
-    nP, nX = 6 * len(free), len(points)
+    T: (K, 4, 4) world -> camera poses; fixed: (K,) bool, True = the keyframe keeps its pose; X: (P, 3) points;
+    ki, ji, uv, ur, w: keyframe, point, pixel, right-image u (NaN = mono) and inverse variance of each observation.
+    Returns the refined poses and points, a mask of the observations to remove, and the reprojection RMSE [px]
+    of the kept observations before and after. With points_free=False the points stay where they are (poses only)."""
+    use = np.ones(len(ki), bool)
+    limit = np.where(np.isnan(ur), CHI2_MONO, CHI2_STEREO)
+    T1, X1 = _levenberg_marquardt(T, fixed, X, ki, ji, uv, ur, w, use, True, iters[0], points_free)
+    _, chi2, ok = _cost(T1, X1, ki, ji, uv, ur, w, use, True)
+    use = ok & (chi2 <= limit)                                             # the edges set to "level 1" in g2o
+    T2, X2 = _levenberg_marquardt(T1, fixed, X1, ki, ji, uv, ur, w, use, False, iters[1], points_free)
+    _, chi2, ok = _cost(T2, X2, ki, ji, uv, ur, w, use, False)
+    outlier = ~use | ~ok | (chi2 > limit)
+    good = ~outlier
 
-    def chi2(o):
-        k, j, u, v, ur, w = o
-        r, _, dof = tc.linearize(poses[k], points[j], (u, v), ur)
-        return w * r @ r, dof
+    def rmse(Tx, Xx):
+        r, _, _ = residuals(Tx[ki[good], :3, :3], Tx[ki[good], :3, 3], Xx[ji[good]], uv[good], ur[good])
+        return float(np.sqrt((r[:, :2] ** 2).mean())) if good.any() else float("nan")
 
-    def rmse(kept, P=None, X=None):
-        P, X = poses if P is None else P, points if X is None else X
-        e = [tc.linearize(P[o[0]], X[o[1]], (o[2], o[3]), o[4])[0][:2] for o in kept]
-        return float(np.sqrt(np.mean([r @ r for r in e]) / 2))            # RMS per coordinate [px]
-
-    def iterate(use, robust):
-        nonlocal poses, points
-        Hpp, Hll = np.zeros((nP, nP)), np.zeros((nX, 3, 3))
-        Hpl = np.zeros((nP, 3 * nX))
-        gp, gl = np.zeros(nP), np.zeros((nX, 3))
-        for k, j, u, v, ur, w in use:
-            T = poses[k]
-            pc = T[:3, :3] @ points[j] + T[:3, 3]
-            if pc[2] <= 0:
-                continue
-            r, Jp, dof = tc.linearize(T, points[j], (u, v), ur)
-            Jx = -(_dh(pc, dof) @ T[:3, :3])                              # d residual / d world point
-            if dof == 2:
-                Jx[2] = 0.0
-            e = np.sqrt(w * r @ r)
-            wt = w * (1.0 if (not robust or e <= huber_delta) else huber_delta / e)
-            Hll[j] += wt * Jx.T @ Jx
-            gl[j] += wt * Jx.T @ r
-            if k in col:
-                c = col[k]
-                Hpp[c:c + 6, c:c + 6] += wt * Jp.T @ Jp
-                gp[c:c + 6] += wt * Jp.T @ r
-                Hpl[c:c + 6, 3 * j:3 * j + 3] += wt * Jp.T @ Jx
-        # Schur complement: eliminate the points (each 3 x 3 block is inverted on its own).
-        Hll_inv = np.linalg.inv(Hll + 1e-9 * np.eye(3))
-        Hpl3 = Hpl.reshape(nP, nX, 3)
-        Hpl_Hll = np.einsum("pnk,nkl->pnl", Hpl3, Hll_inv)
-        S = Hpp - np.einsum("pnk,qnk->pq", Hpl_Hll, Hpl3)                  # the reduced system: poses only
-        dp = np.linalg.solve(S + 1e-9 * np.eye(nP), -(gp - np.einsum("pnk,nk->p", Hpl_Hll, gl)))
-        dl = -np.einsum("nij,nj->ni", Hll_inv, gl + (Hpl.T @ dp).reshape(nX, 3))   # back-substitute the points
-        for k in free:
-            poses[k] = exp_se3(dp[col[k]:col[k] + 6]) @ poses[k]
-        points = points + dl
-
-    kept = list(obs)
-    start_poses, start_points = [T.copy() for T in poses], points.copy()
-    for _ in range(5):
-        iterate(kept, robust=True)
-    kept = [o for o in kept if chi2(o)[0] <= (7.815 if not np.isnan(o[4]) else 5.991) and (poses[o[0]][:3, :3] @ points[o[1]] + poses[o[0]][:3, 3])[2] > 0]
-    for _ in range(10):
-        iterate(kept, robust=False)
-    return poses, points, len(obs) - len(kept), rmse(kept, start_poses, start_points), rmse(kept)
-# #endregion local_ba
-
-
-def _dh(pc, dof):
-    x, y, z = pc
-    iz = 1.0 / z
-    return np.array([[FX * iz, 0, -FX * x * iz * iz],
-                     [0, FY * iz, -FY * y * iz * iz],
-                     [FX * iz, 0, -FX * x * iz * iz + BF * iz * iz]])
+    return T2, X2, outlier, rmse(T, X), rmse(T2, X2)
 # #endregion local_ba
