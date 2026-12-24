@@ -76,7 +76,7 @@ We take 200 pairs of frames 1 s apart, and 200 pairs that are a **revisit** (the
 What we read from it:
 
 * **The direct index finds matches that are about as good as brute force for 1 % of the comparisons.** For frames 1 s apart: 63 matches on the epipolar line against 92, 89 % of the pairs with at least 15 of them (brute force: 90 %). It finds only 56 % of the *same* matches, but it finds others, probably because the ratio test among fewer candidates is less strict, so the total is close.
-* **For a revisit the numbers are poor, with brute force too.** The median pair has 22 matches on the epipolar line by brute force and 17 with the direct index; at least 15 on the line in 54 % and 53 % of the pairs. The views differ (up to 0.5 m and 40 degrees, and a time with lighting and motion blur), and the ratio test throws out many. This matters in the next section.
+* **For a revisit the numbers are poor, with brute force too.** The median pair has 22 matches on the epipolar line by brute force and 17 with the direct index; at least 15 on the line in 54 % and 53 % of the pairs. The views differ (up to 0.5 m and 40 degrees apart, and taken 10 s or more apart, with changes in lighting and motion blur), and the ratio test throws out many. This matters in the next section.
 * The matches off the line are 37 % (1 s) and 59 % (revisit) of the direct-index matches: many matches of a revisit are wrong. The RANSAC of posts 09 and 10 exists for that.
 
 ## 3. What Bag of Words Cannot Do
@@ -120,7 +120,7 @@ Inside a node it applies the distance limit (`maxDescriptorDistance`, 50) and th
 ## 5. Common Bugs
 
 * **Comparing all descriptors "because it is only 1,000".** One pair is 1.4 million distances, and a relocalization has several candidates.
-* **A node level that does not match the tree.** `levelsup = 4` assumes 6 levels,. With a tree of 4 levels (our own), use 2; in general the node is at depth \(L - 4\), and with a shallower tree there is only one node.
+* **A node level that does not match the tree.** `levelsup = 4` assumes 6 levels. With a tree of 4 levels (our own), use 2; in general the node is at depth \(L - 4\), and with a shallower tree there is only one node.
 * **Trusting the candidate.** A candidate that passes the score is not a place. Always verify it with matches and geometry before changing the map.
 
 ## Key Takeaways

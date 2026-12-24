@@ -47,7 +47,7 @@ For \(w = 0.9\) one try is clean 66 % of the time and 5 tries are enough for 99 
 
 <img src="/images/slam/post09/ransac_theory.png" alt="Two plots. Left: the probability of at least one clean sample against the number of iterations from 1 to 100, four curves for inlier shares of 0.3, 0.5, 0.7 and 0.9; the 0.9 curve reaches 1 within 5 iterations, 0.7 within 15, 0.5 reaches 0.9 at 35 iterations (a dashed vertical line), and 0.3 only 0.5 at 100. Right: the share of synthetic scenes solved against the percentage of wrong matches from 0 to 70. The curve for the original settings is at 100 percent up to 30 percent wrong matches and falls to 58, 13 and 0 percent at 40, 50 and 60. The curve for looser settings stays at 95 to 100 percent up to 60 percent and falls to 68 at 70" class="center">
 
-*Left: the formula, for four inlier shares; the dashed line is the 35 iterations of the original. Right: the share of synthetic scenes (100 matches, 60 per point) that `pnp_ransac` solves to within 5 cm and 1 degree, for the original's settings and for looser ones. The dashed line marks 50 % wrong matches.*
+*Left: the formula, for four inlier shares; the dashed line is the 35 iterations of the original. Right: the share of synthetic scenes (100 matches each; 60 scenes per point on the curve) that `pnp_ransac` solves to within 5 cm and 1 degree, for the original's settings and for looser ones. The dashed line marks 50 % wrong matches.*
 
 ### What ORB-SLAM2 sets
 
@@ -150,7 +150,7 @@ Whether this changes how often our C++ relocalizes we have not measured against 
     - 'A pose from 4 points is noisy (our synthetic table: 4 points are off by 4 m in one scene of ten); on 40 or more inliers the same method is accurate to centimetres or better.'
     - 'To remove the sign ambiguity of the solution.'
   answer: 1
-  explain: 'The first table of this post: 4 points have a 90th percentile error of 4.4 m; 15 points 23 mm; 50 points 11 mm.'
+  explain: 'The first table of part b: 4 points have a 90th percentile error of 4.4 m; 15 points 23 mm; 50 points 11 mm.'
 {{< /quiz >}}
 
 **Previous:** [Post 09b: Relocalization, PnP and EPnP](../post09b-relocalization-pnp-and-epnp/)

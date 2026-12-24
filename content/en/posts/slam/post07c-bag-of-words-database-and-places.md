@@ -52,7 +52,7 @@ How much work does it save? In our test, the database grows up to 134 images (we
   inverted file, queries against 120+ images (145 queries): 127 images share a word, 4 share enough and are scored (median); 103617 words in the file, median list length 1
 ```
 
-With ORBvoc, every image of the database shares at least one word with the query (127 of 127), but the 0.8 filter leaves **4** to score. The longer the words, the shorter the lists: with a million words, the median list has one image, so reading the lists costs about as many steps as the query has words (about 1,165), however many images are in the database. With 100 words, the lists are as long as the database. The database is small here; its value grows with the map.
+With ORBvoc, every image of the database shares at least one word with the query (127 of 127), but the 0.8 filter leaves **4** to score. The more words, the shorter the lists: with a million words, the median list has one image, so reading the lists costs about as many steps as the query has words (about 1,165), however many images are in the database. With 100 words, the lists are as long as the database. The database is small here; its value grows with the map.
 
 ## 2. The Experiment: Recognising Places in V1_01_easy
 
