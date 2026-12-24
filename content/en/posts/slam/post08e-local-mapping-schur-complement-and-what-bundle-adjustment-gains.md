@@ -32,7 +32,7 @@ tags:
 
 A pose has 6 numbers and a point has 3, so for a typical problem of our run (2,896 points and 19 free keyframes; the fixed ones are not unknowns), \(H\) has \(3 \cdot 2896 + 6 \cdot 19 = 8{,}802\) rows and columns. Solving a dense system of that size is out of reach for something that has to run a few times a second.
 
-But \(H\) is mostly zeros. An observation involves exactly one pose and one point, so it only adds to the block of that pose, the block of that point, and the block between them. Arrange the unknowns with the points first, and \(H\) has this form:
+But \(H\) is mostly zeros. An observation involves exactly one pose and one point, so it only adds to the block of that pose, the block of that point, and the block between them. Group the unknowns by kind, the poses together and the points together, and \(H\) has this block form:
 
 \[
 \begin{pmatrix} H_{PP} & H_{PL} \\ H_{PL}^T & H_{LL} \end{pmatrix}
@@ -56,7 +56,7 @@ and then \(\Delta_L = -H_{LL}^{-1}(\mathbf{g}_L + H_{PL}^T \Delta_P)\), one \(3 
 
 *The structure of \(H\) for a piece of the real problem (6 free keyframes and 30 points that at least 3 of them see). The point blocks are diagonal, the keyframes are linked to the points they see, and after eliminating the points what is left is a small, dense matrix \(S\), 6 rows per free keyframe.*
 
-On a real problem, the one of the 17th keyframe of our run, we built \(H\) both ways and compared:
+On a real problem, the one of keyframe 40 of our run, we built \(H\) both ways and compared:
 
 ```text
 keyframes in the problem                39 (15 free, 24 fixed)

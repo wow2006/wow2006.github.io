@@ -173,7 +173,7 @@ dp, dl, S = mc.solve_schur(Hpp, Hll, Hpl, gp, gl, lam)
 t_schur = time.time() - t0
 step_schur = np.concatenate([dp.reshape(-1), dl.reshape(-1)])
 nnz = np.count_nonzero(H)
-print(f"\nlocal BA of keyframe {int(p['n_local'])} local + fixed = {len(T)} keyframes ({nF} free), {nP} points, {len(ki)} observations: "
+print(f"\nlocal BA with {int(p['n_local'])} local keyframes; local + fixed = {len(T)} keyframes ({nF} free), {nP} points, {len(ki)} observations: "
       f"the matrix is {N} x {N}, {100 * nnz / N ** 2:.2f} % of its entries are not zero; the reduced matrix S is {6 * nF} x {6 * nF}")
 print(f"dense solve of the whole system {1000 * t_full:.0f} ms, Schur complement {1000 * t_schur:.0f} ms; "
       f"largest difference between the two steps {np.abs(step_full - step_schur).max():.2e} (largest step entry {np.abs(step_full).max():.2e})")

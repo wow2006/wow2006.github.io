@@ -105,7 +105,7 @@ Reading the two codes side by side shows where ours differs from `LocalMapping.c
     - 'The bag of words: the two keypoints must be in the same word.'
     - 'The Hamming distance of the pair is checked a second time.'
   answer: 0
-  explain: 'A keypoint of level 4 sees a patch 2.07 times larger than one of level 0, so the point must be about that much farther from its camera (within 1.5 x 1.2). It catches wrong matches that happen to lie on the epipolar line.'
+  explain: 'A keypoint of level 4 sees a patch 2.07 times larger than one of level 0, so the point must be about that much farther from the camera of the level-0 keypoint (within 1.5 x 1.2). It catches wrong matches that happen to lie on the epipolar line.'
 - q: 'How is a 3D point obtained from two matched keypoints by the DLT?'
   options:
     - 'Each keypoint gives two linear equations in the homogeneous point; the solution is the last right singular vector of the 4 x 4 matrix of the four rows.'

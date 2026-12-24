@@ -80,7 +80,7 @@ An observation may be wrong: a mismatch that survived the checks, a keypoint tha
 2. **The gate.** Observations whose squared error is still above the chi-square limit (5.991 mono, 7.815 stereo), or whose point ended up behind the camera, are marked outliers and left out.
 3. **Round 2, 10 iterations, no kernel, no outliers.** Plain least squares on the clean observations.
 
-Afterwards the outliers are **erased**: the keyframe forgets the point, and the point forgets the keyframe (and if only 2 observations remain, the point is thrown away).
+Afterwards the outliers are **erased**: the keyframe forgets the point, and the point forgets the keyframe (and if its weighted count of observations drops to 2 or less, a stereo observation counting 2 as in post 08a, the point is thrown away).
 
 ### The optimizer
 
