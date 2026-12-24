@@ -99,7 +99,7 @@ The later ORB-SLAM3 adds inertial sensors and multiple maps; it is a different s
 * **Test the limits.** Lower the 20 and 40 of the gates and count the wrong loops that come in; we kept the original's numbers.
 * **Measure the original next to us on the same logs**, loop by loop (we only compared with its source).
 * **Read the three papers.** Mur-Artal and Tardos, "ORB-SLAM2: an Open-Source SLAM System for Monocular, Stereo and RGB-D Cameras", IEEE Transactions on Robotics, 2017; Mur-Artal, Montiel and Tardos, "ORB-SLAM: A Versatile and Accurate Monocular SLAM System", IEEE Transactions on Robotics, 2015; and Galvez-Lopez and Tardos, "Bags of Binary Words for Fast Place Recognition in Image Sequences", IEEE Transactions on Robotics, 2012. Then read the source: where paper and code disagreed, we followed the code.
-* **Read [post 00a](../post00a-what-is-slam/) again.** It is the map of the whole series, and by now every box in its pipeline has a post.
+* **Read [post 00a3](../post00a3-the-orb-slam2-pipeline-and-the-plan/) again.** It is the map of the whole series, and by now every box in its pipeline has a post.
 
 ## 6. Common Bugs
 

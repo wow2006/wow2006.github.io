@@ -191,6 +191,6 @@ perfect estimate: spread of B_i G_i^-1 over all frames (0 = one fixed world offs
   explain: '{{< en >}}T_WB = T_WC T_BS^-1{{< /en >}}، ومعكوس التحويل الصلب يغيّر الإزاحة بدوران. وإسقاطه يزيح المسار بضعة سنتيمترات في الاتجاه الخاطئ.'
 {{< /quiz >}}
 
-**السابق:** [المقال 00أ: ما هو {{< en >}}SLAM{{< /en >}}؟ معضلة الدجاجة والبيضة](../post00a-what-is-slam/)
+**السابق:** [المقال 00أ3: خط معالجة {{< en >}}ORB-SLAM2{{< /en >}} وخطة السلسلة](../post00a3-the-orb-slam2-pipeline-and-the-plan/)
 
 **التالي:** [المقال 00ب2: كيف نقيس الخطأ، {{< en >}}ATE{{< /en >}} و{{< en >}}RPE{{< /en >}}](../post00b2-measuring-error-ate-and-rpe/)

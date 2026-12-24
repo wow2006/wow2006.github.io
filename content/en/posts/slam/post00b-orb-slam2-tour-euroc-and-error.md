@@ -191,6 +191,6 @@ Only \(E\,T_{BS}^{-1}\) gives a constant offset, down to \(10^{-12}\). The other
   explain: 'T_WB = T_WC T_BS^-1, and the inverse of a rigid transform moves the translation by a rotation. Dropping it shifts the path by a few centimetres in the wrong direction.'
 {{< /quiz >}}
 
-**Previous:** [Post 00a: What Is SLAM? The Chicken-and-Egg Problem](../post00a-what-is-slam/)
+**Previous:** [Post 00a3: The ORB-SLAM2 Pipeline and the Plan of the Series](../post00a3-the-orb-slam2-pipeline-and-the-plan/)
 
 **Next:** [Post 00b2: How We Measure Error, ATE and RPE](../post00b2-measuring-error-ate-and-rpe/)

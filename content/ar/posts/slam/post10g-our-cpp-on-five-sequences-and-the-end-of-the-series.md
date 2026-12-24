@@ -99,7 +99,7 @@ tags:
 * **اختبر الحدود.** اخفض الرقمين 20 و40 في البوابات وعدّ الحلقات الخاطئة التي تدخل؛ أبقينا أرقام الأصل.
 * **قِس الأصل بجانبنا على السجلات نفسها**، حلقة حلقة (قارنّاه بشيفرته فقط).
 * **اقرأ الأوراق الثلاث.** {{< en >}}Mur-Artal and Tardos, "ORB-SLAM2: an Open-Source SLAM System for Monocular, Stereo and RGB-D Cameras", IEEE Transactions on Robotics, 2017{{< /en >}}؛ و{{< en >}}Mur-Artal, Montiel and Tardos, "ORB-SLAM: A Versatile and Accurate Monocular SLAM System", IEEE Transactions on Robotics, 2015{{< /en >}}؛ و{{< en >}}Galvez-Lopez and Tardos, "Bags of Binary Words for Fast Place Recognition in Image Sequences", IEEE Transactions on Robotics, 2012{{< /en >}}. ثم اقرأ الشيفرة: حيث اختلفت الورقة والشيفرة اتبعنا الشيفرة.
-* **اقرأ [المقال 00أ](../post00a-what-is-slam/) من جديد.** هو خريطة السلسلة كلها، وصار الآن لكل صندوق في خط معالجته مقال.
+* **اقرأ [المقال 00أ3](../post00a3-the-orb-slam2-pipeline-and-the-plan/) من جديد.** هو خريطة السلسلة كلها، وصار الآن لكل صندوق في خط معالجته مقال.
 
 ## 6. أخطاء شائعة {#6-common-bugs}
 
