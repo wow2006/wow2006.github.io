@@ -101,7 +101,7 @@ Does the size of the vocabulary matter? The same measure, for the vocabularies w
 
 A larger vocabulary makes the scores smaller, because fewer words are shared by chance, and makes the *ratio* between the same place and a different place larger. With 100 words nearly everything overlaps; with a million, only descriptors that are really alike share a word. The price is a bigger tree, and a vocabulary that must be trained on a lot of data.
 
-{{< sidenote >}}These are numbers from one sequence (1,435 frames), one extractor (our Python port of post 04) and vocabularies trained on four other sequences, two of which are in the same room as the test. They show how the effects behave. They are not a benchmark of DBoW2.{{< /sidenote >}}
+{{< sidenote >}}These are numbers from one sequence (1,435 frames), one extractor (our Python port of post 04) and vocabularies trained on four other sequences, two of which are in the same room as the test (the other two are in a second room that shares some of its scenery). They show how the effects behave. They are not a benchmark of DBoW2.{{< /sidenote >}}
 
 ## 4. In Our C++ Code
 

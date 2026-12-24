@@ -82,7 +82,7 @@ queries: 239 with a revisit, 794 without, 402 in between (left out)
 | tree, 3 levels | 1,000 | 79 % | 91 % | 0.07 (0.520) |
 | tree, 4 levels | 9,991 | 90 % | 94 % | 0.72 (0.167) |
 | tree, 5 levels | 97,836 | 95 % | 98 % | 0.82 (0.058) |
-| tree, 4 levels, trained on the other room only | 9,998 | 86 % | 95 % | 0.66 (0.176) |
+| tree, 4 levels, trained on V2_01 and V2_02 only | 9,998 | 86 % | 95 % | 0.66 (0.176) |
 | ORBvoc | 971,814 | 90 % | 96 % | 0.62 (0.024) |
 
 The first two numeric columns count the 239 revisit queries. The last column accepts the best candidate of a query only if its score is above a threshold, and counts precision over the 239 revisits and 794 no-revisits (the queries in between are left out): it is the best recall at which at least 90 % of the accepted queries are right.
@@ -94,7 +94,7 @@ The first two numeric columns count the 239 revisit queries. The last column acc
 What we read from it, honestly:
 
 * **A bigger vocabulary finds the place more often:** the best candidate is near the query for 50 %, 79 %, 90 % and 95 % of the revisits as the words go from 100 to 97,836, and one of the best three is near for up to 98 %. It is the effect of post 07b (ratio 1.07 to 2.2), now as a hit rate.
-* **ORBvoc reaches 90 %, not the best number here.** The tree with 97,836 words does better (95 %, and a recall of 0.82 at precision 0.9, against 0.62). We should not read that as "ours is better than DBoW2's": ORBvoc was trained once on other images and works on any scene, while our trees saw V1_02 and V1_03, which are filmed in the room we test in. Trained only on the **other** room (V2_01 and V2_02) our 4-level tree falls from 90 % to 86 % and from a recall of 0.72 to 0.66. A vocabulary that has seen your kind of scene is a small advantage.
+* **ORBvoc reaches 90 %, not the best number here.** The tree with 97,836 words does better (95 %, and a recall of 0.82 at precision 0.9, against 0.62). We should not read that as "ours is better than DBoW2's": ORBvoc was trained once on other images and works on any scene, while our trees saw V1_02 and V1_03, which are filmed in the room we test in. Trained only on V2_01 and V2_02, filmed in the second room, our 4-level tree falls from 90 % to 86 % and from a recall of 0.72 to 0.66. That room is not a scene the tree has never seen: it shares some scenery with V1_01 (post 09e relocalizes 48 of 228 V2_01 frames against a V1_01 map). So this measures a vocabulary that saw part of the scene, and a truly new scene may cost more; we did not test one. A vocabulary that has seen your kind of scene is a small advantage.
 * **The score threshold depends on the vocabulary.** A precision of 0.9 needs a score above 0.167 for the tree with 9,991 words, 0.058 with 97,836, and **0.024 for ORBvoc**. The threshold cannot be copied from one vocabulary to another, and not from one scene to another either. ORB-SLAM2 does not use a fixed one in loop closing: it takes the lowest score of the new keyframe against its neighbours in the covisibility graph as the minimum (post 10).
 * **Accept more, and precision falls fast.** For ORBvoc, a recall of 0.62 costs 10 % wrong, a recall of 0.43 gives 5 % wrong (precision 0.95, threshold 0.030), and 0.21 gives no wrong at all (threshold 0.048). In loop closing a wrong loop is far worse than a missed one, so the thresholds are strict, and each candidate is verified by geometry (post 10).
 * **A hit is not a good match.** "Near" allows 1 m and 60 degrees. Whether two frames at that distance can be matched at all is the topic of post 07d.
@@ -128,7 +128,7 @@ The C++ repo has nine tests of `KeyFrameDatabase` and, for the use in post 09, a
 ## Key Takeaways
 
 * The **inverted file** maps each word to the images that contain it. A query counts shared words, keeps the images above 0.8 times the best count, and scores only those: 4 of 127 images for ORBvoc on our database.
-* On V1_01_easy, the best candidate of a query is near the query for 90 % of the revisits with ORBvoc or a 9,991-word tree, and 95 % with a 97,836-word tree trained in the same room; vocabularies of 100 and 1,000 words reach 50 % and 79 %.
+* On V1_01_easy, the best candidate of a query is near the query for 90 % of the revisits with ORBvoc or a 9,991-word tree, and 95 % with a 97,836-word tree trained partly in the same room; vocabularies of 100 and 1,000 words reach 50 % and 79 %.
 * Accepting only high scores trades recall for precision: with ORBvoc, a recall of 0.62 at a precision of 0.9, 0.43 at 0.95. The threshold that does it (0.024) is specific to the vocabulary, which is why ORB-SLAM2 uses relative thresholds.
 * A candidate is only "near". Whether it can be matched with the new image, key point by key point, is the topic of [post 07d](../post07d-bag-of-words-direct-index-and-limits/).
 

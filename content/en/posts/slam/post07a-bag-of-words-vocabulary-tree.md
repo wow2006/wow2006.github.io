@@ -77,7 +77,7 @@ We want about a million words, so that words are specific. One k-means with a mi
 
 ### Our own small vocabulary
 
-`train_vocabulary.py` trains one on the ORB descriptors (extractor of post 04) of every 10th frame of V1_02_medium, V1_03_difficult, V2_01_easy and V2_02_medium. We test on V1_01_easy, which is not in the training set. (V1_02 and V1_03 are filmed in the same room as V1_01, V2_01 and V2_02 in another one; post 07c comes back to that.)
+`train_vocabulary.py` trains one on the ORB descriptors (extractor of post 04) of every 10th frame of V1_02_medium, V1_03_difficult, V2_01_easy and V2_02_medium. We test on V1_01_easy, which is not in the training set. (V1_02 and V1_03 are filmed in the same room as V1_01; V2_01 and V2_02 in a second room that shares some of its scenery. Post 07c comes back to that.)
 
 ```text
 training set: 849 images, 1002166 descriptors (1180 per image)
