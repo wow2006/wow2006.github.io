@@ -405,3 +405,29 @@ Added 2026-12-24 with posts 08a to 08f. "keyframe", "covisibility graph", "map p
 | ablation (stages switched on and off) | تجارب الإيقاف / `{{< en >}}(ablation){{< /en >}}` at first use | 08a, 08f |
 | redundant (keyframe) | زائد | 08f |
 | start frame | إطار بداية | 08f |
+
+## Relocalization (SLAM post 09a to 09e)
+
+Added 2026-12-24 with posts 09a to 09e. "relocalization" (إعادة التموضع), "keyframe", "candidate", "inverted file", "direct index", "ratio test", "inlier / outlier", "Gauss-Newton", "Huber", "chi-squared", "ground truth", "ATE", "histogram", "noise" are in the tables above. Part letters in titles: أ ب ج د هـ (09أ to 09هـ).
+
+| English | Arabic | First used |
+|---|---|---|
+| lost (tracking), the `LOST` state | ضاع التتبّع / الحالة `LOST` | 09a |
+| gap (frames removed or lost) | فجوة | 09a |
+| query (frame used as the query) | الاستعلام | 09a (also 07c) |
+| covisible neighbours | الجيران المشتركون في الرؤية | 09a |
+| group (of a keyframe and its neighbours) | مجموعة | 09a |
+| accumulated score | الدرجة المتراكمة | 09a |
+| PnP (perspective-n-point) | PnP (`{{< en >}}perspective-n-point{{< /en >}}` at first use) | 09b |
+| minimal set / minimal sample | المجموعة الدنيا / العيّنة الدنيا | 09b, 09c |
+| hypothesis (a pose from a minimal sample) | فرضية | 09b |
+| control points (EPnP) | نقاط التحكّم | 09b |
+| barycentric weights | الأوزان المركزية | 09b |
+| null space | الفضاء الصفري | 09b |
+| rigid motion / rigid alignment | الحركة الصلبة / المحاذاة الصلبة | 09b |
+| RANSAC (random sample consensus) | RANSAC (الإجماع على عيّنة عشوائية, with `en` at first use) | 09c |
+| refit (re-estimate on the inliers) | إعادة الملاءمة | 09c |
+| gate (inlier limit that decides acceptance) | البوابة | 09c, 09d |
+| search by projection | البحث بالإسقاط (as in 06a) | 09d |
+| new place (not in the map) | مكان جديد / مكان ليس في الخريطة | 09e |
+| confident wrong answer | جواب خاطئ واثق | 09e |
