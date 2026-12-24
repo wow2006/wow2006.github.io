@@ -349,3 +349,34 @@ Terms from the Arabic numerical-optimization posts 02 to 05 that the SLAM posts 
 | Manhattan world | «عالم مانهاتن» | num-opt 05 |
 
 Note: "contour lines" is "خطوط الكفاف" (indefinite "خطوط كفاف", "contour map" خريطة كفاف) everywhere, SLAM and num-opt (unified 2026-12-22; "خطوط تساوٍ" is no longer used).
+
+## Bag of words (SLAM post 07a to 07d)
+
+Added 2026-12-24 with posts 07a to 07d. "bag of words", "place recognition", "relocalization", "loop closing", "descriptor", "histogram", "threshold", "sparse" are in the tables above.
+
+| English | Arabic | First used |
+|---|---|---|
+| fingerprint (of an image) | بصمة | 07a |
+| visual word | كلمة بصرية | 07a |
+| vocabulary | المعجم | 07a |
+| vocabulary tree | شجرة المعجم | 07a |
+| clustering / cluster (noun) | العنقدة / عنقود | 07a (the cluster centre = مركز العنقود) |
+| k-means / k-means++ | `k-means` / `k-means++` in `en` | 07a |
+| bitwise majority vote | التصويت بالأغلبية على كل بت | 07a |
+| branching factor, level, depth, leaf, node, root (of the tree) | معامل التفرّع، مستوى، عمق، ورقة، عقدة، جذر | 07a |
+| words are fuzzy | الكلمات غير ثابتة | 07a |
+| tf-idf / tf / idf | `tf-idf` in `en`; تكرار الكلمة / مقلوب تكرار الوثائق with `en` | 07b |
+| (BoW) score | الدرجة | 07b (corner score stays درجة الركن; L1 score = درجة L1) |
+| L1 norm | معيار L1 | 07b |
+| overlap (of histograms) | التداخل | 07b |
+| inverted file | الملف المقلوب | 07c |
+| direct index (DBoW2 feature vector) | الفهرس المباشر (متجه السمات) | 07d |
+| database (of keyframes) | قاعدة البيانات | 07c |
+| candidate | مرشَّح | 07c |
+| revisit (query with a place seen before) | عودة (إلى مكان) | 07c |
+| precision / recall | الدقة / الاستدعاء (with `en` at first use; "الدقة" also appears in "double precision" = الدقة المضاعفة, context tells them apart) | 07c |
+| grey zone (between same place and different place) | المنطقة الرمادية | 07c |
+| near miss | إخفاق قريب | 07d |
+| brute force | القوة الغاشمة | 07d |
+| epipolar line (from ground-truth poses) | الخط القطبي (already above) | 07d |
+| vector (BoW) | متجه | 07b |

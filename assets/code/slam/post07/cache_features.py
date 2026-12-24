@@ -28,8 +28,10 @@ def process(args):
     left = orb.extract(orb.load_rectified(mav0, str(stamp), settings, "LEFT"))
     right = orb.extract(orb.load_rectified(mav0, str(stamp), settings, "RIGHT"))
     u_right, depth, _, _ = sc.compute_stereo_matches(left, right)
-    np.savez_compressed(out, kps=left[1].astype(np.float32), desc=left[2], u_right=u_right.astype(np.float32),
+    tmp = out.with_name(f"{stamp}.tmp.npz")                     # write, then rename: a reader never sees half a file
+    np.savez_compressed(tmp, kps=left[1].astype(np.float32), desc=left[2], u_right=u_right.astype(np.float32),
                         depth=depth.astype(np.float32))
+    tmp.replace(out)
     return stamp
 
 
@@ -44,7 +46,7 @@ def load_frame(cache, stamp):
 if __name__ == "__main__":
     mav0, settings, cache = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
     step = int(sys.argv[4]) if len(sys.argv) > 4 else 2
-    workers = int(sys.argv[5]) if len(sys.argv) > 5 else 16
+    workers = int(sys.argv[5]) if len(sys.argv) > 5 else 10
     cache.mkdir(parents=True, exist_ok=True)
     stamps = euroc.read_cam_csv(mav0 / "cam0" / "data.csv")[::step]
     with Pool(workers) as pool:

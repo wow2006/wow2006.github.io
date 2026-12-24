@@ -1,7 +1,7 @@
 # SLAM "ORB-SLAM2 from Scratch" Series — Plan (2026)
 
 Location: `content/en/posts/slam/` · code: `assets/code/slam/<post>/` (Python scripts) · figures: `static/images/slam/<post>/` · demos: `static/demos/slam/<post>/`
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 
 Goal: re-implement ORB-SLAM2 (stereo only, C++23) on EuRoC, block by block. Where paper and code disagree, follow the code and say so. Every block is tested on synthetic data first; every claim is backed by a measured number.
 
@@ -27,6 +27,10 @@ Posts 00a to 06b are published (`draft: false`) in English and Arabic (`content/
 | 14 | `post05b-stereo-depth.md` | Stereo Matching: Median Test and Depth | SAD median test, depth per keypoint on a real frame, check against dense SGBM | published, EN + AR |
 | 15 | `post06a-tracking-motion-model-and-search.md` | Tracking: Motion Model and Search by Projection | Poses, constant-velocity guess, where the points land, search by projection (window, level, right image, Hamming, one-to-one, orientation), one point followed through | published, EN + AR |
 | 16 | `post06b-tracking-pose-optimization.md` | Tracking: Motion-Only BA and Outliers | Reprojection error, Gauss-Newton on SE(3), Huber, chi-square rounds, 60 steps against ground truth, keyframes and local map | published, EN + AR |
+| 17 | `post07a-bag-of-words-vocabulary-tree.md` | Bag of Words: Visual Words and the Vocabulary Tree | Why a fingerprint, visual words, k-means with bitwise majority, vocabulary tree, own 9,991-word vocabulary, ORBvoc stats (k=10, L=6, 971,814 words), word fuzziness (17 % same word), C++ `lookup` | draft, EN + AR |
+| 18 | `post07b-bag-of-words-tf-idf-and-score.md` | Bag of Words: tf-idf and the Score | tf-idf, sparse BowVector, L1 score = histogram overlap, pair scores on V1_01_easy, score against vocabulary size (100 to 971,814 words), C++ `transform` and `score` | draft, EN + AR |
+| 19 | `post07c-bag-of-words-database-and-places.md` | Bag of Words: the Database and Recognising Places | Inverted file, 0.8 filter, same/near ground-truth definition, recognition table for 6 vocabularies, precision/recall, vocabulary-dependent thresholds, C++ `KeyFrameDatabase` | draft, EN + AR |
+| 20 | `post07d-bag-of-words-direct-index-and-limits.md` | Bag of Words: the Direct Index and What It Cannot Do | Direct index, `SearchByBoW`, levels-up trade-off table, GT epipolar check, failure cases (near miss, wrong place), what BoW cannot do, C++ `searchByBoW` | draft, EN + AR |
 
 Posts 01a and 01b share `assets/code/slam/post01/` and `static/images/slam/post01/` (and `static/demos/slam/post01/`); posts 01c and 01d share `assets/code/slam/post01b/` and `static/images/slam/post01b/`. Post 01e has its own `assets/code/slam/post01e/` (`jacobians.py`, `verify_jacobians.py`, `fd_step_plot.py`; they import `lie.py` from `../post01b` and `pinhole.py` from `../post01`) and `static/images/slam/post01e/fd_step_size.png`. The folder names come from before the split (old post01 and post01b); keep them. Aliases in 01a and 01c keep the old URLs `/posts/slam/post01-the-pinhole-camera/` and `/posts/slam/post01b-rotations-so3-and-se3/` working (EN and AR).
 
@@ -36,16 +40,18 @@ Post 05 was split the same way (2026-12-22): 05a is the search and the sub-pixel
 
 Post 06 was split the same way (2026-12-22): 06a is the motion model and the search by projection, 06b the pose optimization, the 60-step run against ground truth and keyframes. Both share `assets/code/slam/post06/` and `static/images/slam/post06/`. `track_demo.py` makes `step_errors.png`; `track_figures.py` makes `prediction_offsets.png`, `search_window.png`, `orientation_hist.png` (06a) and `residual.png`, `huber.png`, `outlier_rounds.png` (06b), all for one step (timestamp 1403715563912143104 to the next frame, velocity from the frame before) and one point (keypoint 572 of the last frame, level 2). Keypoint 886 of post 05 gets no match in that step, so 06 follows another point.
 
+Post 07 (written 2026-12-24) was split into four parts, 07a to 07d, all sharing `assets/code/slam/post07/` and `static/images/slam/post07/` (draft dates 2026-12-16T14:10 to 14:40, after 06b). Weights 17 to 20, so **posts 08 to 10 must now take weights 21 to 23**. Code: `bow.py` (k-majority, `Vocabulary.train/descend`, `bow_vector`, `score`, `Database`, ORBvoc loader), `place_common.py` (ground-truth same/near, `evaluate`), `train_vocabulary.py`, `orbvoc_stats.py`, `place_recognition.py`, `direct_index.py`, `failure_cases.py`, `word_stability.py` and the figure scripts `tree_figure.py`, `word_patches.py`, `score_figure.py`; `cache_features.py` and `seq_gt.py` (formats unchanged: posts 08 to 10 import `cache_features.load_frame` and `seq_gt.GroundTruth`). C++ excerpts in `assets/code/slam/post07/cpp/`. Feature caches and trained vocabularies live outside the repo, in WSL `~/slamcache/` (V1_02, V1_03, V2_01, V2_02 at step 10, V1_01_easy at step 2, `ORBvoc.npz`, `vocab_all_L2..L5.npz`, `vocab_otherroom.npz`); V2_03_difficult was not cached (its cam1 images are missing in the local copy). Key numbers: 849 training images, 1,002,166 descriptors; on V1_01_easy with ORBvoc the best candidate is near the query for 90 % of 239 revisit queries (recall 0.62 at precision 0.9, threshold 0.024); the direct index at 4 levels up uses 1.2 % of the brute-force comparisons.
+
 ## 2. Planned (from post 00a)
 
 "Then: ORB features, stereo matching, tracking, bag of words, local mapping, relocalization and loop closing."
 
-- 07 Bag of words (weight 17; 08 to 10 take 18 to 20)
+- 07 Bag of words (done as 07a to 07d, weights 17 to 20; 08 to 10 take 21 to 23)
 - 08 Local mapping
 - 09 Relocalization
 - 10 Loop closing
 
-Code folders `assets/code/slam/post07` to `post10` already exist; the posts do not. Post 06b (EN and AR) names posts 07, 08 and 10 as plain text marked "(coming soon)" / "(قريبًا)", including its "Next" line; turn them back into links (`../post07-bag-of-words/`, `../post08-local-mapping/`, `../post10-loop-closing/`) when those posts are published.
+Code folders `assets/code/slam/post08` to `post10` already exist; the posts do not. Post 06b (EN and AR) names posts 07, 08 and 10 as plain text marked "(coming soon)" / "(قريبًا)", including its "Next" line; when 07a to 07d are published, turn the 07 mentions into links to `../post07a-bag-of-words-vocabulary-tree/` (06b was deliberately left untouched when 07 was written), and the 08 and 10 ones when those are published. 07d (EN and AR) ends with "Post 08: Local Mapping (coming soon)" as plain text; link it when 08 exists.
 
 ## 3. Open items
 
@@ -56,8 +62,9 @@ Code folders `assets/code/slam/post07` to `post10` already exist; the posts do n
 - [x] **Numbering.** Files use 00a/00b/01a/01b/01c/01d/01e/02/03a/03b/04a/04b/05a/05b/06a/06b with integer weights 1 to 16 in reading order (Hugo takes integer weights). Planned posts 07 to 10 take weights 17 to 20. Dates increase with reading order, one unique timestamp per post.
 - [x] **03b's "Next" link** to 04a works now that 04a is published (EN and AR).
 - [x] **Links to numerical-optimization post05.** EN and AR 00a and 01b (now 01d) link `numerical-optimization/post05-pose-graph-benchmark-gd-gn-lm/`. They were plain text marked "(coming soon)" / "(قريبًا)" while that post was a draft (`cb7443d`), and are links again since it was published (2026-12-22): EN and AR both use the relative `../../numerical-optimization/post05-pose-graph-benchmark-gd-gn-lm/`, so the Arabic posts reach the Arabic post 05 (no "(بالإنجليزية)"). On 2026-12-22 the optimization post 05 was split into 05a/05b/05c (15-minute rule); all four links now point at `../../numerical-optimization/post05a-pose-graph-residuals-and-jacobians/` (the start of the benchmark: pose graph, residual, box-plus update), and 01d's text (formerly 01b) reads "its post 05a" / "مقالها 05أ". The gauge sidenote in 00a still says "Post 05" in plain text (gauge freedom is in 05b).
+- [ ] **Post 07 open points.** Not verified: what data the shipped `ORBvoc.txt` was trained on (the ORB-SLAM paper only says "a large set of images"); why 90,608 of its words have weight 0; the DBoW2 T-RO 2012 paper (only the source code was read); that the C++ and the Python bag-of-words vectors agree on a real frame (not compared). The epipolar check of 07d uses ground-truth poses with a 5 px tolerance (2 px rejected good matches; the cause, calibration or timing, was not isolated). Possible issue in the C++ repo: `kBowNnRatio = 0.6` in `src/features/bow_matching.hpp` has a comment saying the original uses 0.6 for relocalization and loop closing, but the original passes 0.75 (our tracker does pass 0.75); the 07d text says so. The test vocabularies were trained partly in the room of the test sequence (07c shows the effect). `<!-- TODO(author) -->` repo-link comments are in each part's C++ section.
 - [ ] `tags` and `series: ["slam"]` are consistent across posts; keep it that way.
-- [ ] **Reading time over 15 minutes.** Site rule since 2026-12-22 (`CLAUDE.md`; `layouts/partials/extra-head.html` warns at build time). Hugo `.ReadingTime`, EN/AR: 00a 27/24, 00b 23/21, 02 38/36, 03a 30/29, 04a 19/18, 06a 16/15, 06b 22/20. Split each into parts (as the optimization series did), not trimmed. Done for 01 and 01b (now 01a to 01d, 2026-12-23); the others are not done yet. Post 01e (added 2026-12-23) reads 15/14 (EN/AR), at the limit: any addition to it needs an equal cut.
+- [ ] **Reading time over 15 minutes.** Site rule since 2026-12-22 (`CLAUDE.md`; `layouts/partials/extra-head.html` warns at build time). Hugo `.ReadingTime`, EN/AR: 00a 27/24, 00b 23/21, 02 38/36, 03a 30/29, 04a 19/18, 06a 16/15, 06b 22/20. Post 07a to 07d read 15/12, 13/11, 14/12, 15/13 (EN/AR), at the limit: any addition needs an equal cut. Split each into parts (as the optimization series did), not trimmed. Done for 01 and 01b (now 01a to 01d, 2026-12-23); the others are not done yet. Post 01e (added 2026-12-23) reads 15/14 (EN/AR), at the limit: any addition to it needs an equal cut.
 
 ## 4. Conventions specific to this series
 
