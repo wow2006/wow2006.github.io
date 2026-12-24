@@ -1,7 +1,7 @@
 ---
 title: "Post 10e: Loop Closing, Correcting the Map and the Essential Graph"
 date: 2026-12-16T17:20:00+03:00
-weight: 36
+weight: 37
 draft: true
 toc: false
 images:

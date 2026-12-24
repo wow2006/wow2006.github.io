@@ -1,7 +1,7 @@
 ---
 title: "المقال 08د: رسم الخرائط المحلي، الدمج وضبط الحزم المحلي"
 date: 2026-12-16T15:20:00+03:00
-weight: 24
+weight: 25
 draft: true
 toc: false
 images:

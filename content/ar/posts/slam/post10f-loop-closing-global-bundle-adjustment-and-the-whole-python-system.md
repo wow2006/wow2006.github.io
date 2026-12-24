@@ -1,7 +1,7 @@
 ---
 title: "المقال 10و: إغلاق الحلقة، ضبط الحزم العام ونظام Python كله"
 date: 2026-12-16T17:30:00+03:00
-weight: 37
+weight: 38
 draft: true
 toc: false
 images:

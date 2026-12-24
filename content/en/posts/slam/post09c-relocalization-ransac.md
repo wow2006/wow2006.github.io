@@ -1,7 +1,7 @@
 ---
 title: "Post 09c: Relocalization and RANSAC"
 date: 2026-12-16T16:10:00+03:00
-weight: 29
+weight: 30
 draft: true
 toc: false
 images:

@@ -1,7 +1,7 @@
 ---
 title: "المقال 10هـ: إغلاق الحلقة، تصحيح الخريطة والمخطط الأساسي"
 date: 2026-12-16T17:20:00+03:00
-weight: 36
+weight: 37
 draft: true
 toc: false
 images:

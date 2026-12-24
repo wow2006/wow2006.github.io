@@ -1,7 +1,7 @@
 ---
 title: "المقال 10ز: C++ عندنا على خمس متتاليات، ونهاية السلسلة"
 date: 2026-12-16T17:40:00+03:00
-weight: 38
+weight: 39
 draft: true
 toc: false
 images:

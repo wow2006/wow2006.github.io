@@ -1,7 +1,7 @@
 ---
 title: "Post 10c: Loop Closing, Checking a Loop: Guided Search, Optimization and the 20-Inlier Rule"
 date: 2026-12-16T17:00:00+03:00
-weight: 34
+weight: 35
 draft: true
 toc: false
 images:

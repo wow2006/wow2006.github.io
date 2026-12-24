@@ -1,7 +1,7 @@
 ---
 title: "Post 08b: Local Mapping, the Epipolar Search and the Parallax Rule"
 date: 2026-12-16T15:00:00+03:00
-weight: 22
+weight: 23
 draft: true
 toc: false
 images:

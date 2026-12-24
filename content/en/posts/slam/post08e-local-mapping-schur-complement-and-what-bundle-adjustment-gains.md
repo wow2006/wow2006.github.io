@@ -1,7 +1,7 @@
 ---
 title: "Post 08e: Local Mapping, the Schur Complement and What Bundle Adjustment Gains"
 date: 2026-12-16T15:30:00+03:00
-weight: 25
+weight: 26
 draft: true
 toc: false
 images:

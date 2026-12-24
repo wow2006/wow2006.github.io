@@ -1,7 +1,7 @@
 ---
 title: "Post 09d: Relocalization, Optimization and the 50 Inlier Rule"
 date: 2026-12-16T16:20:00+03:00
-weight: 30
+weight: 31
 draft: true
 toc: false
 images:

@@ -1,7 +1,7 @@
 ---
 title: "Post 08f: Local Mapping, Keyframe Culling and the Whole Run"
 date: 2026-12-16T15:40:00+03:00
-weight: 26
+weight: 27
 draft: true
 toc: false
 images:

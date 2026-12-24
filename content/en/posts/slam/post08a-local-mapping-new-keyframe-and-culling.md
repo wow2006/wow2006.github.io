@@ -1,7 +1,7 @@
 ---
 title: "Post 08a: Local Mapping, a New Keyframe and Culling Young Points"
 date: 2026-12-16T14:50:00+03:00
-weight: 21
+weight: 22
 draft: true
 toc: false
 images:
@@ -16,7 +16,7 @@ tags:
   - cpp
 ---
 
-[Post 06b](../post06b-tracking-pose-optimization/) ended with a frame becoming a **keyframe**, and with the tracker creating map points for it from the stereo depth of its keypoints. Then the tracker hands the keyframe to a second thread, **local mapping**, and goes on with the next frame. The map it hands over is rough. Its points have only a stereo depth, whose error grows with the square of the distance ([post 03b](../post03b-depth-from-disparity/)). Most of them have been seen by one keyframe. Some were wrong from the start, and will never be found again.
+[Post 06c](../post06c-tracking-ground-truth-and-keyframes/) ended with a frame becoming a **keyframe**, and with the tracker creating map points for it from the stereo depth of its keypoints. Then the tracker hands the keyframe to a second thread, **local mapping**, and goes on with the next frame. The map it hands over is rough. Its points have only a stereo depth, whose error grows with the square of the distance ([post 03b](../post03b-depth-from-disparity/)). Most of them have been seen by one keyframe. Some were wrong from the start, and will never be found again.
 
 Local mapping is the thread that cleans and grows the map around each new keyframe. It does six jobs, and we need six posts for them and for the measurements. This one starts with what a keyframe triggers, how the keyframe is processed, and which young points are thrown away. [Post 08b](../post08b-local-mapping-epipolar-search-and-parallax/) and [post 08c](../post08c-local-mapping-triangulation-and-checks/) make new points by triangulation, [post 08d](../post08d-local-mapping-fusion-and-local-bundle-adjustment/) fuses duplicates and sets up local bundle adjustment, [post 08e](../post08e-local-mapping-schur-complement-and-what-bundle-adjustment-gains/) explains how it is solved so fast and what it gains, and [post 08f](../post08f-local-mapping-keyframe-culling-and-the-whole-run/) removes redundant keyframes and runs the whole mapper.
 
@@ -55,7 +55,7 @@ It is not ORB-SLAM2. What it keeps and what it changes:
 * **A short tracker.** Constant-velocity guess, matching of the last frame's points, then of the local map (the keyframes that see the matched points and their best neighbours), with the original's windows and ratio test, and motion-only bundle adjustment ([post 06b](../post06b-tracking-pose-optimization/)) twice. No orientation check in the matching, no relocalization, no loop closing.
 * **Our own optimizer.** Levenberg-Marquardt with the Schur complement written in numpy (post 08e), where the original uses g2o.
 
-The simplest check of the mapper is the run without any local mapping: 1,420 frames, the keyframes of post 06b and their stereo points, nothing else. Over 5 start frames (11 to 15) its ATE over the 58 m is between 46 and 301 mm (median 76 mm), where our C++ tracker has 39.0 mm on the full sequence. So our Python tracker is a shorter and less stable version of the real one, and the numbers of post 08f must be read with that in mind: part of what local mapping gains here is a repair of this tracker.
+The simplest check of the mapper is the run without any local mapping: 1,420 frames, the keyframes of [post 06c](../post06c-tracking-ground-truth-and-keyframes/) and their stereo points, nothing else. Over 5 start frames (11 to 15) its ATE over the 58 m is between 46 and 301 mm (median 76 mm), where our C++ tracker has 39.0 mm on the full sequence. So our Python tracker is a shorter and less stable version of the real one, and the numbers of post 08f must be read with that in mind: part of what local mapping gains here is a repair of this tracker.
 
 ## 3. Processing the Keyframe
 

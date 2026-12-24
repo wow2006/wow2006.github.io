@@ -1,7 +1,7 @@
 ---
 title: "Post 10b: Loop Closing, the Similarity Transform, Horn's Method and RANSAC"
 date: 2026-12-16T16:50:00+03:00
-weight: 33
+weight: 34
 draft: true
 toc: false
 images:
