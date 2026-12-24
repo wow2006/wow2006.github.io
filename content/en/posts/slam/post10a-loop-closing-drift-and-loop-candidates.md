@@ -24,7 +24,7 @@ tags:
 * Why the error grows, and what we measured without loop closing on three EuRoC sequences.
 * The six stages of `LoopClosing` and the numbers that gate each of them (the map for parts a to g).
 * The candidate query of `DetectLoop`: the lowest score against the covisible neighbours, the keyframe database, the 0.8 and 0.75 limits.
-* Covisibility consistency: why a candidate must be seen in 3 keyframes in a row.
+* Covisibility consistency: why a candidate must be confirmed by 3 keyframes in a row.
 * What the query returned in our runs: how many candidates there were, and how few of them were at the same place.
 
 ---
@@ -79,9 +79,9 @@ The keyframe database of [post 07c](../post07c-bag-of-words-database-and-places/
 
 ## 4. Covisibility Consistency
 
-A candidate is one query, one keyframe, one frame of evidence. A place that looks like the current one by accident (a white wall, a shelf of similar boxes) can win once. A real place is seen from the next keyframe too, and the one after. So ORB-SLAM2 asks for the same place **three times in a row**.
+A candidate is one query, one keyframe, one frame of evidence. A place that looks like the current one by accident (a white wall, a shelf of similar boxes) can win once. A real place is seen from the next keyframe too, and the one after. So ORB-SLAM2 asks for the same place to be **confirmed three times in a row**.
 
-Every candidate stands for a *group*: itself and every keyframe that shares at least one map point with it. A group is *consistent* with a group of the previous query if the two have a keyframe in common. The count of a chain goes up by one at each query. A candidate is accepted when its count reaches `mnCovisibilityConsistencyTh`, which is **3**. If a query returns no candidate at all, the history is erased.
+Every candidate stands for a *group*: itself and every keyframe that shares at least one map point with it. A group is *consistent* with a group of the previous query if the two have a keyframe in common. The count of a chain goes up by one at each query. A candidate is accepted when its count reaches `mnCovisibilityConsistencyTh`, which is **3**. A new chain starts at 0, so the place must be found by one query and confirmed by the 3 that follow: 4 keyframes in a row in all, which is what "3 in a row" means in these posts. If a query returns no candidate at all, the history is erased.
 
 {{< code file="slam/post10/loop_closing.py" region="consistency" title="The consistency check of DetectLoop" >}}
 
@@ -137,7 +137,7 @@ One difference from the original, found while writing this post: our `Map` keeps
 * Drift is the sum of small errors, and nothing in tracking or local mapping corrects it. Without loop closing our Python system had an ATE of 32 mm (V1_01), 65 mm (V1_02) and 107 mm (V2_02).
 * A loop is closed in six stages; a keyframe leaves at the first gate that refuses it. Candidates and consistency are the first two.
 * A candidate must score at least the lowest score against the covisible neighbours, share more than 0.8 times the maximum of words, and its group must reach 0.75 of the best group. The keyframes connected to the query are excluded, and the current keyframe is added to the database after the query.
-* Covisibility consistency asks for the same place in 3 queries in a row. In our run it removed 86 of 424 candidates and 2 of the 16 correct ones; most wrong candidates are consistent, so the geometry of part b and c decides.
+* Covisibility consistency asks for the same place to be confirmed in 3 queries in a row (after the one that first finds it). In our run it removed 86 of 424 candidates and 2 of the 16 correct ones; most wrong candidates are consistent, so the geometry of part b and c decides.
 
 {{< quiz >}}
 - q: 'Why does the loop query use the lowest score against the covisible neighbours as its threshold, and not a fixed number?'

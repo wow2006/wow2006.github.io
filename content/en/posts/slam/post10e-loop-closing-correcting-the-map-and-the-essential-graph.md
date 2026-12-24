@@ -51,7 +51,7 @@ What it did in the five real loops of part d (times are from our single-threaded
 | V2_02 seed 2, 87 to 9 | 0.131 m | 1,189 | 330 | 133 | 707 | 0.045, 0.000676 (4) | 1.5 s |
 | V1_02, 80 to 46 | 0.034 m | 1,467 | 340 | 99 | 374 | 0.000842, 0.000247 (3) | 0.8 s |
 
-The correction moves the current keyframe by 2 to 28 cm (these loops were closed early, before much drift had accumulated), and fuses 275 to 366 points. The graph cost falls by a factor of 5 to 66 in 3 or 4 iterations.
+The correction moves the current keyframe by 2 to 28 cm (these loops were closed early, before much drift had accumulated), and fuses 275 to 366 points. The graph cost falls by a factor of 3 to 67 in 3 or 4 iterations.
 
 ## 2. The Essential Graph
 
@@ -61,7 +61,7 @@ After steps 1 to 5 the neighbourhood of the current keyframe is in the right pla
 * **Edges**, each an observed relative pose \(T_{ji}\) between two keyframes:
   * the **spanning tree**: every keyframe is connected to its *parent*, the keyframe it shared most points with when it was created (and if the parent is culled the children are re-attached to their strongest remaining link);
   * the **strong covisibility links**: pairs that share **at least 100 points**;
-  * the **loop edges**: the new loop connections (these use the *corrected* poses, so they say what the loop changed) and the loop edges of earlier loops.
+  * the **loop edges**: the new loop connections (these use the *corrected* poses, so they say what the loop changed; like the covisibility links they need 100 shared points, except the link between the current and the loop keyframe) and the loop edges of earlier loops.
 * **All the other measurements are taken from the poses before the correction**, so the graph keeps the *shape* of the map, and only the loop edges push it.
 * **One keyframe is fixed**, the loop keyframe. This is the *gauge* of [numerical optimization 05b](../../numerical-optimization/post05b-sparsity-gauge-and-a-fair-comparison/): the cost does not change if every pose is moved together, so without an anchor the system has free directions (the matrix is singular), and the fix removes them.
 
@@ -101,7 +101,7 @@ The Python run records the position of every keyframe after each stage: before t
 
 What we read from it (these are five loops of four runs, not a statistic):
 
-* **In three of the five loops the essential graph is the stage that helps** (47.5 to 35.5 mm, 47.4 to 35.7 mm, 13.9 to 13.3 mm), and the largest error falls by about 40 % in the two V2_02 cases.
+* **In two of the five loops the essential graph is clearly the stage that helps** (47.5 to 35.5 mm and 47.4 to 35.7 mm), and the largest error falls by about 40 % in these two V2_02 cases. In the other three it changes the ATE by less than 4 mm (13.9 to 13.3, 93.1 to 89.9, 53.4 to 53.6 mm), which we do not count as a difference.
 * **When the Sim3 is imprecise, the correction makes things worse first.** The loop 119 to 49 (0.21 m and 3 degrees off, part d) raised the ATE from 68.9 to 93.1 mm at the Sim3 step and left it at 89.9 mm after the graph: the graph trusts the loop edge as much as every other edge, and cannot tell that it is imprecise. The global bundle adjustment brought it down to 38.0 mm, because it works on the observations, not on the loop edge.
 * **In seed 0 the essential graph did nothing visible** (53.6 to 53.6 mm): the loop was closed after 88 keyframes with a Sim3 that moved the current keyframe by only 2 cm. The global BA changed the error from 53.6 to 39.4 mm.
 * **In the other two loops of V2_02 (87 to 9) the global BA raised the ATE** from 35.5 to 65.8 mm and from 35.7 to 62.2 mm. We come back to this in part f: the global BA of the original is a plain least squares of 10 iterations, and it is not always an improvement.
@@ -134,7 +134,7 @@ Differences to the original, read from the code: the solver is Ceres (sparse nor
 * `CorrectLoop` gives the current keyframe the pose \(S_{cw}\), moves its covisible neighbours and their points rigidly with it, fuses duplicate points, creates the loop connections and optimizes the essential graph.
 * The essential graph has keyframe poses only: the spanning tree, covisibility links with at least 100 shared points and the loop edges, with the loop keyframe fixed as the gauge; its residual is \(\log(T_{ji} T_{iw} T_{jw}^{-1})\).
 * On a synthetic ring, one loop edge brought the ATE from 213 to 38 mm and spread the correction (0 to 789 mm) over the keyframes; without the loop edge the graph does not move.
-* In five real loops the correction moved the current keyframe by 2 to 28 cm, fused 275 to 366 points, and the essential graph lowered the ATE of the keyframes in four of five (clearly in three); an imprecise Sim3 made the error worse at the correction step.
+* In five real loops the correction moved the current keyframe by 2 to 28 cm, fused 275 to 366 points, and the essential graph clearly lowered the ATE of the keyframes in two of five (by less than 4 mm in the others); an imprecise Sim3 made the error worse at the correction step.
 
 {{< quiz >}}
 - q: 'In the essential graph, the measurements of the spanning-tree and covisibility edges are the relative poses before the correction. Why?'
