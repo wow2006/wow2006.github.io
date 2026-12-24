@@ -17,7 +17,7 @@ tags:
   - cpp
 ---
 
-We now have all the pieces. In [post 03a](../post03a-stereo-rectification/) we rectified the pair, so a point appears on the **same row** in both images. In [post 03b](../post03b-depth-from-disparity/) we saw that the horizontal shift between the two images, the disparity \(d = u_L - u_R\), gives the depth \(Z = bf / d\). In posts [04a](../post04a-orb-keypoints/) and [04b](../post04b-orb-descriptors/) we found 1200 ORB keypoints per image, each with a 256-bit descriptor.
+We now have all the pieces. In [post 03a](../post03a-stereo-rectification/) we rectified the pair, so a point appears on the **same row** in both images. In [post 03b](../post03b-depth-from-disparity/) we saw that the horizontal shift between the two images, the disparity \(d = u_L - u_R\), gives the depth \(Z = bf / d\). In posts [04a](../post04a-orb-keypoints/), [04a2](../post04a2-orb-keypoints-quadtree/) and [04b](../post04b-orb-descriptors/) we found 1200 ORB keypoints per image, each with a 256-bit descriptor.
 
 What is missing is the link between the two images. For every **left** keypoint, we must find the same point in the **right** image. Then we know \(u_R\), so we know \(d\), so we know the depth. The result is what tracking needs in [post 06a](../post06a-tracking-motion-model-and-search/): a 3D point, in camera coordinates, for about half of the left keypoints.
 

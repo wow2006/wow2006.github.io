@@ -1,5 +1,5 @@
 ---
-title: "Post 04a: ORB Keypoints, FAST, the Pyramid and the Quadtree"
+title: "Post 04a: ORB Keypoints, FAST, the Pyramid and the Cell Grid"
 date: 2026-12-16T09:00:00+03:00
 weight: 11
 draft: false
@@ -19,13 +19,13 @@ tags:
 
 In [post 03b](../post03b-depth-from-disparity/) we turned a stereo match into a depth. But we never said *which* pixels to match. A EuRoC image is 752 × 480, that is 360,960 pixels, and most of them are useless: a pixel on a white wall looks like its neighbours, so no algorithm can find it again in the next frame. We need to pick a few hundred points that are **easy to find again**, and give each one a short **fingerprint** so we can recognise it later. That is what ORB does, and it is the first block of ORB-SLAM2 that we write completely ourselves.
 
-This post finds the points. [Post 04b](../post04b-orb-descriptors/) gives each one its fingerprint. We build the extractor in Python first, on a real EuRoC frame, then show the C++ that does the same. Every number comes from running the scripts.
+This post and [post 04a2](../post04a2-orb-keypoints-quadtree/) find the points. [Post 04b](../post04b-orb-descriptors/) gives each one its fingerprint. We build the extractor in Python first, on a real EuRoC frame, then show the C++ that does the same. Every number comes from running the scripts.
 
 ## What We Will Learn
 
 * What a feature is: a **keypoint** (where) plus a **descriptor** (what it looks like), and why corners make good keypoints.
-* How ORB-SLAM2 finds keypoints with FAST on an 8-level image pyramid, cell by cell, and then thins them with a quadtree to exactly 1200.
-* Real numbers on one EuRoC frame: 112 corners with one global threshold against 854 with the grid; median keypoint spacing 13.0 px with the quadtree, against 4.2 px for the strongest 261.
+* How ORB-SLAM2 finds keypoints with FAST on an 8-level image pyramid, cell by cell.
+* Real numbers on one EuRoC frame: 112 corners with one global threshold against 854 with the grid.
 
 ---
 
@@ -133,93 +133,7 @@ What the numbers say, without overselling:
 * The grid with fallback covers the image about as well as a global threshold of 7 (169 empty cells against 179), but with **234 fewer corners**: cells that already have strong corners keep only those.
 * Many cells stay empty anyway. They are the white wall and the dark panel, where there is nothing to find. No threshold fixes that.
 
-## 5. The Quadtree: Spread Keypoints Evenly
-
-After FAST we have 854 corners on level 0 and a budget of 261. Which ones do we keep? The obvious choice is the 261 with the highest response. It is a bad choice. Strong corners cluster on the most textured object, here the wall on the right. The rest of the image gets nothing. A tracker with all its points on one wall cannot tell well how the camera turns.
-
-ORB-SLAM2 instead spreads the points with a **quadtree**:
-
-1. Start with a few big boxes that cover the valid area. On EuRoC there are two side by side, because the area is about 1.6 times wider than tall, which rounds to 2.
-
-{{< code file="slam/post04/orb_common.py" region="quadtree_roots" title="Quadtree: the first boxes" >}}
-
-2. **Split** every box that holds more than one corner into four equal boxes. Throw away the empty ones.
-
-{{< code file="slam/post04/orb_common.py" region="quadtree_split" title="Quadtree: splitting one box" >}}
-
-3. Repeat, as long as one more full round cannot push the number of boxes above the budget (261 on level 0).
-4. When a full round would give too many boxes, split one box at a time instead. Start with the box that holds the most corners. Stop when the number of boxes reaches the budget.
-
-{{< code file="slam/post04/orb_common.py" region="quadtree_rounds" title="Quadtree: full rounds, then one box at a time" >}}
-
-5. Each box keeps one corner: the one with the highest response.
-
-{{< code file="slam/post04/orb_common.py" region="quadtree_pick" title="Quadtree: one keypoint per box" >}}
-
-Each box ends up with one keypoint, so crowded regions are thinned a lot and sparse ones not at all. We compare it with the naive choice:
-
-{{< code file="slam/post04/quadtree_demo.py" region="spread" title="Two measures of spread" >}}
-
-```text
-all FAST corners        854 keypoints, 71 of 96 60-px cells occupied, median nearest-neighbour distance   4.1 px
-261 strongest           261 keypoints, 62 of 96 60-px cells occupied, median nearest-neighbour distance   4.2 px
-quadtree, 261 kept      261 keypoints, 67 of 96 60-px cells occupied, median nearest-neighbour distance  13.0 px
-```
-
-```bash
-python3 quadtree_demo.py $EUROC/V1_02_medium/mav0 1403715563912143104 $EUROC/EuRoC.yaml .
-```
-
-<img src="/images/slam/post04/quadtree_vs_strongest.png" alt="Three copies of the EuRoC frame. Left: all 854 FAST corners, crowded on the textured wall. Middle: the 261 strongest corners, still clustered, with large empty areas. Right: the 261 quadtree keypoints, spread evenly over the textured areas" class="center">
-
-*Left: all corners. Middle: the strongest 261. Right: the quadtree's 261.*
-
-The quadtree covers 67 of the 96 cells of 60 px, the strongest 261 cover 62. The bigger change is the spacing: the median distance to the nearest other keypoint grows from 4.2 px to **13.0 px**. Keypoints 4 px apart carry almost the same information. If that patch of wall is hidden later, they are all lost together.
-
-Run on all levels, the extractor returns exactly 1200 keypoints:
-
-{{< code file="slam/post04/extract_levels.py" region="levels" title="All levels of one frame" >}}
-
-```text
-level  size        scale  budget  corners  kept
-    0  752 x 480  1.000     261      854   261
-    1  627 x 400  1.200     217      600   217
-    2  522 x 333  1.440     181      454   181
-    3  435 x 278  1.728     151      314   151
-    4  363 x 231  2.074     126      229   126
-    5  302 x 193  2.488     105      184   105
-    6  252 x 161  2.986      87      128    87
-    7  210 x 134  3.583      72      102    72
-total budget 1200, total kept 1200
-```
-
-```bash
-python3 extract_levels.py $EUROC/V1_02_medium/mav0 1403715563912143104 $EUROC/EuRoC.yaml .
-```
-
-This frame is a good case: every level had more corners than its budget. In a poor frame a level may have fewer, and the total is then below 1200.
-
-<img src="/images/slam/post04/levels.png" alt="The EuRoC frame with circles at every keypoint. Circle radius grows with the pyramid level: small circles are level-0 keypoints, large circles are coarse-level keypoints on larger structures" class="center">
-
-*Circle radius is proportional to the level's scale: big circles are coarse structure.*
-
-## 6. In Our C++ Code
-
-Our extractor follows the same steps. The budget split is the series from section 3:
-
-{{< code file="slam/post04/cpp/orb_extractor_excerpt.cpp" region="budgets" title="Budget per level (orb_extractor.cpp)" >}}
-
-`OrbExtractor::extract()` loops over the levels. Each level starts with the steps of this post, in order: FAST per cell, then the quadtree.
-
-{{< code file="slam/post04/cpp/orb_extractor_excerpt.cpp" region="detect" title="Detection on one level (orb_extractor.cpp)" >}}
-
-Next come the angle and the descriptor, the topic of [post 04b](../post04b-orb-descriptors/). Last, each keypoint goes back to level-0 coordinates and keeps its level:
-
-{{< code file="slam/post04/cpp/orb_extractor_excerpt.cpp" region="to_level0" title="Back to level 0 (orb_extractor.cpp)" >}}
-
-The Python and C++ versions follow the same algorithm, but we have not yet compared their output keypoint by keypoint on a real frame. The C++ tests check rotation invariance, keypoint counts, spread and determinism on synthetic images.
-
-## 7. Common Bugs
+## 5. Common Bugs
 
 * **Keypoints too close to the border.** A descriptor that reads outside the image crashes or reads garbage. Keep the 19 px margin.
 * **Forgetting the scale.** A keypoint from level \(k\) is in that level's pixels. Multiply by \(1.2^k\) before using it anywhere else, and remember the level: its patch is \(31 \times 1.2^k\) pixels in the original image.
@@ -228,8 +142,8 @@ The Python and C++ versions follow the same algorithm, but we have not yet compa
 ## Key Takeaways
 
 * A feature is a keypoint (position, scale, angle) plus a descriptor. Corners make good keypoints because they can be pinned down in both directions.
-* ORB-SLAM2 runs FAST on an 8-level pyramid (scale 1.2), in 30 × 30 cells with a fallback threshold (20, then 7), and thins the corners with a quadtree to the level's share of 1200: 261, 217, 181, 151, 126, 105, 87, 72.
-* On our frame, one global threshold of 20 finds 112 corners and leaves 86 % of the cells empty; the grid finds 854. The quadtree raises the median keypoint spacing from 4.2 to 13.0 px.
+* ORB-SLAM2 runs FAST on an 8-level pyramid (scale 1.2), in 30 × 30 cells with a fallback threshold (20, then 7). Each level gets its share of 1200: 261, 217, 181, 151, 126, 105, 87, 72.
+* On our frame, one global threshold of 20 finds 112 corners and leaves 86 % of the cells empty; the grid finds 854.
 
 {{< quiz >}}
 - q: 'Why does ORB-SLAM2 run FAST in 30 × 30 cells, with a lower threshold for cells that find nothing, instead of once on the whole image?'
@@ -239,15 +153,8 @@ The Python and C++ versions follow the same algorithm, but we have not yet compa
     - 'Because the cells make FAST rotation invariant.'
   answer: 1
   explain: 'On our frame a single threshold of 20 leaves 86 % of the cells empty. The grid with the fallback to 7 reduces that to 47 %, with fewer corners than a global threshold of 7.'
-- q: 'The quadtree keeps one keypoint per box, the one with the highest response. Why is that better than keeping the N strongest corners overall?'
-  options:
-    - 'The strongest corners are always the least stable ones.'
-    - 'It gives the keypoints a spread over the whole image: strong corners cluster on the most textured object, so the N strongest leave large regions empty and keep many near-duplicates.'
-    - 'It makes the descriptor shorter.'
-  answer: 1
-  explain: 'On our frame the median distance to the nearest other keypoint is 13.0 px with the quadtree and 4.2 px with the strongest 261.'
 {{< /quiz >}}
 
 **Previous:** [Post 03b: Depth from Disparity](../post03b-depth-from-disparity/)
 
-**Next:** [Post 04b: ORB Descriptors](../post04b-orb-descriptors/)
+**Next:** [Post 04a2: ORB Keypoints, the Quadtree](../post04a2-orb-keypoints-quadtree/)

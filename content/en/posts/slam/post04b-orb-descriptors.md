@@ -17,7 +17,7 @@ tags:
   - cpp
 ---
 
-In [post 04a](../post04a-orb-keypoints/) we found the keypoints: 1200 per image, spread over 8 pyramid levels, 261 of them on level 0. Each keypoint is a position \((x, y)\), a level and a FAST response. That tells us *where* a point is, but not *what it looks like*. To find the same point in another image, we need a **descriptor**: a short fingerprint of the patch around the keypoint. ORB's fingerprint is 256 bits, and it must survive a roll of the camera. So we first give each keypoint an angle, then read the patch turned by that angle.
+In posts [04a](../post04a-orb-keypoints/) and [04a2](../post04a2-orb-keypoints-quadtree/) we found the keypoints: 1200 per image, spread over 8 pyramid levels, 261 of them on level 0. Each keypoint is a position \((x, y)\), a level and a FAST response. That tells us *where* a point is, but not *what it looks like*. To find the same point in another image, we need a **descriptor**: a short fingerprint of the patch around the keypoint. ORB's fingerprint is 256 bits, and it must survive a roll of the camera. So we first give each keypoint an angle, then read the patch turned by that angle.
 
 We use the same EuRoC frame as in post 04a (V1_02_medium, timestamp 1403715563912143104). Every number comes from running the scripts.
 
@@ -150,7 +150,7 @@ Without the blur, the same point is already 62 bits away from itself under mild 
 
 ## 3. In Our C++ Code
 
-In `OrbExtractor::extract()`, the angle and the descriptor come right after the quadtree of post 04a. Note that orientation is computed on `image` and the descriptor on the blurred copy:
+In `OrbExtractor::extract()`, the angle and the descriptor come right after the quadtree of post 04a2. Note that orientation is computed on `image` and the descriptor on the blurred copy:
 
 {{< code file="slam/post04/cpp/orb_extractor_excerpt.cpp" region="describe" title="Angle and descriptor on one level (orb_extractor.cpp)" >}}
 
@@ -188,6 +188,6 @@ The Python and C++ versions follow the same algorithm, but we have not yet compa
   explain: 'With Gaussian noise of 8 grey levels, the same point is a median 17 bits from itself with the blur, and 62 bits without it. The angle is computed on the sharp level, not the blurred one.'
 {{< /quiz >}}
 
-**Previous:** [Post 04a: ORB Keypoints](../post04a-orb-keypoints/)
+**Previous:** [Post 04a2: ORB Keypoints, the Quadtree](../post04a2-orb-keypoints-quadtree/)
 
 **Next:** [Post 05a: Stereo Matching, the Row Search and Sub-Pixel Disparity](../post05a-stereo-row-search/)
