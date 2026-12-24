@@ -33,7 +33,7 @@ tags:
 
 Every new pose of the tracker is the previous pose plus a measured motion, and every new map point is placed relative to poses that carry the same error. Nothing in tracking or local mapping ever compares the camera with something it saw ten minutes ago, so nothing pulls the estimate back. This is **drift**, the word of [post 00a](../post00a-what-is-slam/). It is small per metre, and it does not average out: the error of a pose is the sum of the errors of the steps before it.
 
-We measured it. Our Python system of posts 06 and 08 (tracking and local mapping, **no** loop closing) on three sequences. The ATE of the keyframes is the root mean square position error after a rigid alignment to the ground truth, as in [post 00b](../post00b-orb-slam2-tour-euroc-and-error/):
+We measured it. Our Python system of posts 06 and 08 (tracking and local mapping, **no** loop closing) on three sequences. The ATE of the keyframes is the root mean square position error after a rigid alignment to the ground truth, as in [post 00b2](../post00b2-measuring-error-ate-and-rpe/):
 
 | Sequence | Keyframes | ATE of the keyframes | Largest keyframe error |
 |---|---|---|---|

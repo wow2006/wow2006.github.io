@@ -56,7 +56,7 @@ ORB-SLAM2 solves PnP with **EPnP** (Lepetit, Moreno-Noguer and Fua), through a m
 2. **The unknowns become 12 numbers.** If we knew where the four control points are *in the camera frame* (4 times 3 = 12 numbers), every point would follow, with the same weights, because a rigid motion keeps weighted sums.
 3. **A linear system.** The projection of each point gives two equations that are linear in those 12 numbers: a matrix \(M\) of \(2n\) rows and 12 columns with \(M x = 0\). The solution \(x\) lies in the null space of \(M\), a space of up to four dimensions: \(x = \sum_i \beta_i v_i\).
 4. **The betas.** We know the distances between the control points (they are the same in the world and in the camera frame). That gives 6 equations in the \(\beta\). The code solves them in three ways (four, two or three \(\beta\)s are free, each an approximation of the full problem), refines each with 5 Gauss-Newton steps, and keeps the one with the smallest reprojection error.
-5. **The rigid motion.** With the control points in the camera frame we have every point in the camera frame, and \(R, t\) is the rigid motion between the world points and the camera points (an SVD, the same step as the alignment of post 00b).
+5. **The rigid motion.** With the control points in the camera frame we have every point in the camera frame, and \(R, t\) is the rigid motion between the world points and the camera points (an SVD, the same step as the alignment of post 00b2).
 
 {{< code file="slam/post09/reloc_common.py" region="epnp" title="EPnP, ported from PnPsolver.cc (NumPy)" >}}
 

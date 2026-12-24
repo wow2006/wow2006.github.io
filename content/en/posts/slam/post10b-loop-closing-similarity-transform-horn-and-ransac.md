@@ -53,7 +53,7 @@ Three points are the minimum (they give 9 equations for the 7 unknowns) and more
 
 {{< code file="slam/post10/sim3.py" region="horn" title="Horn's closed form, as in Sim3Solver::ComputeSim3" >}}
 
-We checked it on synthetic data with a known answer (`sim3_demo.py`): on noise-free matches the error is rounding (translation errors of 4e-15 to 9e-15 m, rotation 0 degrees, for 3 and for 50 points, scale 1 and 1.3). With the scale fixed it agrees with the SVD method of Umeyama that we used for the ATE in [post 00b](../post00b-orb-slam2-tour-euroc-and-error/): the rotations are identical and the translations differ by 1e-15 m. On a noisy set with true scale 1, the scale of Horn's formula and of Umeyama's are both 1.0003.
+We checked it on synthetic data with a known answer (`sim3_demo.py`): on noise-free matches the error is rounding (translation errors of 4e-15 to 9e-15 m, rotation 0 degrees, for 3 and for 50 points, scale 1 and 1.3). With the scale fixed it agrees with the SVD method of Umeyama that we used for the ATE in [post 00b2](../post00b2-measuring-error-ate-and-rpe/): the rotations are identical and the translations differ by 1e-15 m. On a noisy set with true scale 1, the scale of Horn's formula and of Umeyama's are both 1.0003.
 
 ## 3. RANSAC Around It
 

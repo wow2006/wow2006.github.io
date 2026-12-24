@@ -262,6 +262,6 @@ So far, every point was given in the camera frame. [Post 01b](../post01b-extrins
   explain: 'The intrinsics are in pixels, and every pixel is now twice as big. The angles, like \(\arctan(c_x / f_x)\), do not change. Exactly, with pixel centers at whole numbers as in OpenCV, \(c_x\) becomes \((c_x + 0.5)/2 - 0.5\), a quarter pixel less than \(c_x/2\). This quarter pixel matters when you scale coordinates between pyramid levels. (The distortion coefficients of post 02 also stay the same: they live in normalized coordinates.)'
 {{< /quiz >}}
 
-**Previous:** [Post 00b: ORB-SLAM2 Tour, EuRoC, and How We Measure Error](../post00b-orb-slam2-tour-euroc-and-error/)
+**Previous:** [Post 00b2: How We Measure Error, ATE and RPE](../post00b2-measuring-error-ate-and-rpe/)
 
 **Next:** [Post 01b: Extrinsics, Placing the Camera in the World](../post01b-extrinsics-and-projecting-a-scene/)

@@ -50,7 +50,7 @@ Our Python tracker of post 08 does not declare itself lost, and our C++ one neve
 How do we judge an answer? Two references, neither of them needs the relocalizer to be right:
 
 * The ground truth says **which keyframes of the map are near the query**: within 1 m and with optical axes within 60 degrees, as in [post 07c](../post07c-bag-of-words-database-and-places/). Then a failure with a keyframe near is a miss of the method, and a failure without one is the expected answer.
-* The pose the tracker really had at that frame in the run without a gap, which lives in the same map, and the ground-truth position after the same alignment as the ATE ([post 00b](../post00b-orb-slam2-tour-euroc-and-error/)). We call a pose **correct** if it is within 10 cm and 5 degrees of the tracker's pose.
+* The pose the tracker really had at that frame in the run without a gap, which lives in the same map, and the ground-truth position after the same alignment as the ATE ([post 00b2](../post00b2-measuring-error-ate-and-rpe/)). We call a pose **correct** if it is within 10 cm and 5 degrees of the tracker's pose.
 
 ## 3. Step 1: the Keyframes That Might Be Right
 

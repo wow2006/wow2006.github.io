@@ -52,7 +52,7 @@ In our run the culling tested a neighbouring keyframe 2,300 times. The median sh
 
 ## 2. What Each Stage Contributes
 
-We ran the mapper over frames 11 to 1430 of V1_01_easy (1,420 frames, 58 m) with different stages switched on. Each configuration was run from **5 start frames** (11 to 15, the first frame with a ground-truth pose and the next four), and the table gives the median and the range of the ATE of the camera path against the ground truth ([post 00b](../post00b-orb-slam2-tour-euroc-and-error/)), after the usual Horn alignment. The start frame changes which frames become keyframes, so it is a cheap way to see how much of a difference is just luck.
+We ran the mapper over frames 11 to 1430 of V1_01_easy (1,420 frames, 58 m) with different stages switched on. Each configuration was run from **5 start frames** (11 to 15, the first frame with a ground-truth pose and the next four), and the table gives the median and the range of the ATE of the camera path against the ground truth ([post 00b2](../post00b2-measuring-error-ate-and-rpe/)), after the usual Horn alignment. The start frame changes which frames become keyframes, so it is a cheap way to see how much of a difference is just luck.
 
 | Stages switched on | Median ATE (mm) | Range (mm) | Keyframes (median) | Points in the map (median) |
 |---|---|---|---|---|
