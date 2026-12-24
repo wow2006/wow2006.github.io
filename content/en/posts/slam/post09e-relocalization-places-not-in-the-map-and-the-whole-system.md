@@ -1,7 +1,7 @@
 ---
 title: "Post 09e: Relocalization, Places Not in the Map and the Whole System"
 date: 2026-12-16T16:30:00+03:00
-weight: 32
+weight: 44
 draft: true
 toc: false
 images:

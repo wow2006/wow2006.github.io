@@ -1,7 +1,7 @@
 ---
 title: "Post 02e: Image or Keypoints? ORB-SLAM2, Our Rectifier and Common Bugs"
 date: 2026-12-14T13:20:00+03:00
-weight: 8
+weight: 15
 draft: false
 toc: false
 images:

@@ -1,7 +1,7 @@
 ---
 title: "Post 01a: The Pinhole Camera, From a 3D Point to a Pixel"
 date: 2026-12-14T11:00:00+03:00
-weight: 3
+weight: 6
 aliases:
   - /posts/slam/post01-the-pinhole-camera/
 draft: false

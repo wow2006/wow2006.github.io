@@ -1,7 +1,7 @@
 ---
 title: "Post 06c: Tracking Against Ground Truth, Keyframes and the Local Map"
 date: 2026-12-16T14:05:00+03:00
-weight: 17
+weight: 29
 draft: false
 toc: false
 images:

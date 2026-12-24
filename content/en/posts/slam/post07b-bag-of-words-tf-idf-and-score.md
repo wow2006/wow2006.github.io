@@ -1,7 +1,7 @@
 ---
 title: "Post 07b: Bag of Words, tf-idf and the Score"
 date: 2026-12-16T14:20:00+03:00
-weight: 19
+weight: 31
 draft: true
 toc: false
 images:

@@ -1,7 +1,7 @@
 ---
 title: "المقال 07أ: حقيبة الكلمات، الكلمات البصرية وشجرة المعجم"
 date: 2026-12-16T14:10:00+03:00
-weight: 18
+weight: 30
 draft: true
 toc: false
 images:

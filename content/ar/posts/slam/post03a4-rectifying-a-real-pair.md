@@ -1,7 +1,7 @@
 ---
 title: "المقال 03أ4: تقويم زوج حقيقي من EuRoC، بالقياس"
 date: 2026-12-15T09:15:00+03:00
-weight: 9
+weight: 19
 draft: false
 toc: false
 images:

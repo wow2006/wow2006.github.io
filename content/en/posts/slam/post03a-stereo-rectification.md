@@ -1,7 +1,7 @@
 ---
 title: "Post 03a: Stereo Rectification, Making Matches Lie on One Row"
 date: 2026-12-15T09:00:00+03:00
-weight: 9
+weight: 16
 draft: false
 toc: false
 images:

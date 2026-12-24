@@ -1,7 +1,7 @@
 ---
 title: "المقال 06أ: التتبّع ونموذج الحركة بالسرعة الثابتة"
 date: 2026-12-16T13:00:00+03:00
-weight: 15
+weight: 26
 draft: false
 toc: false
 images:

@@ -1,7 +1,7 @@
 ---
 title: "Post 08d: Local Mapping, Fusion and Local Bundle Adjustment"
 date: 2026-12-16T15:20:00+03:00
-weight: 25
+weight: 37
 draft: true
 toc: false
 images:

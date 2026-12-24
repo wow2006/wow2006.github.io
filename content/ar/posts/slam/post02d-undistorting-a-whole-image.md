@@ -1,7 +1,7 @@
 ---
 title: "المقال 02د: إزالة التشوّه من صورة كاملة"
 date: 2026-12-14T13:15:00+03:00
-weight: 8
+weight: 14
 draft: false
 toc: false
 images:

@@ -1,7 +1,7 @@
 ---
 title: "المقال 07ب: حقيبة الكلمات، tf-idf والدرجة"
 date: 2026-12-16T14:20:00+03:00
-weight: 19
+weight: 31
 draft: true
 toc: false
 images:

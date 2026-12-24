@@ -1,7 +1,7 @@
 ---
 title: "Post 08a: Local Mapping, a New Keyframe and Culling Young Points"
 date: 2026-12-16T14:50:00+03:00
-weight: 22
+weight: 34
 draft: true
 toc: false
 images:

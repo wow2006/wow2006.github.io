@@ -1,7 +1,7 @@
 ---
 title: "Post 00a3: The ORB-SLAM2 Pipeline and the Plan of the Series"
 date: 2026-12-14T09:10:00+03:00
-weight: 1
+weight: 3
 draft: false
 toc: false
 images:

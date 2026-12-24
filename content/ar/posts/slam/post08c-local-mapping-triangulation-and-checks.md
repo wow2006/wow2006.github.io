@@ -1,7 +1,7 @@
 ---
 title: "المقال 08ج: رسم الخرائط المحلي، التثليث واختباراته"
 date: 2026-12-16T15:10:00+03:00
-weight: 24
+weight: 36
 draft: true
 toc: false
 images:

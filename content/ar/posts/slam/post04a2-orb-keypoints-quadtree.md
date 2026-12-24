@@ -1,7 +1,7 @@
 ---
 title: "المقال 04أ2: النقاط المفتاحية في ORB، الشجرة الرباعية والمستخرِج كاملًا"
 date: 2026-12-16T09:05:00+03:00
-weight: 11
+weight: 22
 draft: false
 toc: false
 images:

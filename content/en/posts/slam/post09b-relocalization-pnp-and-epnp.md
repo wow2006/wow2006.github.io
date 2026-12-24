@@ -1,7 +1,7 @@
 ---
 title: "Post 09b: Relocalization, PnP and EPnP"
 date: 2026-12-16T16:00:00+03:00
-weight: 29
+weight: 41
 draft: true
 toc: false
 images:

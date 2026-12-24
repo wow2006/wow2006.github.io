@@ -1,7 +1,7 @@
 ---
 title: "Post 00b2: How We Measure Error, ATE and RPE"
 date: 2026-12-14T10:05:00+03:00
-weight: 2
+weight: 5
 toc: false
 images:
 math: true

@@ -1,7 +1,7 @@
 ---
 title: "Post 10d: Loop Closing, What the Gates Did in Real Runs"
 date: 2026-12-16T17:10:00+03:00
-weight: 36
+weight: 48
 draft: true
 toc: false
 images:

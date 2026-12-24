@@ -1,7 +1,7 @@
 ---
 title: "المقال 03ب: العمق من التفاوت، bf / d وقاعدة النقاط القريبة"
 date: 2026-12-15T10:00:00+03:00
-weight: 10
+weight: 20
 draft: false
 toc: false
 images:

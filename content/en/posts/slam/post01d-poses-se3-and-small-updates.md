@@ -1,7 +1,7 @@
 ---
 title: "Post 01d: Poses, SE(3) and Small Updates"
 date: 2026-12-14T12:30:00+03:00
-weight: 6
+weight: 9
 toc: false
 images:
 math: true

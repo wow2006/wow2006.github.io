@@ -1,7 +1,7 @@
 ---
 title: "Post 01b: Extrinsics, Placing the Camera in the World"
 date: 2026-12-14T11:30:00+03:00
-weight: 4
+weight: 7
 draft: false
 toc: false
 images:

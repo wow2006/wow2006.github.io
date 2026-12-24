@@ -1,7 +1,7 @@
 ---
 title: "Post 03a4: Rectifying a Real EuRoC Pair, Measured"
 date: 2026-12-15T09:15:00+03:00
-weight: 9
+weight: 19
 draft: false
 toc: false
 images:

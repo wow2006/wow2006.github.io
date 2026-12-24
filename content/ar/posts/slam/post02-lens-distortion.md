@@ -1,7 +1,7 @@
 ---
 title: "المقال 02: تشوّه العدسة، لماذا تنحني الخطوط المستقيمة"
 date: 2026-12-14T13:00:00+03:00
-weight: 8
+weight: 11
 draft: false
 toc: false
 images:

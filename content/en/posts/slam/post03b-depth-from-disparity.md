@@ -1,7 +1,7 @@
 ---
 title: "Post 03b: Depth from Disparity, bf / d and the Close Points Rule"
 date: 2026-12-15T10:00:00+03:00
-weight: 10
+weight: 20
 draft: false
 toc: false
 images:

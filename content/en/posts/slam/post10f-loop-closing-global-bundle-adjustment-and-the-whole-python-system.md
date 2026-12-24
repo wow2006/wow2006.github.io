@@ -1,7 +1,7 @@
 ---
 title: "Post 10f: Loop Closing, Global Bundle Adjustment and the Whole Python System"
 date: 2026-12-16T17:30:00+03:00
-weight: 38
+weight: 50
 draft: true
 toc: false
 images:

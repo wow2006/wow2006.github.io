@@ -1,7 +1,7 @@
 ---
 title: "المقال 02ج: العودة إلى الوراء، إزالة التشوّه من نقطة"
 date: 2026-12-14T13:10:00+03:00
-weight: 8
+weight: 13
 draft: false
 toc: false
 images:

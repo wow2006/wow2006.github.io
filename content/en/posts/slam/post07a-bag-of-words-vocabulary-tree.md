@@ -1,7 +1,7 @@
 ---
 title: "Post 07a: Bag of Words, Visual Words and the Vocabulary Tree"
 date: 2026-12-16T14:10:00+03:00
-weight: 18
+weight: 30
 draft: true
 toc: false
 images:

@@ -1,7 +1,7 @@
 ---
 title: "Post 03a3: cv2.stereoRectify on EuRoC, Checked Against EuRoC.yaml"
 date: 2026-12-15T09:10:00+03:00
-weight: 9
+weight: 18
 draft: false
 toc: false
 images:

@@ -1,7 +1,7 @@
 ---
 title: "Post 06b: Tracking, Motion-Only Bundle Adjustment and Outliers"
 date: 2026-12-16T14:00:00+03:00
-weight: 16
+weight: 28
 draft: false
 toc: false
 images:

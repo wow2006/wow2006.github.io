@@ -1,7 +1,7 @@
 ---
 title: "Post 06a2: Tracking, Search by Projection"
 date: 2026-12-16T13:05:00+03:00
-weight: 15
+weight: 27
 draft: false
 toc: false
 images:

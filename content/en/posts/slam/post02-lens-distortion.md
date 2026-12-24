@@ -1,7 +1,7 @@
 ---
 title: "Post 02: Lens Distortion, Why Straight Lines Bend"
 date: 2026-12-14T13:00:00+03:00
-weight: 8
+weight: 11
 draft: false
 toc: false
 images:

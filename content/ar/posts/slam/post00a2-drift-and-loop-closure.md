@@ -1,7 +1,7 @@
 ---
 title: "المقال 00أ2: الانجراف وإغلاق الحلقة، بالأعداد"
 date: 2026-12-14T09:05:00+03:00
-weight: 1
+weight: 2
 draft: false
 toc: false
 images:

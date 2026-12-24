@@ -1,7 +1,7 @@
 ---
 title: "Post 02b: EuRoC's Real Lens, in Numbers"
 date: 2026-12-14T13:05:00+03:00
-weight: 8
+weight: 12
 draft: false
 toc: false
 images:

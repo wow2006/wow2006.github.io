@@ -1,7 +1,7 @@
 ---
 title: "المقال 00أ3: خط معالجة ORB-SLAM2 وخطة السلسلة"
 date: 2026-12-14T09:10:00+03:00
-weight: 1
+weight: 3
 draft: false
 toc: false
 images:

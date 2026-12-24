@@ -1,7 +1,7 @@
 ---
 title: "Post 05a: Stereo Matching, the Row Search and Sub-Pixel Disparity"
 date: 2026-12-16T11:00:00+03:00
-weight: 13
+weight: 24
 draft: false
 toc: false
 images:

@@ -1,7 +1,7 @@
 ---
 title: "المقال 09ج: إعادة التموضع وRANSAC"
 date: 2026-12-16T16:10:00+03:00
-weight: 30
+weight: 42
 draft: true
 toc: false
 images:

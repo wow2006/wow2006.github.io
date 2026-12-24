@@ -1,7 +1,7 @@
 ---
 title: "Post 00b: ORB-SLAM2 Tour, EuRoC, and the T_BS Trap"
 date: 2026-12-14T10:00:00+03:00
-weight: 2
+weight: 4
 toc: false
 images:
 math: true

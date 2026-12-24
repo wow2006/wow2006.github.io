@@ -1,7 +1,7 @@
 ---
 title: "المقال 00ب: جولة في ORB-SLAM2 وEuRoC، وفخّ T_BS"
 date: 2026-12-14T10:00:00+03:00
-weight: 2
+weight: 4
 toc: false
 images:
 math: true

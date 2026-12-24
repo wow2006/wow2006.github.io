@@ -1,7 +1,7 @@
 ---
 title: "المقال 06أ2: التتبّع، البحث بالإسقاط"
 date: 2026-12-16T13:05:00+03:00
-weight: 15
+weight: 27
 draft: false
 toc: false
 images:

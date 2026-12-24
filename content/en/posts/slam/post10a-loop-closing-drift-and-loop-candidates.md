@@ -1,7 +1,7 @@
 ---
 title: "Post 10a: Loop Closing, Drift and Loop Candidates"
 date: 2026-12-16T16:40:00+03:00
-weight: 33
+weight: 45
 draft: true
 toc: false
 images:

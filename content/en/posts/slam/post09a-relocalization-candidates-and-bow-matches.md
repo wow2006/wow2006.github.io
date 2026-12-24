@@ -1,7 +1,7 @@
 ---
 title: "Post 09a: Relocalization, Candidates and Bag-of-Words Matches"
 date: 2026-12-16T15:50:00+03:00
-weight: 28
+weight: 40
 draft: true
 toc: false
 images:

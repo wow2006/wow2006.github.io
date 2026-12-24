@@ -1,7 +1,7 @@
 ---
 title: "Post 03a2: EuRoC's Stereo Calibration and the Relative Pose"
 date: 2026-12-15T09:05:00+03:00
-weight: 9
+weight: 17
 draft: false
 toc: false
 images:

@@ -1,7 +1,7 @@
 ---
 title: "Post 01e: Derivatives on SO(3) and SE(3), the Jacobians an Optimizer Needs"
 date: 2026-12-14T12:45:00+03:00
-weight: 7
+weight: 10
 toc: false
 images:
 math: true

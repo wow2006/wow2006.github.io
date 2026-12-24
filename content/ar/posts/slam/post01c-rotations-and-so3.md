@@ -1,7 +1,7 @@
 ---
 title: "المقال 01ج: الدورانات وSO(3)"
 date: 2026-12-14T12:00:00+03:00
-weight: 5
+weight: 8
 aliases:
   - /posts/slam/post01b-rotations-so3-and-se3/
 toc: false

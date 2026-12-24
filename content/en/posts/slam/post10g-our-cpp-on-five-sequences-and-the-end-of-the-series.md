@@ -1,7 +1,7 @@
 ---
 title: "Post 10g: Our C++ on Five Sequences, and the End of the Series"
 date: 2026-12-16T17:40:00+03:00
-weight: 39
+weight: 51
 draft: true
 toc: false
 images:

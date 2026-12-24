@@ -1,7 +1,7 @@
 ---
 title: "المقال 07د: حقيبة الكلمات، الفهرس المباشر وما لا تستطيعه"
 date: 2026-12-16T14:40:00+03:00
-weight: 21
+weight: 33
 draft: true
 toc: false
 images:

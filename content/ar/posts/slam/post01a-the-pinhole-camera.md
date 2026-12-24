@@ -1,7 +1,7 @@
 ---
 title: "المقال 01أ: الكاميرا ذات الثقب، من نقطة ثلاثية الأبعاد إلى بكسل"
 date: 2026-12-14T11:00:00+03:00
-weight: 3
+weight: 6
 aliases:
   - /posts/slam/post01-the-pinhole-camera/
 draft: false
