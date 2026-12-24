@@ -168,4 +168,4 @@ Both versions produce the same result as Post04's `gst-launch-1.0` pipeline: a w
 3. Point the program at a file that contains only an audio stream and see what each language does when the video branch never gets linked.
 4. In C++, add a `requires` clause to `ElementDeleter` and its siblings so the deleter template can't be instantiated with a type it doesn't actually know how to unref — a small, safe first use of a C++20 concept.
 
-Coming up: routing that AAC audio stream properly, and — still on the board since Post04 — taking `gst-discoverer-1.0` for a spin before we build a pipeline instead of after.
+Coming up: routing that AAC audio stream properly. And in a later post — still on the board since Post04 — taking `gst-discoverer-1.0` for a spin before we build a pipeline instead of after.
