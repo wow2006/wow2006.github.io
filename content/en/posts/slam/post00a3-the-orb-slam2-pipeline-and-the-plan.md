@@ -94,6 +94,20 @@ By the end, the 72 m toy loop of [post 00a2](../post00a2-drift-and-loop-closure/
     - 'Full bundle adjustment.'
   answer: 2
   explain: 'Tracking is the front-end: it runs on every frame and decides which frames become keyframes. Local Mapping and Loop Closing only see keyframes.'
+- q: 'Why is the ORB-SLAM2 map made only of keyframes and the points they see, and not of every frame?'
+  options:
+    - 'So that the size of the back-end''s problem grows with how much of the world we have seen, not with how long we have been running.'
+    - 'Because only keyframes have a stereo depth.'
+    - 'Because Tracking cannot run on frames that are not keyframes.'
+  answer: 0
+  explain: 'A frame becomes a keyframe only when it sees enough new things, or when tracking starts to get weak. Tracking still runs on every frame; Local Mapping and Loop Closing only see keyframes.'
+- q: 'How does ORB-SLAM2 answer "have I been here before?" in milliseconds, against thousands of keyframes?'
+  options:
+    - 'It compares the current image pixel by pixel with every keyframe.'
+    - 'It summarises each keyframe by the visual words it contains (a bag of words), and finds the keyframes whose words are most alike.'
+    - 'It runs a full bundle adjustment and checks which keyframes move.'
+  answer: 1
+  explain: 'The vocabulary of visual words is learned offline, once, and turning a keyframe into its word list is a quick tree lookup. Tracking uses the same database to relocalize when it gets lost.'
 {{< /quiz >}}
 
 **Previous:** [Post 00a2: Drift and Loop Closure, in Numbers](../post00a2-drift-and-loop-closure/)

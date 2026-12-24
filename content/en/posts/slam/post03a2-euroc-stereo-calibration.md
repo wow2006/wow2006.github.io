@@ -123,6 +123,20 @@ What the numbers say:
     - '\(T_{B c_1}^{-1}\, T_{B c_0}\)'
   answer: 2
   explain: 'Read right to left: `cam0` to body with \(T_{B c_0}\), then body to `cam1` with \(T_{B c_1}^{-1}\). Its translation is \((-0.110, 0, 0)\) m: the left camera sits on the negative \(x\) side of the right one.'
+- q: 'Your relative pose prints \(t \approx (+0.110, 0, 0)\) m instead of \((-0.110, 0, 0)\) m. What happened?'
+  options:
+    - 'You computed the inverse, \(T_{c_0 c_1}\), not the \(T_{c_1 c_0}\) that `stereoRectify` wants.'
+    - 'The baseline is in the wrong unit.'
+    - 'The rotation part is not a clean rotation.'
+  answer: 0
+  explain: 'The center of `cam0` sits 11 cm along the negative \(x\) axis of `cam1`, so \(T_{c_1 c_0}\) has \(t \approx (-0.110, 0, 0)\) m. The other direction, \(T_{c_0 c_1}\), has \(+0.110\).'
+- q: 'How does the script check that \(T_{c_1 c_0} = T_{B c_1}^{-1}\, T_{B c_0}\) is composed correctly?'
+  options:
+    - 'It compares the result with ORB-SLAM2''s `EuRoC.yaml`.'
+    - 'It maps 1000 random points with the one matrix and with the two steps, and they agree to \(2.7 \times 10^{-15}\) m. The baseline also equals the distance between the two camera centers in the body frame.'
+    - 'It checks that the determinant of the product is 1.'
+  answer: 1
+  explain: 'The difference is floating-point rounding, and both ways give 0.110078 m, as a distance must. The determinant check only shows that each rotation part is a clean rotation, not that the product is in the right order.'
 {{< /quiz >}}
 
 **Previous:** [Post 03a: Stereo Rectification, Making Matches Lie on One Row](../post03a-stereo-rectification/)

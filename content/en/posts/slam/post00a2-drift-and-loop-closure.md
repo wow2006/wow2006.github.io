@@ -134,6 +134,13 @@ The lesson stays the same in the nonlinear case: **odometry alone can only drift
     - 'Because the prior on the first pose is too strong.'
   answer: 1
   explain: 'Least squares only has work to do when measurements disagree. The loop-closure edge is the first measurement that contradicts the chained odometry.'
+- q: 'With the loop edge, the end error falls to 0.04 m, but the largest error is still 0.79 m, in the middle of the loop. Why?'
+  options:
+    - 'One edge is too little information to move the middle of the path.'
+    - 'The loop-closure measurement has 5 cm of noise.'
+    - 'The linear shortcut froze every heading, so the solver could only shift positions, not rotate the parts of the path that heading errors had bent.'
+  answer: 2
+  explain: 'The one edge did move every pose (1.20 cm per odometry edge). What it cannot fix here are the bends: a real pose graph also has the headings as unknowns, and then the problem is nonlinear and needs Gauss-Newton or Levenberg-Marquardt.'
 {{< /quiz >}}
 
 **Previous:** [Post 00a: What Is SLAM? The Chicken-and-Egg Problem](../post00a-what-is-slam/)

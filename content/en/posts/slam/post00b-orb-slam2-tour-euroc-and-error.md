@@ -189,6 +189,13 @@ Only \(E\,T_{BS}^{-1}\) gives a constant offset, down to \(10^{-12}\). The other
     - 'Because evo only accepts body-frame poses with inverted quaternions.'
   answer: 0
   explain: 'T_WB = T_WC T_BS^-1, and the inverse of a rigid transform moves the translation by a rotation. Dropping it shifts the path by a few centimetres in the wrong direction.'
+- q: 'How does `ate_demo.py` show, with no SLAM run, that \(T_{WB} = T_{WC}\,T_{BS}^{-1}\) is the right formula?'
+  options:
+    - 'It reads the right formula from `body.yaml`.'
+    - 'It picks the formula that gives the smallest ATE on a real ORB-SLAM2 run.'
+    - 'A perfect estimate, converted correctly, must differ from the ground truth by one fixed transform. Only \(E\,T_{BS}^{-1}\) keeps that offset constant, to 1.538e-12.'
+  answer: 2
+  explain: 'The script tests four ways to compose the transforms on a perfect estimate, and measures how much the offset changes from frame to frame. The other three formulas drift by metres (5.257 to 8.762).'
 {{< /quiz >}}
 
 **Previous:** [Post 00a3: The ORB-SLAM2 Pipeline and the Plan of the Series](../post00a3-the-orb-slam2-pipeline-and-the-plan/)

@@ -125,6 +125,20 @@ inline Sophus::SE3d predictPose(const Sophus::SE3d& velocity, const Sophus::SE3d
     - 'Because the optimizer needs exactly the right pose to start.'
   answer: 1
   explain: 'The model only has to land the projected points close to their keypoints, so that a small window is enough. The optimizer fixes the rest. On our step, with the guess the points land 1.3 px from their keypoints (median), all within 7 px. Without it they land 20 px away, and even a 28 px window catches only 78 % of them. (Post 06c shows that a 4 times wider window can still find the pose, at a higher cost.)'
+- q: 'With world-to-camera poses \(T_{cw}\), how are the velocity \(V\) and the guess for frame \(k\) computed?'
+  options:
+    - '\(V = T_{cw}(k-1)\, T_{cw}(k-2)^{-1}\) and \(\hat T_{cw}(k) = V\, T_{cw}(k-1)\).'
+    - '\(V = T_{cw}(k-2)^{-1}\, T_{cw}(k-1)\) and \(\hat T_{cw}(k) = T_{cw}(k-1)\, V\).'
+    - '\(V = T_{cw}(k-1) - T_{cw}(k-2)\) and \(\hat T_{cw}(k) = T_{cw}(k-1) + V\).'
+  answer: 0
+  explain: 'Read \(V\) right to left: from camera \(k-2\) back to the world, then into camera \(k-1\). So \(V\) is the motion of one frame, and applying it to \(T_{cw}(k-1)\) moves the camera one frame further. With camera-to-world poses, the formula is the other way round.'
+- q: 'Tracking failed on one frame. What should happen to the constant-velocity guess for the next frame?'
+  options:
+    - 'Use the old velocity anyway: the motion changes only a little between frames.'
+    - 'Double the old velocity, to cover the lost frame.'
+    - 'Forget the velocity: it only describes the motion between two frames that were both tracked. Our C++ tracker searches around the last pose with a window four times wider instead.'
+  answer: 2
+  explain: 'If a frame was lost, the old velocity says nothing about the next one (section 6). A wider window around the last pose takes the place of the guess.'
 {{< /quiz >}}
 
 **Previous:** [Post 05b: Stereo Matching, the Median Test and Depth](../post05b-stereo-depth/)

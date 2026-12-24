@@ -157,6 +157,13 @@ The forward direction has a closed form: given \((x, y)\), we just evaluate it. 
     - 'Fifth, after the tangential pair: \((k_1, k_2, p_1, p_2, k_3)\).'
   answer: 2
   explain: 'OpenCV order is \((k_1, k_2, p_1, p_2[, k_3])\). EuRoC and Kalibr `radtan` give only the first four, so \(k_3 = 0\).'
+- q: 'What does tangential (decentering) distortion describe, and how does it differ from radial distortion?'
+  options:
+    - 'A lens that is a little tilted or off-center. Its error is not symmetric around the center, so a grid comes out skewed.'
+    - 'A lens that bends rays more far from the center. It moves each point along the line from the center.'
+    - 'A sensor whose rows are not straight. It shifts every row by a different amount.'
+  answer: 0
+  explain: 'Radial distortion assumes a lens that is centered and parallel to the sensor, and depends only on \(r\). Real lens elements are never perfectly aligned; \(p_1, p_2\) model the part that is not symmetric around the center.'
 {{< /quiz >}}
 
 **Previous:** [Post 01e: Derivatives on SO(3) and SE(3), the Jacobians an Optimizer Needs](../post01e-derivatives-on-so3-and-se3/)

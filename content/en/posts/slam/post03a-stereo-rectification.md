@@ -104,6 +104,20 @@ ORB-SLAM2's stereo example does not call `stereoRectify`. [`stereo_euroc.cc`](ht
     - 'Because lens distortion makes all lines horizontal.'
   answer: 1
   explain: 'The two camera centers and the ray span one plane. Wherever the 3D point is on the ray, its right image lies where that plane cuts the right image: the epipolar line.'
+- q: 'Rectification only rotates the two cameras virtually; it never moves them. Why?'
+  options:
+    - 'A pure rotation needs no depth: every ray turns by the same amount, so the new image comes from the old one through a fixed pixel map. A translation would need the depth of every pixel.'
+    - 'Because rotations are cheaper to store than translations.'
+    - 'Because OpenCV cannot put a translation into its maps.'
+  answer: 0
+  explain: 'A pure rotation maps pixels by a 3 × 3 homography with no depth in it, so the same backward maps as in post 02d do the job. We do not know the depth of every pixel.'
+- q: 'After rectification, the match of a left pixel on row \(v\) lies on row \(v\) of the right image. What must the two rotated cameras share for that?'
+  options:
+    - 'The same position in the world.'
+    - 'The same distortion coefficients.'
+    - 'The same viewing direction, \(x\) axes along the baseline, and the same camera matrix \(K_{\text{new}}\).'
+  answer: 2
+  explain: 'Then the epipoles move to infinity along \(x\) and every epipolar line becomes horizontal, so the 2D search becomes a 1D search along one row.'
 {{< /quiz >}}
 
 **Previous:** [Post 02e: Image or Keypoints? ORB-SLAM2, Our Rectifier and Common Bugs](../post02e-image-or-keypoints-and-common-bugs/)
