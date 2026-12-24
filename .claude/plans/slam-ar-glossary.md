@@ -431,3 +431,39 @@ Added 2026-12-24 with posts 09a to 09e. "relocalization" (إعادة التمو�
 | search by projection | البحث بالإسقاط (as in 06a) | 09d |
 | new place (not in the map) | مكان جديد / مكان ليس في الخريطة | 09e |
 | confident wrong answer | جواب خاطئ واثق | 09e |
+
+## Loop closing (SLAM post 10a to 10g)
+
+Added 2026-12-24 with posts 10a to 10g. "loop closing" (إغلاق الحلقات), "drift" (الانجراف), "keyframe", "covisibility graph", "candidate", "bag of words", "score", "pose graph", "bundle adjustment", "RANSAC", "inlier / outlier", "Huber", "chi-squared", "gauge", "ground truth", "ATE", "Jacobian", "Levenberg-Marquardt", "eigenvalue", "quaternion", "closed form", "fusion / fuse", "culling", "scale ambiguity", "monocular", "stereo", "thread" are in the tables above. Part letters in titles: أ ب ج د هـ و ز (10أ to 10ز).
+
+| English | Arabic | First used |
+|---|---|---|
+| loop candidate | مرشَّح حلقة | 10a |
+| covisibility consistency (3 keyframes in a row) | اتساق الرؤية المشتركة | 10a |
+| consistent group | مجموعة متسقة | 10a |
+| similarity transform (Sim3) | تحويل التشابه `{{< en >}}(Sim3){{< /en >}}` at first use, Sim3 in `en` after | 10a |
+| fixed scale (`fixScale`) | المقياس الثابت (`fixScale` stays code) | 10b |
+| Horn's method | طريقة هورن | 10b |
+| centroid (of a point set) | مركز الثقل (as in 04b) | 10b |
+| scale drift | انجراف المقياس | 10b |
+| minimal sample (3 points) | العيّنة الدنيا (as in 09c) | 10b |
+| guided search (search by Sim3) | البحث الموجَّه بالتحويل | 10c |
+| refinement (of the Sim3) | تنقيح التحويل (as in 03b: ينقّح) | 10c |
+| false loop | حلقة زائفة | 10c |
+| loop correction | تصحيح الحلقة | 10e |
+| corrected pose | الوضعية المصحَّحة | 10e |
+| spanning tree | الشجرة الممتدة `{{< en >}}(spanning tree){{< /en >}}` | 10e |
+| essential graph | المخطط الأساسي `{{< en >}}(essential graph){{< /en >}}` | 10e |
+| strong covisibility edge | حافة رؤية مشتركة قوية | 10e |
+| loop edge | حافة الحلقة | 10e |
+| relative pose constraint | قيد الوضعية النسبية | 10e |
+| global bundle adjustment | ضبط الحزم العام `{{< en >}}(global bundle adjustment){{< /en >}}` | 10f |
+| merge (the result of the global BA into the map) | دمج نتيجة الضبط العام | 10f |
+| ablation | تجارب الإيقاف (as in 08) | 10f |
+| localization-only mode | وضع التموضع فقط | 10g |
+| loop connections (new covisibility links made by the correction) | وصلات الحلقة | 10e |
+| attempt (a consistent candidate looked at by the Sim3 stage) | محاولة | 10d |
+| gauge (as used for the pose graph) | المقياس الإحداثي `{{< en >}}(gauge){{< /en >}}` at first use; deliberately NOT "المعايرة" (line 50), which clashes with calibration, see Open conflicts | 10e |
+| online trajectory (the pose the tracker had at every frame) | المسار أثناء التشغيل | 10g |
+| initializer (monocular) | المُهيِّئ | 10g |
+| Horn's closed form | صيغة هورن المغلقة | 10b |
