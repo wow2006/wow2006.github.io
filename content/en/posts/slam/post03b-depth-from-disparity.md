@@ -210,4 +210,4 @@ The bug lines in this section come from the `rectify_calib.py` run in post 03a3 
 
 **Previous:** [Post 03a4: Rectifying a Real EuRoC Pair, Measured](../post03a4-rectifying-a-real-pair/)
 
-**Next:** [Post 04a: ORB Keypoints](../post04a-orb-keypoints/)
+**Next:** [Post 04a: ORB Keypoints, FAST, the Pyramid and the Cell Grid](../post04a-orb-keypoints/)

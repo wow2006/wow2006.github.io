@@ -11,33 +11,33 @@ Posts 00a to 06c are published (`draft: false`) in English and Arabic (`content/
 
 | Weight | File | Title | Covers | Min EN/AR | Status |
 |---|---|---|---|---|---|
-| 1 | `post00a-what-is-slam.md` | What Is SLAM? The Chicken-and-Egg Problem | Chicken-and-egg, poses/landmarks, sensors and scale | 10/8 | published, EN + AR |
+| 1 | `post00a-what-is-slam.md` | What Is SLAM? The Chicken-and-Egg Problem | Chicken-and-egg, poses/landmarks, sensors and scale | 10/9 | published, EN + AR |
 | 2 | `post00a2-drift-and-loop-closure.md` | Drift and Loop Closure, in Numbers | Drift demo (1.73 m after 72 m), loop closure as linear least squares (end error 1.73 to 0.04 m) | 13/12 | published, EN + AR |
-| 3 | `post00a3-the-orb-slam2-pipeline-and-the-plan.md` | The ORB-SLAM2 Pipeline and the Plan of the Series | ORB-SLAM2 pipeline (front-end, back-end, three threads), what it does not teach, why from scratch and the plan | 6/6 | published, EN + AR |
-| 4 | `post00b-orb-slam2-tour-euroc-and-error.md` | ORB-SLAM2 Tour, EuRoC, and the T_BS Trap | Tour, EuRoC dataset, the T_BS trap | 12/12 | published, EN + AR |
+| 3 | `post00a3-the-orb-slam2-pipeline-and-the-plan.md` | The ORB-SLAM2 Pipeline and the Plan of the Series | ORB-SLAM2 pipeline (front-end, back-end, three threads), what it does not teach, why from scratch and the plan | 7/6 | published, EN + AR |
+| 4 | `post00b-orb-slam2-tour-euroc-and-error.md` | ORB-SLAM2 Tour, EuRoC, and the T_BS Trap | Tour, EuRoC dataset, the T_BS trap | 13/12 | published, EN + AR |
 | 5 | `post00b2-measuring-error-ate-and-rpe.md` | How We Measure Error, ATE and RPE | ATE (SE(3) vs Sim(3)) and RPE, the three-ways ATE demo, timestamps and file formats, what the post does not show | 12/11 | published, EN + AR |
 | 6 | `post01a-the-pinhole-camera.md` | The Pinhole Camera, From a 3D Point to a Pixel | Pinhole idea, camera frame, normalized coords, K with the EuRoC numbers, pixel as ray, stereo | 13/12 | published, EN + AR |
 | 7 | `post01b-extrinsics-and-projecting-a-scene.md` | Extrinsics, Placing the Camera in the World | Extrinsics, scene demo (Z > 0, zoom vs dolly), our C++ code, a real lens is not a pinhole | 14/13 | published, EN + AR |
 | 8 | `post01c-rotations-and-so3.md` | Rotations and SO(3) | Rotation matrix, SO(3), axis-angle, exp/log, Lie algebra, quaternions | 13/12 | published, EN + AR |
 | 9 | `post01d-poses-se3-and-small-updates.md` | Poses, SE(3) and Small Updates | SE(3), the six-number update, averaging and rotating-frame demos, our C++ code, common mistakes | 12/11 | published, EN + AR |
 | 10 | `post01e-derivatives-on-so3-and-se3.md` | Derivatives on SO(3) and SE(3), the Jacobians an Optimizer Needs | Left/right derivative on SO(3) and SE(3), the adjoint (J_right = J_left Ad_T), the 2x6 reprojection Jacobian for the post 01b point, finite-difference checks through exp, the wrong-side bug demo, step-size V plot | 15/14 | published, EN + AR |
-| 11 | `post02-lens-distortion.md` | Lens Distortion, Why Straight Lines Bend | Straight lines that bend, where distortion sits, radial and tangential model | 10/9 | published, EN + AR |
-| 12 | `post02b-euroc-lens-in-numbers.md` | EuRoC's Real Lens, in Numbers | EuRoC cam0 calibration, pixel displacement (up to 95.57 px) | 8/8 | published, EN + AR |
-| 13 | `post02c-undistorting-a-point.md` | Going Backwards, Undistorting a Point | Fixed-point undistortion, linear convergence (0.114), OpenCV's 5 default iterations | 8/8 | published, EN + AR |
-| 14 | `post02d-undistorting-a-whole-image.md` | Undistorting a Whole Image | Backward mapping, maps built once, check against OpenCV, output camera matrix and alpha | 10/10 | published, EN + AR |
+| 11 | `post02-lens-distortion.md` | Lens Distortion, Why Straight Lines Bend | Straight lines that bend, where distortion sits, radial and tangential model | 11/9 | published, EN + AR |
+| 12 | `post02b-euroc-lens-in-numbers.md` | EuRoC's Real Lens, in Numbers | EuRoC cam0 calibration, pixel displacement (up to 95.57 px) | 9/9 | published, EN + AR |
+| 13 | `post02c-undistorting-a-point.md` | Going Backwards, Undistorting a Point | Fixed-point undistortion, linear convergence (0.114), OpenCV's 5 default iterations | 9/9 | published, EN + AR |
+| 14 | `post02d-undistorting-a-whole-image.md` | Undistorting a Whole Image | Backward mapping, maps built once, check against OpenCV, output camera matrix and alpha | 11/11 | published, EN + AR |
 | 15 | `post02e-image-or-keypoints-and-common-bugs.md` | Image or Keypoints? ORB-SLAM2, Our Rectifier and Common Bugs | Image or keypoints, ORB-SLAM2's choice, our C++ rectifier, four common bugs | 6/6 | published, EN + AR |
-| 16 | `post03a-stereo-rectification.md` | Stereo Rectification, Making Matches Lie on One Row | Two eyes one depth, epipolar geometry, rectification and what stereoRectify returns | 6/5 | published, EN + AR |
-| 17 | `post03a2-euroc-stereo-calibration.md` | EuRoC's Stereo Calibration and the Relative Pose | EuRoC T_BS of both cameras, relative pose (baseline 0.110078 m, 0.8184 deg) | 10/9 | published, EN + AR |
-| 18 | `post03a3-stereorectify-on-euroc.md` | cv2.stereoRectify on EuRoC, Checked Against EuRoC.yaml | cv2.stereoRectify on EuRoC, its checks, comparison with ORB-SLAM2's EuRoC.yaml | 8/8 | published, EN + AR |
+| 16 | `post03a-stereo-rectification.md` | Stereo Rectification, Making Matches Lie on One Row | Two eyes one depth, epipolar geometry, rectification and what stereoRectify returns | 7/6 | published, EN + AR |
+| 17 | `post03a2-euroc-stereo-calibration.md` | EuRoC's Stereo Calibration and the Relative Pose | EuRoC T_BS of both cameras, relative pose (baseline 0.110078 m, 0.8184 deg) | 11/10 | published, EN + AR |
+| 18 | `post03a3-stereorectify-on-euroc.md` | cv2.stereoRectify on EuRoC, Checked Against EuRoC.yaml | cv2.stereoRectify on EuRoC, its checks, comparison with ORB-SLAM2's EuRoC.yaml | 9/8 | published, EN + AR |
 | 19 | `post03a4-rectifying-a-real-pair.md` | Rectifying a Real EuRoC Pair, Measured | Maps for a real pair, SIFT + ratio test + F RANSAC, row difference 12.67 to 0.12 px | 12/11 | published, EN + AR |
 | 20 | `post03b-depth-from-disparity.md` | Depth from Disparity, bf / d and the Close Points Rule | `bf/d`, error growth, close/far border | 14/13 | published, EN + AR |
-| 21 | `post04a-orb-keypoints.md` | ORB Keypoints, FAST, the Pyramid and the Cell Grid | FAST, image pyramid and budgets, FAST per cell | 12/11 | published, EN + AR |
-| 22 | `post04a2-orb-keypoints-quadtree.md` | ORB Keypoints, the Quadtree and the Whole Extractor | Quadtree distribution, our C++ extractor | 8/8 | published, EN + AR |
+| 21 | `post04a-orb-keypoints.md` | ORB Keypoints, FAST, the Pyramid and the Cell Grid | FAST, image pyramid and budgets, FAST per cell | 13/12 | published, EN + AR |
+| 22 | `post04a2-orb-keypoints-quadtree.md` | ORB Keypoints, the Quadtree and the Whole Extractor | Quadtree distribution, our C++ extractor | 9/9 | published, EN + AR |
 | 23 | `post04b-orb-descriptors.md` | ORB Descriptors, Orientation, rBRIEF and Hamming | Intensity-centroid angle, rBRIEF, blur, Hamming distance | 13/12 | published, EN + AR |
 | 24 | `post05a-stereo-row-search.md` | Stereo Matching, the Row Search and Sub-Pixel Disparity | Row search (band, level, disparity range, Hamming), SAD window and parabola sub-pixel disparity, one keypoint followed through | 14/13 | published, EN + AR |
 | 25 | `post05b-stereo-depth.md` | Stereo Matching, the Median Test and Depth per Keypoint | SAD median test, depth per keypoint on a real frame, check against dense SGBM | 10/9 | published, EN + AR |
-| 26 | `post06a-tracking-motion-model-and-search.md` | Tracking and the Constant-Velocity Motion Model | Poses, constant-velocity guess, where the points land, C++ motion model | 8/6 | published, EN + AR |
-| 27 | `post06a2-tracking-search-by-projection.md` | Tracking, Search by Projection | Search by projection (window, level, right image, Hamming, one-to-one, orientation), one point followed through, C++ | 9/8 | published, EN + AR |
+| 26 | `post06a-tracking-motion-model-and-search.md` | Tracking and the Constant-Velocity Motion Model | Poses, constant-velocity guess, where the points land, C++ motion model | 9/7 | published, EN + AR |
+| 27 | `post06a2-tracking-search-by-projection.md` | Tracking, Search by Projection | Search by projection (window, level, right image, Hamming, one-to-one, orientation), one point followed through, C++ | 10/9 | published, EN + AR |
 | 28 | `post06b-tracking-pose-optimization.md` | Tracking, Motion-Only Bundle Adjustment and Outliers | Reprojection error, Gauss-Newton on SE(3), Huber, chi-square rounds, C++ optimizer defaults and Jacobian | 15/13 | published, EN + AR |
 | 29 | `post06c-tracking-ground-truth-and-keyframes.md` | Tracking Against Ground Truth, Keyframes and the Local Map | 60 steps against ground truth (variants A/B/C, drift), keyframes and local map, C++ tracker state machine and V1_01 runs | 11/9 | published, EN + AR |
 | 30 | `post07a-bag-of-words-vocabulary-tree.md` | Bag of Words, Visual Words and the Vocabulary Tree | Why a fingerprint, visual words, k-means with bitwise majority, vocabulary tree, own 9,991-word vocabulary, ORBvoc stats (k=10, L=6, 971,814 words), word fuzziness (17 % same word), C++ `lookup` | 15/12 | draft, EN + AR |

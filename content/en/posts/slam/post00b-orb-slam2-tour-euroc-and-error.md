@@ -188,7 +188,7 @@ Only \(E\,T_{BS}^{-1}\) gives a constant offset, down to \(10^{-12}\). The other
     - 'Because EuRoC stores the inverse matrix in sensor.yaml.'
     - 'Because evo only accepts body-frame poses with inverted quaternions.'
   answer: 0
-  explain: 'T_WB = T_WC T_BS^-1, and the inverse of a rigid transform moves the translation by a rotation. Dropping it shifts the path by a few centimetres in the wrong direction.'
+  explain: 'T_WB = T_WC T_BS^-1, and the inverse of a rigid transform moves the translation by a rotation. Dropping it shifts the path by up to about 14 cm in the wrong direction.'
 - q: 'How does `ate_demo.py` show, with no SLAM run, that \(T_{WB} = T_{WC}\,T_{BS}^{-1}\) is the right formula?'
   options:
     - 'It reads the right formula from `body.yaml`.'
