@@ -1,6 +1,6 @@
 "use strict";
 
-// Linearization explorer for post 01b (section 7).
+// Linearization explorer for post 01b (section 8).
 (() => {
   const R = RANGE;
   const explorer = document.getElementById("explorer");

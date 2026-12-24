@@ -100,12 +100,14 @@ assert np.allclose(path[-1], ref.x, atol=1e-5)
 rng = np.random.default_rng(42)
 t = np.sort(rng.uniform(0.0, 10.0, 20))
 z = 0.8 * t + 1.5 + rng.normal(0.0, 0.6, t.size)
-print("\nGD on the line fit (tolerance |g| < 1e-8):")
+# tol_g = 1e-5: both runs stop on the gradient rule. With 1e-8 they would stall on rounding first.
+print("\nGD on the line fit (tolerance |g| < 1e-5):")
 for name, tt in [("raw t", t), ("centered t", t - t.mean())]:
     A = np.column_stack([tt, np.ones_like(tt)])
     kappa = np.linalg.cond(A.T @ A)
     p, _ = gradient_descent(lambda x: 0.5 * np.sum((A @ x - z) ** 2),
-                            lambda x: A.T @ (A @ x - z), np.zeros(2), max_iter=100000)
+                            lambda x: A.T @ (A @ x - z), np.zeros(2), max_iter=100000, tol_g=1e-5)
+    assert np.linalg.norm(A.T @ (A @ p[-1] - z), np.inf) < 1e-5   # stopped by the gradient rule
     print(f"  {name:11s} kappa(A^T A) = {kappa:7.1f}   iterations = {len(p) - 1}")
 # #endregion kappa
 

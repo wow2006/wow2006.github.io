@@ -38,7 +38,7 @@ def make_problem(ranges):
     return residuals, jacobian
 
 
-# --- the three solvers, same stopping rules ---------------------------------
+# --- the three solvers, same gradient and step tests ------------------------
 TOL_G, TOL_STEP = 1e-8, 1e-10
 
 
@@ -81,7 +81,7 @@ def gauss_newton(residuals, jacobian, x0, max_iter=50):
 
 
 # #region lm
-def levenberg_marquardt(residuals, jacobian, x0, max_iter=200, tau=1e-3):
+def levenberg_marquardt(residuals, jacobian, x0, max_iter=200, tau=1e-3, tol_f=1e-12):
     x = np.asarray(x0, float).copy()
     r = residuals(x)
     J = jacobian(x)
@@ -112,6 +112,8 @@ def levenberg_marquardt(residuals, jacobian, x0, max_iter=200, tau=1e-3):
             nu *= 2.0
         costs.append(F)
         lams.append(lam)
+        if rho > 0 and costs[-2] - F < tol_f * costs[-2]:   # accepted, but the cost barely moved
+            break
     return np.array(path), np.array(costs), np.array(lams)
 # #endregion lm
 

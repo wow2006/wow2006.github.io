@@ -32,7 +32,7 @@ def resid(p):
 
 def cost(p):
     r = resid(p)
-    return 0.5 * np.sum((r / [0.12, 0.03]) ** 2)           # weighted by 1/sigma
+    return 0.5 * np.sum((r / [0.12, 0.03]) ** 2)           # each residual divided by its sigma, then squared
 
 
 def gauss_newton(p, n):
@@ -145,7 +145,7 @@ g.append(txt(sx(truth[0] + .35), sy(truth[1]) + 22, "robot (x, y)", INK, 14, "st
 g.append(txt(sx(.15), sy(0) + 50, "Robot pose = (x, y, θ): position + heading.", INK, 14))
 g.append(txt(sx(.15), sy(0) + 70, "Each beacon Bi (known position) gives a range zi and a", INK, 14))
 g.append(txt(sx(.15), sy(0) + 90, "bearing φi: the angle from the robot's heading to Bi.", INK, 14))
-(OUT / "robot_setup.svg").write_text(frame("".join(g), "The setup: pose, heading, beacons and measurements"))
+(OUT / "robot_setup.svg").write_text(frame("".join(g), "The setup: pose, heading, beacons and measurements"), encoding="utf-8")
 
 # ---------------- figure 2: predict and residual ----------------
 g = world() + beacons()
@@ -169,7 +169,7 @@ for k, (c, s) in enumerate(leg):
     y = sy(0) + 58 + 20 * k
     g.append(f'<rect x="{sx(.2)}" y="{y - 10:.1f}" width="16" height="5" fill="{c}"/>')
     g.append(txt(sx(.2) + 24, y - 3, s, INK, 13))
-(OUT / "robot_predict_residual.svg").write_text(frame("".join(g), "Predict, measure, residual"))
+(OUT / "robot_predict_residual.svg").write_text(frame("".join(g), "Predict, measure, residual"), encoding="utf-8")
 
 # ---------------- figure 3: refinement, 3 panels ----------------
 pw = 6.0 * S + 20
@@ -189,6 +189,6 @@ for k in (0, 1, 2):
 sc = 0.62
 inner = "".join(f'<g transform="translate({j * (W * sc + 8):.1f},0) scale({sc})">{pn}</g>' for j, pn in enumerate(panels))
 (OUT / "robot_refine.svg").write_text(
-    frame(inner, "Refining: pose and heading move so the red gaps shrink", 3 * W * sc + 16, H * sc))
+    frame(inner, "Refining: pose and heading move so the red gaps shrink", 3 * W * sc + 16, H * sc), encoding="utf-8")
 print("start", start, "->", path[-1], "truth", truth)
 print([round(float(cost(q)), 2) for q in path])

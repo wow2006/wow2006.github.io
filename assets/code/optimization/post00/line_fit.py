@@ -1,6 +1,6 @@
 """Post 00: the least-squares problem on the smallest example we know.
 
-Fit a line y = a*x + b to noisy points and draw the residuals.
+Fit a line z = a*t + b to noisy points and draw the residuals.
 Run:  python line_fit.py [output_dir]
 """
 import sys
