@@ -126,6 +126,6 @@ The Python and C++ versions follow the same algorithm, but we have not yet compa
   explain: 'On our frame the median distance to the nearest other keypoint is 13.0 px with the quadtree and 4.2 px with the strongest 261.'
 {{< /quiz >}}
 
-**Previous:** [Post 04a: ORB Keypoints](../post04a-orb-keypoints/)
+**Previous:** [Post 04a: ORB Keypoints, FAST, the Pyramid and the Cell Grid](../post04a-orb-keypoints/)
 
 **Next:** [Post 04b: ORB Descriptors](../post04b-orb-descriptors/)

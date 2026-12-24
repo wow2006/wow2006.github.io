@@ -157,4 +157,4 @@ python3 grid_vs_global.py $EUROC/V1_02_medium/mav0 1403715563912143104 $EUROC/Eu
 
 **السابق:** [المقال 03ب: العمق من التفاوت](../post03b-depth-from-disparity/)
 
-**التالي:** [المقال 04أ2: النقاط المفتاحية في {{< en >}}ORB{{< /en >}}، الشجرة الرباعية](../post04a2-orb-keypoints-quadtree/)
+**التالي:** [المقال 04أ2: النقاط المفتاحية في {{< en >}}ORB{{< /en >}}، الشجرة الرباعية والمستخرِج كاملًا](../post04a2-orb-keypoints-quadtree/)
