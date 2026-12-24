@@ -154,4 +154,4 @@ const double limit = params.outlierMedianFactor * median;   // 1.5 * 1.4
 
 **السابق:** [المقال 05أ: المطابقة المجسّمة، البحث على الصف والتفاوت دون البكسلي](../post05a-stereo-row-search/)
 
-**التالي:** [المقال 06أ: التتبّع، نموذج الحركة والبحث بالإسقاط](../post06a-tracking-motion-model-and-search/)
+**التالي:** [المقال 06أ: التتبّع ونموذج الحركة بالسرعة الثابتة](../post06a-tracking-motion-model-and-search/)

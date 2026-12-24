@@ -154,4 +154,4 @@ A frame holds the result: `uRight` and `depth` per left keypoint, with \(-1\) wh
 
 **Previous:** [Post 05a: Stereo Matching, the Row Search and Sub-Pixel Disparity](../post05a-stereo-row-search/)
 
-**Next:** [Post 06a: Tracking, the Motion Model and Search by Projection](../post06a-tracking-motion-model-and-search/)
+**Next:** [Post 06a: Tracking and the Constant-Velocity Motion Model](../post06a-tracking-motion-model-and-search/)

@@ -86,7 +86,7 @@ A candidate is an image. To find a pose we need, for the keypoints of the new fr
 * only the **keypoints of the keyframe that have a map point** (and a good one) are candidates;
 * the descriptors are compared only **under the same vocabulary node** (the direct index, 4 levels above the words);
 * the closest descriptor must be within **50 bits** (`TH_LOW`) and closer than **0.75 times** the second closest, among the keypoints of the frame that are not taken yet;
-* the **orientation histogram** of [post 06a](../post06a-tracking-motion-model-and-search/): the three fullest bins of the angle difference are kept, the other matches go.
+* the **orientation histogram** of [post 06a2](../post06a2-tracking-search-by-projection/): the three fullest bins of the angle difference are kept, the other matches go.
 
 The caller `ORBmatcher matcher(0.75, true)` passes the 0.75: the tracker's reference-keyframe step uses 0.7, loop closing 0.75. A candidate with **fewer than 15 matches is dropped**. The rest go to PnP, in parts b and c.
 

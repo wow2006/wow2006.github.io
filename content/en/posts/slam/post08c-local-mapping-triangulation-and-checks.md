@@ -78,7 +78,7 @@ The triangulation is in `src/mapping/triangulation.cpp`: the neighbour loop with
 
 Reading the two codes side by side shows where ours differs from `LocalMapping.cc`:
 
-* **The orientation filter.** Our `matchEpipolar` keeps only the pairs whose keypoint angle differences fall in the three fullest bins of a 30-bin histogram (`TriangulationParams::orientationBins`), as the matching of post 06a does. The original does not: `CreateNewMapPoints` builds its matcher with `checkOrientation = false`. Post 08f measures what the filter does in the Python mapper.
+* **The orientation filter.** Our `matchEpipolar` keeps only the pairs whose keypoint angle differences fall in the three fullest bins of a 30-bin histogram (`TriangulationParams::orientationBins`), as the matching of post 06a2 does. The original does not: `CreateNewMapPoints` builds its matcher with `checkOrientation = false`. Post 08f measures what the filter does in the Python mapper.
 * **One-to-one.** The original has a `vbMatched2` array that would stop two keypoints of the new keyframe from taking the same keypoint of the neighbour, but nothing ever sets it, so two pairs can share a keypoint. Ours makes the matches one-to-one, the smaller distance wins.
 * **Two stereo keypoints.** When both keypoints of a pair have a stereo depth, the original compares the ray angle only with the stereo angle of the first keyframe; ours takes the larger of the two stereo angles.
 * **The epipole.** The original skips a mono pair when the distance to the epipole is below `100 * scaleFactor`; ours uses `(10 * scale)^2`, which is `100 * scale^2`, a larger zone at the coarse levels.

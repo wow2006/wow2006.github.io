@@ -17,7 +17,7 @@ tags:
   - cpp
 ---
 
-In [post 06a](../post06a-tracking-motion-model-and-search/) we did the first two steps of tracking. We **guessed** the pose of the new frame with the constant-velocity model, and we **matched** the 3D points of the last frame to keypoints of the new frame, by searching a small window around where each point lands. On our step, from the frame of posts 04 and 05 to the next one, that gave 369 matches and a guess that is off by 3.0 mm and 0.35 degrees.
+In posts [06a](../post06a-tracking-motion-model-and-search/) and [06a2](../post06a2-tracking-search-by-projection/) we did the first two steps of tracking. We **guessed** the pose of the new frame with the constant-velocity model, and we **matched** the 3D points of the last frame to keypoints of the new frame, by searching a small window around where each point lands. On our step, from the frame of posts 04 and 05 to the next one, that gave 369 matches and a guess that is off by 3.0 mm and 0.35 degrees.
 
 This post does the third step: **refine** the pose, so that every point lands exactly on its matched keypoint. [Post 06c](../post06c-tracking-ground-truth-and-keyframes/) then runs the whole tracker over 60 steps, compares it with the ground truth, and shows why ORB-SLAM2 needs more than the last frame: keyframes and a local map.
 
@@ -55,7 +55,7 @@ We measure the error in the image because that is where we measured the keypoint
 
 ### Our point
 
-Here is the point we followed through post 06a. Its keypoint in the current frame is measured at \(u = 285.12\), \(v = 218.88\), \(u_R = 270.66\). With the guess, the point lands at \(u = 283.70\), \(v = 219.32\), \(u_R = 269.45\). So its residual is \(r = (+1.42, -0.44, +1.21)\) px.
+Here is the point we followed through post 06a2. Its keypoint in the current frame is measured at \(u = 285.12\), \(v = 218.88\), \(u_R = 270.66\). With the guess, the point lands at \(u = 283.70\), \(v = 219.32\), \(u_R = 269.45\). So its residual is \(r = (+1.42, -0.44, +1.21)\) px.
 
 <img src="/images/slam/post06/residual.png" alt="Two small crops of the current frame, left and right image. In each, a green circle marks the measured keypoint, an orange cross the projection with the guess, about 1.4 pixels away, and a blue plus, the projection after optimization, on the green circle" class="center">
 
@@ -211,6 +211,6 @@ lin.jacobian = -dh * dPc;
   explain: 'Huber weakens a wrong match but keeps it. Removing it is the job of the chi-square test at the end of each round.'
 {{< /quiz >}}
 
-**Previous:** [Post 06a: Tracking, the Motion Model and Search by Projection](../post06a-tracking-motion-model-and-search/)
+**Previous:** [Post 06a2: Tracking, Search by Projection](../post06a2-tracking-search-by-projection/)
 
 **Next:** [Post 06c: Tracking Against Ground Truth, Keyframes and the Local Map](../post06c-tracking-ground-truth-and-keyframes/)

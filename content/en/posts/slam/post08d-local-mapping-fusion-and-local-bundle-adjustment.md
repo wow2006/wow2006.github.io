@@ -31,7 +31,7 @@ tags:
 
 Where do duplicates come from? Keypoints that did not get matched to an existing point produce a new one, either from the stereo depth when the keyframe is created or by triangulation (posts 08b and 08c). But a point of the neighbouring keyframes may be right there, only missed by the tracker's search windows. The same 3D point then exists twice, with its observations split between the two copies.
 
-`SearchInNeighbors` looks in both directions in a set of **target keyframes**: the 10 best covisible neighbours of the new keyframe, plus the 5 best neighbours of each of those (up to 60 keyframes). It projects the points of the new keyframe into each target, and then the points of all targets into the new keyframe. The same function does both (`ORBmatcher::Fuse`), and for a point and a keyframe it works like the matching of the tracker (post 06a), with a stricter view test:
+`SearchInNeighbors` looks in both directions in a set of **target keyframes**: the 10 best covisible neighbours of the new keyframe, plus the 5 best neighbours of each of those (up to 60 keyframes). It projects the points of the new keyframe into each target, and then the points of all targets into the new keyframe. The same function does both (`ORBmatcher::Fuse`), and for a point and a keyframe it works like the matching of the tracker (post 06a2), with a stricter view test:
 
 1. The point must be in front of the camera and project inside the image, at a distance within its range (between 0.8 of the minimum and 1.2 of the maximum), seen from less than 60 degrees from its normal.
 2. The candidate keypoints are those within a window of \(3 \times\) the scale of the predicted pyramid level, and at that level or one finer.
